@@ -20,7 +20,7 @@
       {% if perms.accounts.change_teacherprofile %}<a class="ms-2" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">Trocar</a>{% endif %}
     </dd>
     <dt class="col-sm-3">E-mail</dt>
-    <dd class="col-sm-9">{{ teacher.user.email }}</dd>
+    <dd class="col-sm-9 text-break">{{ teacher.user.email }}</dd>
     <dt class="col-sm-3">Telefone</dt>
     <dd class="col-sm-9">{{ teacher.user.phone }}</dd>
     {% if teacher.is_approved %}
