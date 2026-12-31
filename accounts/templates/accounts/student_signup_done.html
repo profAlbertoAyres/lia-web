@@ -1,0 +1,10 @@
+{% extends 'base_access.html' %}
+
+{% block title %}Cadastro recebido{% endblock %}
+{% block heading %}Cadastro recebido{% endblock %}
+
+{% block content %}
+  <p>Seu pedido será analisado por {{ teacher.user.name }}. Você receberá a resposta por e-mail.</p>
+  <p>Se o cadastro for aprovado, a mensagem trará o link para criar sua senha.</p>
+  <p class="mb-0"><a href="{% url 'teacher_page' %}">Voltar para a página do professor</a></p>
+{% endblock %}

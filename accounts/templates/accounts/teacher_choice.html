@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Escolha seu professor{% endblock %}
+
+{% block page %}
+  <main class="container py-4">
+    <p class="h5 fw-bold mb-4">Lia Movimento</p>
+    <h1 class="h3 fw-bold">Escolha seu professor</h1>
+    <p>Para se cadastrar como aluno, selecione primeiro o seu professor. É ele quem vai aprovar o seu pedido.</p>
+    {% if teachers %}
+      <ul class="row g-3 list-unstyled mb-4">
+        {% for teacher in teachers %}
+          <li class="col-lg-6">
+            <article class="teacher-option d-flex gap-3">
+              {% if teacher.user.photo %}
+                <img class="teacher-option-photo object-fit-cover" src="{{ teacher.user.photo.url }}" alt="Foto de {{ teacher.user.name }}">
+              {% else %}
+                <div class="teacher-option-photo d-flex align-items-center justify-content-center" aria-hidden="true"><i class="bi bi-person"></i></div>
+              {% endif %}
+              <div class="d-flex flex-column align-items-start teacher-option-text">
+                <h2 class="h5 fw-bold">{{ teacher.user.name }}</h2>
+                {% if teacher.bio %}<p>{{ teacher.bio|truncatewords:30 }}</p>{% endif %}
+                <a class="btn btn-primary mt-auto" href="{{ teacher.signup_url }}" aria-label="Escolher {{ teacher.user.name }}">Escolher</a>
+              </div>
+            </article>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if is_paginated %}{% bootstrap_pagination page_obj %}{% endif %}
+    {% else %}
+      <p>Nenhum professor disponível no momento.</p>
+    {% endif %}
+    <p class="mb-0"><a href="{% url 'login' %}">Voltar para o login</a></p>
+  </main>
+{% endblock %}

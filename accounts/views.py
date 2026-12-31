@@ -5,18 +5,25 @@ from django.contrib.auth.views import PasswordResetConfirmView
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView, View
+from django.views.generic import (
+    CreateView,
+    DetailView,
+    ListView,
+    TemplateView,
+    View,
+)
 
 from core.mixins import TeacherRequiredMixin
-from core.subdomains import build_tenant_url
+from core.subdomains import build_site_url, build_tenant_url
 
 from .forms import (
+    StudentSignupForm,
     TeacherProfileForm,
     TeacherRequestForm,
     TeacherSignupForm,
     UserPhotoForm,
 )
-from .models import ApprovalStatus, TeacherProfile
+from .models import TeacherProfile
 from .services import suggest_subdomain
 
 
@@ -99,19 +106,39 @@ class ProfileEditView(TeacherRequiredMixin, View):
         )
 
 
-class TeacherPageView(DetailView):
-    """Página pública, aberta no subdomínio do professor."""
+class TeacherChoiceView(ListView):
+    """O aluno sem professor escolhe um antes de se cadastrar."""
 
+    queryset = TeacherProfile.objects.published().order_by('user__name', 'pk')
+    template_name = 'accounts/teacher_choice.html'
+    context_object_name = 'teachers'
+    paginate_by = 20
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        for teacher in context['teachers']:
+            teacher.signup_url = build_tenant_url(
+                self.request, teacher.subdomain, 'student_signup'
+            )
+        return context
+
+
+class TenantPageMixin:
+    """Tela pública do subdomínio; só abre para professor aprovado."""
+
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+        self.teacher = get_object_or_404(
+            TeacherProfile.objects.published(), subdomain=request.subdomain
+        )
+
+
+class TeacherPageView(TenantPageMixin, DetailView):
     template_name = 'accounts/teacher_page.html'
     context_object_name = 'teacher'
 
     def get_object(self):
-        return get_object_or_404(
-            TeacherProfile.objects.select_related('user'),
-            subdomain=self.request.subdomain,
-            status=ApprovalStatus.APPROVED,
-            user__is_active=True,
-        )
+        return self.teacher
 
     def get_context_data(self, **kwargs):
         links = [
@@ -124,3 +151,32 @@ class TeacherPageView(DetailView):
             social_links=links,
             **kwargs,
         )
+
+
+class StudentSignupView(TenantPageMixin, CreateView):
+    """Cadastro do aluno, já ligado ao professor do endereço."""
+
+    form_class = StudentSignupForm
+    template_name = 'accounts/student_signup.html'
+    success_url = reverse_lazy('student_signup_done')
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'teacher': self.teacher}
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            teacher=self.teacher,
+            has_modalities=self.teacher.modalities.filter(
+                is_active=True
+            ).exists(),
+            login_url=build_site_url(self.request, 'login'),
+            teacher_choice_url=build_site_url(self.request, 'teacher_choice'),
+            **kwargs,
+        )
+
+
+class StudentSignupDoneView(TenantPageMixin, TemplateView):
+    template_name = 'accounts/student_signup_done.html'
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(teacher=self.teacher, **kwargs)

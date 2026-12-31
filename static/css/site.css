@@ -81,7 +81,8 @@
   font-weight: 600;
 }
 
-.form-control:not([type="file"]) {
+.form-control:not([type="file"]),
+.form-select {
   padding-top: 0.65rem;
   padding-bottom: 0.65rem;
 }
@@ -104,15 +105,18 @@
 }
 
 .form-control,
-.form-control:focus {
+.form-control:focus,
+.form-select {
   background-color: #fff;
 }
 
-.form-control:not(.is-invalid) {
+.form-control:not(.is-invalid),
+.form-select:not(.is-invalid) {
   border-color: #8d8496;
 }
 
-.form-control:not(.is-invalid):focus {
+.form-control:not(.is-invalid):focus,
+.form-select:not(.is-invalid):focus {
   border-color: var(--lia-primary);
   box-shadow: 0 0 0 0.2rem rgba(101, 64, 127, 0.25);
 }
@@ -121,6 +125,11 @@
 .form-control.is-valid {
   padding-right: 0.75rem;
   background-image: none;
+}
+
+.form-select.is-valid:not([multiple]):not([size]) {
+  --bs-form-select-bg-icon: none;
+  padding-right: 2.25rem;
 }
 
 .form-check-input {
@@ -215,6 +224,28 @@
   padding: 0.65rem 0;
   font-weight: 600;
   text-decoration: none;
+}
+
+.teacher-option {
+  height: 100%;
+  padding: 1.25rem;
+  background-color: #fff;
+  border-radius: 1.25rem;
+}
+
+.teacher-option-photo {
+  flex: none;
+  width: 6.5rem;
+  height: 8rem;
+  background-color: var(--lia-light);
+  border-radius: var(--bs-border-radius);
+  color: var(--lia-primary);
+  font-size: 2.5rem;
+}
+
+.teacher-option-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 767.98px) {

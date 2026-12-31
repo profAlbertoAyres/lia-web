@@ -1,0 +1,21 @@
+{% extends 'base_access.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Cadastro de aluno{% endblock %}
+{% block heading %}Cadastro de aluno{% endblock %}
+
+{% block content %}
+  <p class="mb-1">Professor: <strong>{{ teacher.user.name }}</strong></p>
+  <p><a href="{{ teacher_choice_url }}">Escolher outro professor</a></p>
+  {% if has_modalities %}
+    <p>Depois da aprovação do professor, você receberá por e-mail o link para criar sua senha.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form form %}
+      <button class="btn btn-primary w-100" type="submit">Enviar cadastro</button>
+    </form>
+  {% else %}
+    <p>Este professor ainda não informou as modalidades que atende. Por isso, o cadastro não está disponível no momento.</p>
+  {% endif %}
+  <p class="mt-3 mb-0">Já tem conta? <a href="{{ login_url }}">Entrar</a></p>
+{% endblock %}

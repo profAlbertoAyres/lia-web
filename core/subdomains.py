@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
+from django.urls import reverse
 
 RESERVED_SUBDOMAINS = {
     'admin',
@@ -43,7 +44,18 @@ def get_subdomain(request):
     return '' if subdomain == 'www' else subdomain
 
 
-def build_tenant_url(request, subdomain):
+def build_tenant_url(request, subdomain, view_name='teacher_page'):
+    """Endereço completo de uma tela do professor."""
+    path = reverse(view_name, urlconf=settings.TENANT_URLCONF)
+    return _build_url(request, f'{subdomain}.{settings.SITE_DOMAIN}', path)
+
+
+def build_site_url(request, view_name):
+    """Endereço completo de uma tela do site principal."""
+    path = reverse(view_name, urlconf=settings.ROOT_URLCONF)
+    return _build_url(request, settings.SITE_DOMAIN, path)
+
+
+def _build_url(request, domain, path):
     port = request.get_host().partition(':')[2]
-    host = f'{subdomain}.{settings.SITE_DOMAIN}'
-    return f'{request.scheme}://{host}{":" + port if port else ""}/'
+    return f'{request.scheme}://{domain}{":" + port if port else ""}{path}'

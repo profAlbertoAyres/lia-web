@@ -83,6 +83,14 @@ class ApprovalStatus(models.TextChoices):
     REJECTED = 'rejected', 'Recusado'
 
 
+class TeacherProfileQuerySet(models.QuerySet):
+    def published(self):
+        """Professores com página pública aberta."""
+        return self.select_related('user').filter(
+            status=ApprovalStatus.APPROVED, user__is_active=True
+        )
+
+
 class TeacherProfile(models.Model):
     user = models.OneToOneField(
         User,
@@ -118,6 +126,8 @@ class TeacherProfile(models.Model):
         default=ApprovalStatus.PENDING,
     )
     rejection_reason = models.TextField('motivo da recusa', blank=True)
+
+    objects = TeacherProfileQuerySet.as_manager()
 
     class Meta:
         verbose_name = 'professor'

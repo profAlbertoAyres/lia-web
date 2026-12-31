@@ -20,6 +20,11 @@ urlpatterns = [
         name='teacher_request',
     ),
     path(
+        'students/choose-teacher/',
+        views.TeacherChoiceView.as_view(),
+        name='teacher_choice',
+    ),
+    path(
         'accounts/create-password/<uidb64>/<token>/',
         views.PasswordCreateView.as_view(),
         name='password_create',
