@@ -5,6 +5,7 @@
 
 {% block content %}
   <h1 class="h3 mb-3">Editar perfil</h1>
+  <p>Sua página: <a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a></p>
   <p>Todos os campos são opcionais.</p>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}

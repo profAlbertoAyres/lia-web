@@ -1,12 +1,14 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordResetConfirmView
 from django.db import transaction
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, View
+from django.views.generic import CreateView, DetailView, View
 
 from core.mixins import TeacherRequiredMixin
+from core.subdomains import build_tenant_url
 
 from .forms import (
     TeacherProfileForm,
@@ -14,6 +16,8 @@ from .forms import (
     TeacherSignupForm,
     UserPhotoForm,
 )
+from .models import ApprovalStatus, TeacherProfile
+from .services import suggest_subdomain
 
 
 class TeacherSignupView(CreateView):
@@ -21,6 +25,7 @@ class TeacherSignupView(CreateView):
 
     form_class = TeacherSignupForm
     template_name = 'accounts/teacher_signup.html'
+    extra_context = {'domain_suffix': f'.{settings.SITE_DOMAIN}'}
     success_url = reverse_lazy('teacher_signup_done')
 
     def dispatch(self, request, *args, **kwargs):
@@ -34,12 +39,16 @@ class TeacherRequestView(LoginRequiredMixin, CreateView):
 
     form_class = TeacherRequestForm
     template_name = 'accounts/teacher_request.html'
+    extra_context = {'domain_suffix': f'.{settings.SITE_DOMAIN}'}
     success_url = reverse_lazy('home')
 
     def dispatch(self, request, *args, **kwargs):
         if hasattr(request.user, 'teacher_profile'):
             return redirect('home')
         return super().dispatch(request, *args, **kwargs)
+
+    def get_initial(self):
+        return {'subdomain': suggest_subdomain(self.request.user.name)}
 
     def form_valid(self, form):
         form.instance.user = self.request.user
@@ -80,5 +89,38 @@ class ProfileEditView(TeacherRequiredMixin, View):
         return render(
             self.request,
             'accounts/profile_edit.html',
-            {'photo_form': photo_form, 'profile_form': profile_form},
+            {
+                'photo_form': photo_form,
+                'profile_form': profile_form,
+                'page_url': build_tenant_url(
+                    self.request, self.teacher.subdomain
+                ),
+            },
+        )
+
+
+class TeacherPageView(DetailView):
+    """Página pública, aberta no subdomínio do professor."""
+
+    template_name = 'accounts/teacher_page.html'
+    context_object_name = 'teacher'
+
+    def get_object(self):
+        return get_object_or_404(
+            TeacherProfile.objects.select_related('user'),
+            subdomain=self.request.subdomain,
+            status=ApprovalStatus.APPROVED,
+            user__is_active=True,
+        )
+
+    def get_context_data(self, **kwargs):
+        links = [
+            (TeacherProfile._meta.get_field(name).verbose_name, url)
+            for name in ['instagram', 'youtube', 'tiktok', 'facebook']
+            if (url := getattr(self.object, name))
+        ]
+        return super().get_context_data(
+            modalities=self.object.modalities.filter(is_active=True),
+            social_links=links,
+            **kwargs,
         )

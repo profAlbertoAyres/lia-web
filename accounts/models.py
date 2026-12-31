@@ -3,6 +3,10 @@ from django.db import models
 from django.db.models import Q
 
 from core.querysets import TenantQuerySet
+from core.subdomains import (
+    validate_subdomain_available,
+    validate_subdomain_format,
+)
 
 
 class UserManager(BaseUserManager):
@@ -87,6 +91,15 @@ class TeacherProfile(models.Model):
         verbose_name='usuário',
     )
     cref = models.CharField('CREF', max_length=20)
+    subdomain = models.CharField(
+        'endereço da página',
+        max_length=63,
+        unique=True,
+        validators=[validate_subdomain_format, validate_subdomain_available],
+        error_messages={
+            'unique': 'Este endereço já está em uso. Escolha outro.',
+        },
+    )
     bio = models.TextField('apresentação', blank=True)
     instagram = models.URLField('Instagram', blank=True)
     youtube = models.URLField('YouTube', blank=True)

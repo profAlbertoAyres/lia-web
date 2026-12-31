@@ -5,10 +5,23 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+from django.utils.text import slugify
 
 from core.enums import Role
+from core.subdomains import RESERVED_SUBDOMAINS
 
-from .models import ApprovalStatus
+from .models import ApprovalStatus, TeacherProfile
+
+
+def suggest_subdomain(name):
+    base = slugify(name).replace('-', '').replace('_', '')[:50] or 'professor'
+    subdomain, number = base, 2
+    while (
+        subdomain in RESERVED_SUBDOMAINS
+        or TeacherProfile.objects.filter(subdomain=subdomain).exists()
+    ):
+        subdomain, number = f'{base}{number}', number + 1
+    return subdomain
 
 
 @transaction.atomic

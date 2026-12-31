@@ -6,10 +6,11 @@
 {% block content %}
   <div class="narrow-form">
     <h1 class="h3 mb-3">Quero ser professor</h1>
-    <p>Informe seu CREF. Você receberá a resposta por e-mail.</p>
+    <p>Informe seu CREF e escolha o endereço da sua página. Você receberá a resposta por e-mail.</p>
     <form method="post">
       {% csrf_token %}
-      {% bootstrap_form form %}
+      {% bootstrap_field form.cref %}
+      {% bootstrap_field form.subdomain addon_after=domain_suffix %}
       <button class="btn btn-primary" type="submit">Enviar pedido</button>
       <a class="btn btn-link" href="{% url 'home' %}">Cancelar</a>
     </form>

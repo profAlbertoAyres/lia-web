@@ -7,6 +7,7 @@ from .models import Modality, TeacherProfile, User
 
 class TeacherSignupForm(forms.ModelForm):
     cref = TeacherProfile._meta.get_field('cref').formfield()
+    subdomain = TeacherProfile._meta.get_field('subdomain').formfield()
 
     class Meta:
         model = User
@@ -20,20 +21,41 @@ class TeacherSignupForm(forms.ModelForm):
             },
         }
 
+    def clean_subdomain(self):
+        subdomain = self.cleaned_data['subdomain'].lower()
+        # O campo é de outra tabela: o ModelForm não o valida sozinho.
+        field = TeacherProfile._meta.get_field('subdomain')
+        field.run_validators(subdomain)
+        if TeacherProfile.objects.filter(subdomain=subdomain).exists():
+            raise forms.ValidationError(field.error_messages['unique'])
+        return subdomain
+
     @transaction.atomic
     def save(self):
         user = super().save(commit=False)
         user.is_active = False
         user.set_unusable_password()
         user.save()
-        TeacherProfile.objects.create(user=user, cref=self.cleaned_data['cref'])
+        TeacherProfile.objects.create(
+            user=user,
+            cref=self.cleaned_data['cref'],
+            subdomain=self.cleaned_data['subdomain'],
+        )
         return user
 
 
-class TeacherRequestForm(forms.ModelForm):
+class SubdomainForm(forms.ModelForm):
     class Meta:
         model = TeacherProfile
-        fields = ['cref']
+        fields = ['subdomain']
+
+    def clean_subdomain(self):
+        return self.cleaned_data['subdomain'].lower()
+
+
+class TeacherRequestForm(SubdomainForm):
+    class Meta(SubdomainForm.Meta):
+        fields = ['cref', 'subdomain']
 
 
 class UserPhotoForm(forms.ModelForm):

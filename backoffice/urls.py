@@ -22,6 +22,11 @@ urlpatterns = [
         name='teacher_reject',
     ),
     path(
+        'teachers/<int:pk>/subdomain/',
+        views.TeacherSubdomainView.as_view(),
+        name='teacher_subdomain',
+    ),
+    path(
         'teachers/<int:pk>/resend-link/',
         views.TeacherResendLinkView.as_view(),
         name='teacher_resend_link',

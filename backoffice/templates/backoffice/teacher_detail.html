@@ -14,6 +14,11 @@
     {% endif %}
     <dt class="col-sm-3">CREF</dt>
     <dd class="col-sm-9">{{ teacher.cref }}</dd>
+    <dt class="col-sm-3">Endereço da página</dt>
+    <dd class="col-sm-9">
+      {% if teacher.is_approved %}<a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a>{% else %}{{ page_url }}{% endif %}
+      {% if perms.accounts.change_teacherprofile %}<a class="ms-2" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">Trocar</a>{% endif %}
+    </dd>
     <dt class="col-sm-3">E-mail</dt>
     <dd class="col-sm-9">{{ teacher.user.email }}</dd>
     <dt class="col-sm-3">Telefone</dt>

@@ -1,0 +1,17 @@
+{% extends 'backoffice/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Trocar endereço{% endblock %}
+
+{% block backoffice_content %}
+  <div class="narrow-form">
+    <h1 class="h3 mb-3">Trocar endereço de {{ teacher.user.name }}</h1>
+    <p>O endereço atual deixa de funcionar depois da troca.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_field form.subdomain addon_after=domain_suffix %}
+      <button class="btn btn-primary" type="submit">Trocar endereço</button>
+      <a class="btn btn-link" href="{% url 'backoffice:teacher_detail' teacher.pk %}">Cancelar</a>
+    </form>
+  </div>
+{% endblock %}

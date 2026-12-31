@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
@@ -13,12 +14,14 @@ from django.views.generic import (
     View,
 )
 
+from accounts.forms import SubdomainForm
 from accounts.models import ApprovalStatus, LinkStatus, Modality, TeacherProfile
 from accounts.services import (
     approve_teacher,
     reject_teacher,
     send_teacher_approved_email,
 )
+from core.subdomains import build_tenant_url
 
 from .forms import RejectionForm
 
@@ -63,6 +66,27 @@ class TeacherDetailView(PermissionRequiredMixin, DetailView):
             filter=Q(student_links__status=LinkStatus.APPROVED),
         )
     )
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            page_url=build_tenant_url(self.request, self.object.subdomain),
+            **kwargs,
+        )
+
+
+class TeacherSubdomainView(
+    PermissionRequiredMixin, SuccessMessageMixin, UpdateView
+):
+    permission_required = 'accounts.change_teacherprofile'
+    model = TeacherProfile
+    form_class = SubdomainForm
+    template_name = 'backoffice/teacher_subdomain.html'
+    context_object_name = 'teacher'
+    success_message = 'Endereço alterado.'
+    extra_context = {'domain_suffix': f'.{settings.SITE_DOMAIN}'}
+
+    def get_success_url(self):
+        return reverse('backoffice:teacher_detail', args=[self.object.pk])
 
 
 class TeacherApproveView(PermissionRequiredMixin, View):
