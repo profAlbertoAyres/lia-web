@@ -37,9 +37,28 @@ class TeacherRequestForm(forms.ModelForm):
 
 
 class UserPhotoForm(forms.ModelForm):
+    MAX_PHOTO_BYTES = 5 * 1024 * 1024
+
     class Meta:
         model = User
         fields = ['photo']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Lido por static/js/photo-resize.js.
+        self.fields['photo'].widget.attrs['data-max-bytes'] = (
+            self.MAX_PHOTO_BYTES
+        )
+
+    def clean_photo(self):
+        photo = self.cleaned_data['photo']
+        if (
+            photo
+            and 'photo' in self.changed_data
+            and photo.size > self.MAX_PHOTO_BYTES
+        ):
+            raise forms.ValidationError('A foto deve ter no máximo 5 MB.')
+        return photo
 
 
 class TeacherProfileForm(forms.ModelForm):

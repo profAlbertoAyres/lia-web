@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 static %}
 
 {% block title %}Editar perfil{% endblock %}
 
@@ -14,6 +14,15 @@
           <img class="rounded mb-3" src="{{ user.photo.url }}" alt="Sua foto atual" width="120">
         {% endif %}
         {% bootstrap_form photo_form %}
+        <div class="alert alert-warning" id="photo-warning" role="alert" hidden>
+          <p id="photo-warning-text"></p>
+          <button class="btn btn-primary" type="button" id="photo-reduce">Reduzir e usar</button>
+          <button class="btn btn-outline-secondary" type="button" id="photo-choose">Escolher outra</button>
+        </div>
+        <div class="mb-3" id="photo-preview" hidden>
+          <img class="rounded" alt="Prévia da foto reduzida" width="120">
+          <p class="form-text mb-0">Foto reduzida. Salve o perfil para enviar.</p>
+        </div>
         {% bootstrap_field profile_form.bio %}
         {% bootstrap_field profile_form.modalities %}
       </div>
@@ -28,3 +37,5 @@
     <a class="btn btn-link" href="{% url 'home' %}">Cancelar</a>
   </form>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/photo-resize.js' %}"></script>{% endblock %}
