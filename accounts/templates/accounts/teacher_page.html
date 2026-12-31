@@ -16,6 +16,7 @@
           <div class="text-center text-md-start">
             <h1 class="fw-bold">{{ teacher.user.name }}</h1>
             {{ teacher.bio|linebreaks }}
+            <a class="btn btn-primary" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a>
           </div>
         </div>
       </section>
