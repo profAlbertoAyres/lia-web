@@ -1,0 +1,39 @@
+{% load django_bootstrap5 static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Lia Movimento</title>
+  {% bootstrap_css %}
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+{% block page %}
+  <nav class="navbar navbar-expand site-navbar" data-bs-theme="dark">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'home' %}">Lia Movimento</a>
+      {% if user.is_authenticated %}
+        <div class="dropdown">
+          <button class="btn btn-link nav-link dropdown-toggle text-white" type="button" data-bs-toggle="dropdown" aria-expanded="false">Minha conta</button>
+          <ul class="dropdown-menu dropdown-menu-end" data-bs-theme="light">
+            <li><span class="dropdown-item-text text-body-secondary">{{ user.name }}</span></li>
+            <li><a class="dropdown-item" href="{% url 'password_change' %}">Alterar senha</a></li>
+            <li>
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="dropdown-item" type="submit">Sair</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  </nav>
+  <main class="container py-4 py-md-5">
+    {% bootstrap_messages %}
+    {% block content %}{% endblock %}
+  </main>
+{% endblock %}
+{% bootstrap_javascript %}
+</body>
+</html>

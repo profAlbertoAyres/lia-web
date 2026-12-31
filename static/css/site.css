@@ -1,0 +1,65 @@
+:root {
+  --lia-dark: #35204a;
+  --lia-primary: #65407f;
+  --lia-accent: #c9a45c;
+  --lia-light: #faf6ee;
+
+  --bs-body-bg: var(--lia-light);
+  --bs-body-color: #2b2433;
+  --bs-heading-color: var(--lia-dark);
+  --bs-primary: var(--lia-primary);
+  --bs-primary-rgb: 101, 64, 127;
+  --bs-link-color: var(--lia-primary);
+  --bs-link-hover-color: var(--lia-dark);
+  --bs-link-color-rgb: 101, 64, 127;
+  --bs-link-hover-color-rgb: 53, 32, 74;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--lia-primary);
+  --bs-btn-border-color: var(--lia-primary);
+  --bs-btn-hover-bg: var(--lia-dark);
+  --bs-btn-hover-border-color: var(--lia-dark);
+  --bs-btn-active-bg: var(--lia-dark);
+  --bs-btn-active-border-color: var(--lia-dark);
+  --bs-btn-focus-shadow-rgb: 101, 64, 127;
+}
+
+.form-control,
+.form-control:focus {
+  background-color: #fff;
+}
+
+.form-control:not(.is-invalid) {
+  border-color: #8d8496;
+}
+
+.form-control:not(.is-invalid):focus {
+  border-color: var(--lia-primary);
+  box-shadow: 0 0 0 0.2rem rgba(101, 64, 127, 0.25);
+}
+
+/* Com erro no formulário, só os campos errados são destacados. */
+.form-control.is-valid {
+  padding-right: 0.75rem;
+  background-image: none;
+}
+
+.dropdown-menu {
+  --bs-dropdown-link-active-bg: var(--lia-primary);
+}
+
+.site-navbar,
+.access-brand {
+  background-color: var(--lia-dark);
+}
+
+.site-navbar {
+  border-bottom: 3px solid var(--lia-accent);
+}
+
+.access-form,
+.narrow-form {
+  width: 100%;
+  max-width: 24rem;
+}
