@@ -104,6 +104,39 @@
   border-left: 0;
 }
 
+/* Ao entrar no campo, o realce contorna o conjunto: ícone, campo e botão.
+   Cada parte desenha a própria sombra, cortada onde encosta na outra. */
+.input-group:has(.input-group-text .bi):has(> .form-control:focus) {
+  --focus-color: var(--lia-primary);
+  --focus-shadow: rgba(101, 64, 127, 0.25);
+}
+
+.input-group:has(.input-group-text .bi):has(> .form-control.is-invalid:focus) {
+  --focus-color: var(--bs-form-invalid-border-color);
+  --focus-shadow: rgba(var(--bs-danger-rgb), 0.25);
+}
+
+.input-group:has(.input-group-text .bi):has(> .form-control:focus) > :is(.input-group-text, .form-control, .password-toggle) {
+  border-color: var(--focus-color);
+  box-shadow: 0 0 0 0.2rem var(--focus-shadow);
+}
+
+.input-group:has(.input-group-text .bi):has(> .form-control:focus) > .input-group-text {
+  clip-path: inset(-0.2rem 0 -0.2rem -0.2rem);
+}
+
+.input-group:has(.input-group-text .bi) > .form-control:focus {
+  clip-path: inset(-0.2rem -0.2rem -0.2rem 1px);
+}
+
+.input-group:has(.input-group-text .bi):has(.password-toggle) > .form-control:focus {
+  clip-path: inset(-0.2rem 0 -0.2rem 1px);
+}
+
+.input-group:has(> .form-control:focus) > .password-toggle {
+  clip-path: inset(-0.2rem -0.2rem -0.2rem 1px);
+}
+
 /* Botão de mostrar a senha: parece parte do campo. */
 .input-group:has(.password-toggle) .form-control {
   border-right: 0;
