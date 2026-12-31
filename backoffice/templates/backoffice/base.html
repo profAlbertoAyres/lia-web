@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <ul class="nav nav-underline mb-4">
+    <li class="nav-item">
+      <a class="nav-link{% if '/teachers/' in request.path %} active{% endif %}" href="{% url 'backoffice:teacher_list' %}">Professores</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link{% if '/modalities/' in request.path %} active{% endif %}" href="{% url 'backoffice:modality_list' %}">Modalidades</a>
+    </li>
+  </ul>
+  {% block backoffice_content %}{% endblock %}
+{% endblock %}

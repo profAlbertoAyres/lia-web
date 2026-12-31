@@ -45,6 +45,27 @@
   background-image: none;
 }
 
+.form-check-input {
+  border-color: #8d8496;
+}
+
+.form-check-input:checked {
+  background-color: var(--lia-primary);
+  border-color: var(--lia-primary);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--lia-primary);
+}
+
+.nav-underline {
+  --bs-nav-underline-link-active-color: var(--lia-dark);
+}
+
+.nav-underline .nav-link.active {
+  border-bottom-color: var(--lia-accent);
+}
+
 .dropdown-menu {
   --bs-dropdown-link-active-bg: var(--lia-primary);
 }

@@ -29,6 +29,7 @@ urlpatterns = [
     ),
     path('', include('accounts.urls')),
     path('accounts/', include('django.contrib.auth.urls')),
+    path('backoffice/', include('backoffice.urls')),
     path('admin/', admin.site.urls),
     # Só funciona com DEBUG; em produção, o servidor web entrega os arquivos.
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),

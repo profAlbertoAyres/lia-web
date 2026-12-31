@@ -1,0 +1,16 @@
+{% extends 'backoffice/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Recusar cadastro{% endblock %}
+
+{% block backoffice_content %}
+  <div class="narrow-form">
+    <h1 class="h3 mb-3">Recusar cadastro de {{ teacher.user.name }}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form form %}
+      <button class="btn btn-danger" type="submit">Recusar cadastro</button>
+      <a class="btn btn-link" href="{% url 'backoffice:teacher_detail' teacher.pk %}">Cancelar</a>
+    </form>
+  </div>
+{% endblock %}

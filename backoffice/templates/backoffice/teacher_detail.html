@@ -1,0 +1,46 @@
+{% extends 'backoffice/base.html' %}
+
+{% block title %}{{ teacher.user.name }}{% endblock %}
+
+{% block backoffice_content %}
+  <p><a href="{% url 'backoffice:teacher_list' %}?status={{ teacher.status }}">Voltar para professores</a></p>
+  <h1 class="h3 mb-3">{{ teacher.user.name }}</h1>
+  <dl class="row">
+    <dt class="col-sm-3">Situação</dt>
+    <dd class="col-sm-9">{{ teacher.get_status_display }}</dd>
+    {% if teacher.status == 'rejected' %}
+      <dt class="col-sm-3">Motivo da recusa</dt>
+      <dd class="col-sm-9">{{ teacher.rejection_reason|linebreaksbr }}</dd>
+    {% endif %}
+    <dt class="col-sm-3">CREF</dt>
+    <dd class="col-sm-9">{{ teacher.cref }}</dd>
+    <dt class="col-sm-3">E-mail</dt>
+    <dd class="col-sm-9">{{ teacher.user.email }}</dd>
+    <dt class="col-sm-3">Telefone</dt>
+    <dd class="col-sm-9">{{ teacher.user.phone }}</dd>
+    {% if teacher.is_approved %}
+      <dt class="col-sm-3">Alunos</dt>
+      <dd class="col-sm-9">{{ teacher.student_count }}</dd>
+      <dt class="col-sm-3">Senha</dt>
+      <dd class="col-sm-9">{% if teacher.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd>
+    {% endif %}
+  </dl>
+  {% if perms.accounts.change_teacherprofile %}
+    <div class="d-flex flex-wrap gap-2">
+      {% if not teacher.is_approved %}
+        <form method="post" action="{% url 'backoffice:teacher_approve' teacher.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-primary" type="submit">Aprovar professor</button>
+        </form>
+      {% elif not teacher.user.has_usable_password %}
+        <form method="post" action="{% url 'backoffice:teacher_resend_link' teacher.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-primary" type="submit">Reenviar link de senha</button>
+        </form>
+      {% endif %}
+      {% if teacher.status == 'pending' %}
+        <a class="btn btn-outline-danger" href="{% url 'backoffice:teacher_reject' teacher.pk %}">Recusar</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'backoffice/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar modalidade{% else %}Nova modalidade{% endif %}{% endblock %}
+
+{% block backoffice_content %}
+  <div class="narrow-form">
+    <h1 class="h3 mb-3">{% if object %}Editar modalidade{% else %}Nova modalidade{% endif %}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form form %}
+      <button class="btn btn-primary" type="submit">Salvar modalidade</button>
+      <a class="btn btn-link" href="{% url 'backoffice:modality_list' %}">Cancelar</a>
+    </form>
+  </div>
+{% endblock %}
