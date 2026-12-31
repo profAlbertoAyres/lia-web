@@ -4,6 +4,8 @@
   --lia-accent: #c9a45c;
   --lia-light: #faf6ee;
 
+  --bs-body-font-family: 'Figtree Variable', system-ui, sans-serif;
+  --bs-border-radius: 0.75rem;
   --bs-body-bg: var(--lia-light);
   --bs-body-color: #2b2433;
   --bs-heading-color: var(--lia-dark);
@@ -15,14 +17,45 @@
   --bs-link-hover-color-rgb: 53, 32, 74;
 }
 
+.btn {
+  --bs-btn-padding-y: 0.65rem;
+}
+
 .btn-primary {
-  --bs-btn-bg: var(--lia-primary);
-  --bs-btn-border-color: var(--lia-primary);
-  --bs-btn-hover-bg: var(--lia-dark);
-  --bs-btn-hover-border-color: var(--lia-dark);
-  --bs-btn-active-bg: var(--lia-dark);
-  --bs-btn-active-border-color: var(--lia-dark);
+  --bs-btn-bg: var(--lia-dark);
+  --bs-btn-border-color: var(--lia-dark);
+  --bs-btn-hover-bg: var(--lia-primary);
+  --bs-btn-hover-border-color: var(--lia-primary);
+  --bs-btn-active-bg: var(--lia-primary);
+  --bs-btn-active-border-color: var(--lia-primary);
   --bs-btn-focus-shadow-rgb: 101, 64, 127;
+  --bs-btn-font-weight: 600;
+}
+
+.form-label {
+  font-weight: 600;
+}
+
+.form-control:not([type="file"]) {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+/* Campo com ícone: os dois parecem um só. */
+.input-group-text:has(.bi) {
+  background-color: #fff;
+  border-color: #8d8496;
+  border-right: 0;
+  color: var(--lia-primary);
+}
+
+.input-group-text:has(.bi):has(+ .is-invalid) {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+.input-group-text:has(.bi) + .form-control {
+  padding-left: 0;
+  border-left: 0;
 }
 
 .form-control,
@@ -71,7 +104,7 @@
 }
 
 .site-navbar,
-.access-brand {
+.teacher-footer {
   background-color: var(--lia-dark);
 }
 
@@ -79,14 +112,128 @@
   border-bottom: 3px solid var(--lia-accent);
 }
 
-.teacher-photo {
-  width: 8rem;
-  height: 8rem;
-  object-fit: cover;
-}
-
 .access-form,
 .narrow-form {
   width: 100%;
   max-width: 24rem;
+}
+
+/* Telas de acesso e página do professor. No celular, a foto fica no topo e
+   o conteúdo entra por cima dela; a partir de 768 px, ficam lado a lado. */
+.access-photo {
+  height: 18rem;
+  object-position: 45% 20%;
+}
+
+.access-form {
+  position: relative;
+  max-width: 27.5rem;
+  margin-top: -7rem;
+  padding: 1.75rem 1.5rem;
+  background-color: #fff;
+  border-top: 5px solid var(--lia-accent);
+  border-radius: 0.875rem;
+}
+
+.teacher-page {
+  --bs-gutter-x: 1.5rem;
+}
+
+.teacher-cover {
+  height: 18rem;
+  object-position: 45% 20%;
+}
+
+.teacher-card {
+  padding: 1rem 1.5rem 0;
+}
+
+.teacher-photo {
+  position: relative;
+  width: 9.75rem;
+  height: 9.75rem;
+  margin-top: -5.875rem;
+  border: 5px solid var(--lia-light);
+  border-radius: 50%;
+}
+
+.teacher-modality {
+  padding: 0.6rem 1rem;
+  background-color: #fff;
+  border-radius: var(--bs-border-radius);
+  color: var(--lia-dark);
+  font-weight: 600;
+}
+
+.teacher-social {
+  display: inline-block;
+  padding: 0.65rem 0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 767.98px) {
+  .teacher-page {
+    padding-left: 0;
+    padding-right: 0;
+    overflow-x: clip;
+  }
+}
+
+@media (min-width: 768px) {
+  .access-page {
+    background-color: #fff;
+  }
+
+  .access-photo {
+    position: sticky;
+    top: 1rem;
+    height: calc(100vh - 2rem);
+    border-radius: 1.5rem;
+    object-position: 36% 30%;
+  }
+
+  .access-form {
+    max-width: 22.5rem;
+    margin-top: 0;
+    padding: 0;
+    border-top: 0;
+    border-radius: 0;
+  }
+
+  .teacher-cover {
+    border-radius: 1.75rem;
+    object-position: 50% 8%;
+  }
+
+  .teacher-card {
+    height: 100%;
+    padding: 1.75rem;
+    border-radius: 1.75rem;
+  }
+
+  .teacher-intro {
+    background-color: #fff;
+  }
+
+  .teacher-details {
+    --bs-heading-color: var(--lia-light);
+    background-color: var(--lia-dark);
+  }
+
+  .teacher-photo {
+    height: 12rem;
+    margin-top: 0;
+    border: 0;
+    border-radius: 1.25rem;
+  }
+
+  .teacher-modality {
+    background-color: var(--lia-accent);
+  }
+
+  .teacher-social,
+  .teacher-social:hover {
+    color: var(--lia-accent);
+  }
 }
