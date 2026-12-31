@@ -1,0 +1,200 @@
+from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.db import models
+from django.db.models import Q
+
+
+class UserManager(BaseUserManager):
+    """Contas identificadas pelo e-mail, sempre em letras minúsculas."""
+
+    @classmethod
+    def normalize_email(cls, email):
+        return super().normalize_email(email).lower()
+
+    def get_by_natural_key(self, email):
+        return super().get_by_natural_key(self.normalize_email(email))
+
+    def create_user(self, email, password=None, **extra_fields):
+        if not email:
+            raise ValueError('O e-mail é obrigatório.')
+        user = self.model(email=self.normalize_email(email), **extra_fields)
+        # Sem senha informada, o Django grava uma senha inutilizável.
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, email, password=None, **extra_fields):
+        extra_fields['is_staff'] = True
+        extra_fields['is_superuser'] = True
+        return self.create_user(email, password, **extra_fields)
+
+
+class User(AbstractUser):
+    username = None
+    first_name = None
+    last_name = None
+
+    name = models.CharField('nome', max_length=150)
+    email = models.EmailField(
+        'e-mail',
+        unique=True,
+        error_messages={'unique': 'Já existe uma conta com este e-mail.'},
+    )
+    phone = models.CharField('telefone', max_length=20)
+    photo = models.ImageField('foto', upload_to='users/', blank=True)
+
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ['name', 'phone']
+
+    objects = UserManager()
+
+    class Meta:
+        verbose_name = 'usuário'
+        verbose_name_plural = 'usuários'
+
+    def get_full_name(self):
+        return self.name
+
+    def get_short_name(self):
+        return self.name
+
+
+class Modality(models.Model):
+    name = models.CharField('nome', max_length=50, unique=True)
+    is_active = models.BooleanField('ativa', default=True)
+
+    class Meta:
+        verbose_name = 'modalidade'
+        verbose_name_plural = 'modalidades'
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class ApprovalStatus(models.TextChoices):
+    PENDING = 'pending', 'Pendente'
+    APPROVED = 'approved', 'Aprovado'
+    REJECTED = 'rejected', 'Recusado'
+
+
+class TeacherProfile(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='teacher_profile',
+        verbose_name='usuário',
+    )
+    cref = models.CharField('CREF', max_length=20)
+    bio = models.TextField('apresentação', blank=True)
+    instagram = models.URLField('Instagram', blank=True)
+    youtube = models.URLField('YouTube', blank=True)
+    tiktok = models.URLField('TikTok', blank=True)
+    facebook = models.URLField('Facebook', blank=True)
+    modalities = models.ManyToManyField(
+        Modality,
+        blank=True,
+        related_name='teachers',
+        verbose_name='modalidades',
+    )
+    status = models.CharField(
+        'situação',
+        max_length=10,
+        choices=ApprovalStatus,
+        default=ApprovalStatus.PENDING,
+    )
+    rejection_reason = models.TextField('motivo da recusa', blank=True)
+
+    class Meta:
+        verbose_name = 'professor'
+        verbose_name_plural = 'professores'
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(status=ApprovalStatus.REJECTED)
+                | ~Q(rejection_reason=''),
+                name='teacher_rejection_needs_reason',
+                violation_error_message='Informe o motivo da recusa.',
+            ),
+        ]
+
+    def __str__(self):
+        return self.user.name
+
+
+class StudentProfile(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='student_profile',
+        verbose_name='usuário',
+    )
+    birth_date = models.DateField('data de nascimento')
+
+    class Meta:
+        verbose_name = 'aluno'
+        verbose_name_plural = 'alunos'
+
+    def __str__(self):
+        return self.user.name
+
+
+class TeacherStudent(models.Model):
+    """Vínculo entre um professor e um aluno."""
+
+    class RequestedBy(models.TextChoices):
+        TEACHER = 'teacher', 'Professor'
+        STUDENT = 'student', 'Aluno'
+
+    teacher = models.ForeignKey(
+        TeacherProfile,
+        on_delete=models.PROTECT,
+        related_name='student_links',
+        verbose_name='professor',
+    )
+    student = models.ForeignKey(
+        StudentProfile,
+        on_delete=models.PROTECT,
+        related_name='teacher_links',
+        verbose_name='aluno',
+    )
+    modality = models.ForeignKey(
+        Modality,
+        on_delete=models.PROTECT,
+        related_name='teacher_student_links',
+        verbose_name='modalidade',
+    )
+    status = models.CharField(
+        'situação',
+        max_length=10,
+        choices=ApprovalStatus,
+        default=ApprovalStatus.PENDING,
+    )
+    requested_by = models.CharField(
+        'solicitado por',
+        max_length=10,
+        choices=RequestedBy,
+    )
+    rejection_reason = models.TextField('motivo da recusa', blank=True)
+
+    class Meta:
+        verbose_name = 'vínculo entre professor e aluno'
+        verbose_name_plural = 'vínculos entre professores e alunos'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['teacher', 'student'],
+                name='unique_teacher_student',
+                violation_error_message=(
+                    'Este aluno já tem um vínculo com este professor.'
+                ),
+            ),
+            # O motivo é obrigatório quando o professor recusa o pedido do aluno.
+            models.CheckConstraint(
+                condition=~Q(status=ApprovalStatus.REJECTED)
+                | Q(requested_by='teacher')
+                | ~Q(rejection_reason=''),
+                name='student_rejection_needs_reason',
+                violation_error_message='Informe o motivo da recusa.',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.teacher} / {self.student}'
