@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import PasswordResetConfirmView
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
@@ -36,3 +37,11 @@ class TeacherRequestView(LoginRequiredMixin, CreateView):
         form.instance.user = self.request.user
         messages.success(self.request, 'Pedido enviado para aprovação.')
         return super().form_valid(form)
+
+
+class PasswordCreateView(PasswordResetConfirmView):
+    """Primeira senha, criada pelo link enviado na aprovação."""
+
+    template_name = 'accounts/password_create.html'
+    success_url = reverse_lazy('profile_edit')
+    post_reset_login = True

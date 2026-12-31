@@ -1,0 +1,8 @@
+{% autoescape off %}Olá, {{ user.name }}.
+
+Seu cadastro de professor no Lia Movimento não foi aprovado.
+
+Motivo: {{ reason }}
+
+Lia Movimento
+{% endautoescape %}

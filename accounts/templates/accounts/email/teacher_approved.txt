@@ -1,0 +1,12 @@
+{% autoescape off %}Olá, {{ user.name }}.
+
+Seu cadastro de professor no Lia Movimento foi aprovado.
+
+{% if has_password %}Entre com o seu e-mail e a sua senha:{% else %}Crie sua senha para começar a usar:{% endif %}
+
+{{ url }}
+{% if not has_password %}
+Se o link tiver vencido, peça um novo ao responsável pela plataforma.
+{% endif %}
+Lia Movimento
+{% endautoescape %}

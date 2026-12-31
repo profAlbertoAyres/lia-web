@@ -19,4 +19,9 @@ urlpatterns = [
         views.TeacherRequestView.as_view(),
         name='teacher_request',
     ),
+    path(
+        'accounts/create-password/<uidb64>/<token>/',
+        views.PasswordCreateView.as_view(),
+        name='password_create',
+    ),
 ]
