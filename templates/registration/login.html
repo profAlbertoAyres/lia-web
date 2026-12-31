@@ -11,7 +11,7 @@
     {% csrf_token %}
     {% bootstrap_form_errors form type='non_fields' %}
     {% bootstrap_field form.username addon_before='<i class="bi bi-envelope" aria-hidden="true"></i>' %}
-    {% bootstrap_field form.password addon_before='<i class="bi bi-lock" aria-hidden="true"></i>' addon_after='<button class="btn password-toggle" type="button" data-password-toggle aria-label="Mostrar senha"><i class="bi bi-eye" aria-hidden="true"></i></button>' addon_after_class=None %}
+    {% include 'includes/password_field.html' with field=form.password %}
     <input type="hidden" name="next" value="{{ next }}">
     <button class="btn btn-primary w-100" type="submit"><i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Entrar</button>
   </form>
