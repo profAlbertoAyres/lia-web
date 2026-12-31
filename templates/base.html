@@ -2,7 +2,7 @@
 <html lang="pt-br">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{% endblock %} | Lia Movimento</title>
   <link rel="icon" type="image/png" href="{% static 'img/logo-icon.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/logo-icon.png' %}">
@@ -12,38 +12,7 @@
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
-{% block page %}
-  <nav class="navbar navbar-expand site-navbar" data-bs-theme="dark">
-    <div class="container">
-      <a class="navbar-brand d-flex align-items-center gap-2 py-0" href="{% url 'dashboard' %}"><img src="{% static 'img/logo-icon.png' %}" alt="" width="44" height="44">Lia Movimento</a>
-      {% if user.is_authenticated %}
-        <div class="dropdown">
-          <button class="btn btn-link nav-link dropdown-toggle text-white" type="button" data-bs-toggle="dropdown" aria-expanded="false">Minha conta</button>
-          <ul class="dropdown-menu dropdown-menu-end" data-bs-theme="light">
-            <li><span class="dropdown-item-text text-body-secondary">{{ user.name }}</span></li>
-            {% if perms.accounts.view_teacherprofile %}
-              <li><a class="dropdown-item" href="{% url 'backoffice:teacher_list' %}">Administração</a></li>
-            {% endif %}
-            {% if user.teacher_profile.is_approved %}
-              <li><a class="dropdown-item" href="{% url 'profile_edit' %}">Editar perfil</a></li>
-            {% endif %}
-            <li><a class="dropdown-item" href="{% url 'password_change' %}">Alterar senha</a></li>
-            <li>
-              <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button class="dropdown-item" type="submit">Sair</button>
-              </form>
-            </li>
-          </ul>
-        </div>
-      {% endif %}
-    </div>
-  </nav>
-  <main class="container py-4 py-md-5">
-    {% bootstrap_messages %}
-    {% block content %}{% endblock %}
-  </main>
-{% endblock %}
+{% block page %}{% endblock %}
 {% bootstrap_javascript %}
 {% block scripts %}{% endblock %}
 </body>

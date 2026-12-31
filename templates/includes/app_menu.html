@@ -1,0 +1,24 @@
+<ul class="app-menu list-unstyled mb-0">
+  {% for item in items %}
+    <li><a class="app-menu-item{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i>{{ item.label }}</a></li>
+  {% endfor %}
+  {% if show_actions %}
+    {% if nav.teacher_page_url %}
+      <li><a class="app-menu-item" href="{{ nav.teacher_page_url }}" target="_blank" rel="noopener"><i class="bi bi-window" aria-hidden="true"></i>Minha página</a></li>
+    {% endif %}
+    {% for area in nav.other_areas %}
+      <li>
+        <form method="post" action="{% url 'area_switch' %}">
+          {% csrf_token %}
+          <button class="app-menu-item" type="submit" name="area" value="{{ area.value }}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Ir para: {{ area.label }}</button>
+        </form>
+      </li>
+    {% endfor %}
+    <li>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="app-menu-item" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair</button>
+      </form>
+    </li>
+  {% endif %}
+</ul>

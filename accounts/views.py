@@ -13,7 +13,9 @@ from django.views.generic import (
     View,
 )
 
+from core.enums import Role
 from core.mixins import TeacherRequiredMixin
+from core.navigation import build_navigation, get_current_area
 from core.subdomains import build_site_url, build_tenant_url
 
 from .forms import (
@@ -23,8 +25,37 @@ from .forms import (
     TeacherSignupForm,
     UserPhotoForm,
 )
-from .models import TeacherProfile
+from .models import LinkStatus, TeacherProfile, TeacherStudent
 from .services import suggest_subdomain
+
+
+class DashboardView(LoginRequiredMixin, TemplateView):
+    """Início da área interna, conforme a área em uso."""
+
+    template_name = 'dashboard.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        area = get_current_area(self.request)
+        context['area'] = area
+        if area == Role.TEACHER:
+            requests = (
+                TeacherStudent.objects.for_teacher(
+                    self.request.user.teacher_profile
+                )
+                .filter(
+                    status=LinkStatus.PENDING,
+                    requested_by=TeacherStudent.RequestedBy.STUDENT,
+                )
+                .select_related('student__user', 'modality')
+                .order_by('pk')
+            )
+            context['requests_count'] = requests.count()
+            context['requests'] = requests[:5]
+        else:
+            # O primeiro item é o próprio Início.
+            context['shortcuts'] = build_navigation(self.request)['main'][1:]
+        return context
 
 
 class TeacherSignupView(CreateView):

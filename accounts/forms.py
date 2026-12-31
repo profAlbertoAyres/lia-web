@@ -18,6 +18,8 @@ class SignupForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ['name', 'email', 'phone']
+        # No celular, abre o teclado de números.
+        widgets = {'phone': forms.TelInput()}
         error_messages = {
             'email': {
                 'unique': (

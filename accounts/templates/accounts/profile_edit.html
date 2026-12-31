@@ -1,41 +1,48 @@
-{% extends 'base.html' %}
+{% extends 'base_app.html' %}
 {% load django_bootstrap5 static %}
 
 {% block title %}Editar perfil{% endblock %}
 
 {% block content %}
-  <h1 class="h3 mb-3">Editar perfil</h1>
-  <p>Sua página: <a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a></p>
+  <h1 class="h3 fw-bold mb-3">Editar perfil</h1>
+  <p class="text-break mb-1">Sua página: <a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a></p>
   <p>Todos os campos são opcionais.</p>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    <div class="row">
+    <div class="row g-3">
       <div class="col-lg-6">
-        {% if user.photo %}
-          <img class="rounded mb-3" src="{{ user.photo.url }}" alt="Sua foto atual" width="120">
-        {% endif %}
-        {% bootstrap_form photo_form %}
-        <div class="alert alert-warning" id="photo-warning" role="alert" hidden>
-          <p id="photo-warning-text"></p>
-          <button class="btn btn-primary" type="button" id="photo-reduce">Reduzir e usar</button>
-          <button class="btn btn-outline-secondary" type="button" id="photo-choose">Escolher outra</button>
+        <div class="app-panel h-100">
+          {% if user.photo %}
+            <img class="rounded mb-3" src="{{ user.photo.url }}" alt="Sua foto atual" width="120">
+          {% endif %}
+          {% bootstrap_form photo_form %}
+          <div class="alert alert-warning" id="photo-warning" role="alert" hidden>
+            <p id="photo-warning-text"></p>
+            <button class="btn btn-primary" type="button" id="photo-reduce">Reduzir e usar</button>
+            <button class="btn btn-outline-secondary" type="button" id="photo-choose">Escolher outra</button>
+          </div>
+          <div class="mb-3" id="photo-preview" hidden>
+            <img class="rounded" alt="Prévia da foto reduzida" width="120">
+            <p class="form-text mb-0">Foto reduzida. Salve o perfil para enviar.</p>
+          </div>
+          {% bootstrap_field profile_form.bio %}
+          {% bootstrap_field profile_form.modalities %}
         </div>
-        <div class="mb-3" id="photo-preview" hidden>
-          <img class="rounded" alt="Prévia da foto reduzida" width="120">
-          <p class="form-text mb-0">Foto reduzida. Salve o perfil para enviar.</p>
-        </div>
-        {% bootstrap_field profile_form.bio %}
-        {% bootstrap_field profile_form.modalities %}
       </div>
       <div class="col-lg-6">
-        {% bootstrap_field profile_form.instagram %}
-        {% bootstrap_field profile_form.youtube %}
-        {% bootstrap_field profile_form.tiktok %}
-        {% bootstrap_field profile_form.facebook %}
+        <div class="app-panel h-100">
+          <h2 class="h5 fw-bold mb-3">Redes sociais</h2>
+          {% bootstrap_field profile_form.instagram %}
+          {% bootstrap_field profile_form.youtube %}
+          {% bootstrap_field profile_form.tiktok %}
+          {% bootstrap_field profile_form.facebook %}
+        </div>
       </div>
     </div>
-    <button class="btn btn-primary" type="submit">Salvar perfil</button>
-    <a class="btn btn-link" href="{% url 'dashboard' %}">Cancelar</a>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Salvar perfil</button>
+      <a class="btn btn-link" href="{% url 'dashboard' %}">Cancelar</a>
+    </div>
   </form>
 {% endblock %}
 

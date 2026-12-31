@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 navigation %}
+
+{# Telas internas. Celular: barra embaixo e painel "Mais". Computador: menu lateral. #}
+{% block page %}
+  {% get_navigation as nav %}
+  <div class="app-shell">
+    <aside class="app-sidebar d-none d-lg-flex flex-column" data-bs-theme="dark">
+      <a class="app-brand h5 d-flex align-items-center gap-2 text-white text-decoration-none" href="{% url 'dashboard' %}">{% include 'includes/brand.html' %}</a>
+      <nav class="flex-grow-1" aria-label="Principal">
+        {% include 'includes/app_menu.html' with items=nav.main %}
+        <hr>
+        {% include 'includes/app_menu.html' with items=nav.more show_actions=True %}
+      </nav>
+      <p class="app-user mb-0 text-truncate">{{ user.name }}</p>
+    </aside>
+
+    <div class="app-body">
+      <header class="app-topbar d-lg-none d-flex align-items-center text-white">
+        <a class="h6 mb-0 d-flex align-items-center gap-2 text-white text-decoration-none" href="{% url 'dashboard' %}">{% include 'includes/brand.html' %}</a>
+      </header>
+      <main class="app-main">
+        {% bootstrap_messages %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    <nav class="app-tabbar d-lg-none" aria-label="Principal">
+      {% for item in nav.main %}
+        <a class="app-tab{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i>{{ item.label }}</a>
+      {% endfor %}
+      <button class="app-tab{% if nav.more_active %} active{% endif %}" type="button" data-bs-toggle="offcanvas" data-bs-target="#app-more" aria-controls="app-more"><i class="bi bi-three-dots" aria-hidden="true"></i>Mais</button>
+    </nav>
+
+    <div class="offcanvas offcanvas-bottom app-more d-lg-none" id="app-more" tabindex="-1" aria-labelledby="app-more-title">
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5 text-truncate" id="app-more-title">{{ user.name }}</h2>
+        <button class="btn-close" type="button" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+      </div>
+      <nav class="offcanvas-body pt-0" aria-label="Mais opções">
+        {% include 'includes/app_menu.html' with items=nav.more show_actions=True %}
+      </nav>
+    </div>
+  </div>
+{% endblock %}

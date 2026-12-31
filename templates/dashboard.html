@@ -1,14 +1,63 @@
-{% extends 'base.html' %}
+{% extends 'base_app.html' %}
 
 {% block title %}Início{% endblock %}
 
 {% block content %}
-  <h1 class="h3">Olá, {{ user.name }}</h1>
-  {% if user.teacher_profile.status == 'pending' %}
-    <p>Seu pedido para ser professor está em análise.</p>
-  {% elif user.teacher_profile.status == 'rejected' %}
-    <p>Seu pedido para ser professor foi recusado. Motivo: {{ user.teacher_profile.rejection_reason }}</p>
-  {% elif not user.teacher_profile %}
-    <p><a href="{% url 'teacher_request' %}">Quero ser professor</a></p>
+  <h1 class="h3 fw-bold mb-1">Olá, {{ user.name }}</h1>
+  {% now 'l, j \d\e F' as today %}
+  <p class="mb-4">{{ today|lower|capfirst }}</p>
+
+  {% if area == 'teacher' %}
+    <div class="row g-3">
+      {# Aulas, treinos e mensalidades ficam vazios até as funções existirem. #}
+      <section class="col-lg-7">
+        <div class="app-panel app-panel-dark h-100">
+          <h2 class="h5 fw-bold"><i class="bi bi-calendar-week me-2" aria-hidden="true"></i>Aulas de hoje</h2>
+          <p class="mb-0">Nenhuma aula marcada para hoje.</p>
+        </div>
+      </section>
+      <section class="col-lg-5">
+        <div class="app-panel h-100">
+          <h2 class="h5 fw-bold"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Pedidos de alunos{% if requests_count %} <span class="badge text-bg-primary">{{ requests_count }}</span>{% endif %}</h2>
+          {% if requests %}
+            <ul class="app-list list-unstyled mb-0">
+              {% for link in requests %}
+                <li><span class="fw-semibold">{{ link.student.user.name }}</span><span class="text-body-secondary">{{ link.modality.name }}</span></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="mb-0">Nenhum pedido aguardando resposta.</p>
+          {% endif %}
+        </div>
+      </section>
+      <section class="col-md-6">
+        <div class="app-panel h-100">
+          <h2 class="h5 fw-bold"><i class="bi bi-clipboard2-check me-2" aria-hidden="true"></i>Treinos perto de vencer</h2>
+          <p class="mb-0">Nenhum treino perto de vencer.</p>
+        </div>
+      </section>
+      <section class="col-md-6">
+        <div class="app-panel h-100">
+          <h2 class="h5 fw-bold"><i class="bi bi-cash-coin me-2" aria-hidden="true"></i>Mensalidades em atraso</h2>
+          <p class="mb-0">Nenhuma mensalidade em atraso.</p>
+        </div>
+      </section>
+    </div>
+  {% else %}
+    {% if user.teacher_profile.status == 'pending' %}
+      <div class="alert alert-light" role="note">Seu pedido para ser professor está em análise.</div>
+    {% elif user.teacher_profile.status == 'rejected' %}
+      <div class="alert alert-light" role="note">Seu pedido para ser professor foi recusado. Motivo: {{ user.teacher_profile.rejection_reason }}</div>
+    {% endif %}
+    <div class="row g-3">
+      {% for item in shortcuts %}
+        <div class="col-sm-6">
+          <a class="app-panel app-shortcut" href="{{ item.url }}"><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i><span class="h5 fw-bold mb-0">{{ item.label }}</span></a>
+        </div>
+      {% endfor %}
+    </div>
+    {% if not user.teacher_profile %}
+      <p class="mt-4 mb-0"><a href="{% url 'teacher_request' %}">Quero ser professor</a></p>
+    {% endif %}
   {% endif %}
 {% endblock %}

@@ -4,7 +4,7 @@
 
 {% block backoffice_content %}
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">Modalidades</h1>
+    <h1 class="h3 fw-bold mb-0">Modalidades</h1>
     {% if perms.accounts.add_modality %}
       <a class="btn btn-primary" href="{% url 'backoffice:modality_create' %}">Nova modalidade</a>
     {% endif %}

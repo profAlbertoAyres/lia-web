@@ -4,6 +4,7 @@ from django.views.generic import TemplateView
 from . import views
 
 urlpatterns = [
+    path('dashboard/', views.DashboardView.as_view(), name='dashboard'),
     path(
         'teachers/signup/',
         views.TeacherSignupView.as_view(),

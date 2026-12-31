@@ -1,0 +1,106 @@
+"""Áreas do sistema e itens do menu de cada uma."""
+from dataclasses import dataclass
+
+from django.urls import reverse
+
+from .enums import Role
+from .subdomains import build_tenant_url
+
+AREA_SESSION_KEY = 'area'
+
+
+@dataclass(frozen=True)
+class MenuItem:
+    label: str
+    icon: str
+    url_name: str
+
+
+HOME = MenuItem('Início', 'house', 'dashboard')
+
+# Itens da barra do celular: no máximo quatro, além do "Mais".
+MAIN_MENU = {
+    Role.TEACHER: [
+        HOME,
+        MenuItem('Alunos', 'people', 'students'),
+        MenuItem('Treinos', 'clipboard2-check', 'workouts'),
+        MenuItem('Agenda', 'calendar-week', 'schedule'),
+    ],
+    Role.STUDENT: [
+        HOME,
+        MenuItem('Treino', 'clipboard2-check', 'my_workout'),
+        MenuItem('Agenda', 'calendar-week', 'schedule'),
+        MenuItem('Evolução', 'graph-up', 'progress'),
+    ],
+    Role.PLATFORM_ADMIN: [
+        HOME,
+        MenuItem('Professores', 'person-badge', 'backoffice:teacher_list'),
+        MenuItem('Modalidades', 'tags', 'backoffice:modality_list'),
+    ],
+}
+
+MORE_MENU = {
+    Role.TEACHER: [
+        MenuItem('Mensalidades', 'cash-coin', 'payments'),
+        MenuItem('Exercícios', 'collection-play', 'exercises'),
+        MenuItem('Editar perfil', 'person-gear', 'profile_edit'),
+    ],
+}
+
+PASSWORD = MenuItem('Alterar senha', 'key', 'password_change')
+
+
+def get_areas(user):
+    """Áreas que a pessoa pode usar; quem tem mais de uma alterna entre elas."""
+    areas = []
+    teacher = getattr(user, 'teacher_profile', None)
+    if teacher is not None and teacher.is_approved:
+        areas.append(Role.TEACHER)
+    if hasattr(user, 'student_profile'):
+        areas.append(Role.STUDENT)
+    if user.has_perm('accounts.view_teacherprofile'):
+        areas.append(Role.PLATFORM_ADMIN)
+    return areas
+
+
+def get_current_area(request):
+    areas = get_areas(request.user)
+    match = request.resolver_match
+    if (
+        match
+        and match.app_name == 'backoffice'
+        and Role.PLATFORM_ADMIN in areas
+    ):
+        return Role.PLATFORM_ADMIN
+    saved = request.session.get(AREA_SESSION_KEY)
+    if saved in areas:
+        return Role(saved)
+    return areas[0] if areas else None
+
+
+def build_navigation(request):
+    area = get_current_area(request)
+
+    def entry(item):
+        url = reverse(item.url_name)
+        return {
+            'label': item.label,
+            'icon': item.icon,
+            'url': url,
+            'active': request.path.startswith(url),
+        }
+
+    more = [entry(item) for item in [*MORE_MENU.get(area, []), PASSWORD]]
+    teacher_page_url = ''
+    if area == Role.TEACHER:
+        teacher_page_url = build_tenant_url(
+            request, request.user.teacher_profile.subdomain
+        )
+    return {
+        'area': area,
+        'main': [entry(item) for item in MAIN_MENU.get(area, [HOME])],
+        'more': more,
+        'more_active': any(item['active'] for item in more),
+        'other_areas': [a for a in get_areas(request.user) if a != area],
+        'teacher_page_url': teacher_page_url,
+    }
