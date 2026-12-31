@@ -1,0 +1,27 @@
+{% extends 'website/base.html' %}
+
+{% block title %}Contato{% endblock %}
+
+{% block content %}
+  <div class="container public-text py-4 py-md-5">
+    <h1 class="fw-bold">Contato</h1>
+    <p class="mb-4">Dúvidas sobre o sistema ou sobre o seu cadastro? Fale com a gente.</p>
+    {# Dados fictícios: trocar antes de publicar e ligar o WhatsApp ao número real. #}
+    <div class="row g-4">
+      <div class="col-sm-6">
+        <div class="public-panel h-100">
+          <i class="bi bi-envelope public-panel-icon" aria-hidden="true"></i>
+          <h2 class="h5 fw-bold mt-3 mb-1">E-mail</h2>
+          <p class="mb-0 text-break"><a href="mailto:contato@example.com">contato@example.com</a></p>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="public-panel h-100">
+          <i class="bi bi-whatsapp public-panel-icon" aria-hidden="true"></i>
+          <h2 class="h5 fw-bold mt-3 mb-1">WhatsApp</h2>
+          <p class="mb-0">(69) 90000-0000</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

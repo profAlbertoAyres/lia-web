@@ -47,11 +47,11 @@ class TeacherRequestView(LoginRequiredMixin, CreateView):
     form_class = TeacherRequestForm
     template_name = 'accounts/teacher_request.html'
     extra_context = {'domain_suffix': f'.{settings.SITE_DOMAIN}'}
-    success_url = reverse_lazy('home')
+    success_url = reverse_lazy('dashboard')
 
     def dispatch(self, request, *args, **kwargs):
         if hasattr(request.user, 'teacher_profile'):
-            return redirect('home')
+            return redirect('dashboard')
         return super().dispatch(request, *args, **kwargs)
 
     def get_initial(self):

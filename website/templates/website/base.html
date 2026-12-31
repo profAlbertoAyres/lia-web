@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page %}
+  {% url 'website:home' as home_url %}
+  {% url 'website:about' as about_url %}
+  {% url 'website:plans' as plans_url %}
+  {% url 'website:contact' as contact_url %}
+  <div class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg public-navbar" aria-label="Principal">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ home_url }}"><img src="{% static 'img/logo-icon.png' %}" alt="" width="48" height="48">Lia Movimento</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#public-menu" aria-controls="public-menu" aria-expanded="false" aria-label="Abrir menu"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="public-menu">
+          <ul class="navbar-nav ms-auto me-lg-3">
+            <li class="nav-item"><a class="nav-link" href="{{ home_url }}#teachers">Professores</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ home_url }}#services">Serviços</a></li>
+            <li class="nav-item"><a class="nav-link{% if request.path == about_url %} active{% endif %}" href="{{ about_url }}">Conheça o Lia</a></li>
+            <li class="nav-item"><a class="nav-link{% if request.path == plans_url %} active{% endif %}" href="{{ plans_url }}">Planos</a></li>
+            <li class="nav-item"><a class="nav-link{% if request.path == contact_url %} active{% endif %}" href="{{ contact_url }}">Contato</a></li>
+          </ul>
+          <a class="btn btn-primary px-4 my-2 my-lg-0" href="{% url 'login' %}">Entrar</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="flex-grow-1">{% block content %}{% endblock %}</main>
+
+    <footer class="public-footer py-5" data-bs-theme="dark">
+      <div class="container d-flex flex-column flex-md-row justify-content-between gap-4">
+        <div>
+          <p class="h5 fw-bold mb-1">Lia Movimento</p>
+          <p class="mb-0">Gestão de treinos para personal trainers</p>
+        </div>
+        <ul class="nav flex-column flex-sm-row column-gap-4">
+          <li><a class="nav-link px-0" href="{{ contact_url }}">Contato</a></li>
+          <li><a class="nav-link px-0" href="{% url 'website:terms' %}">Termos de uso</a></li>
+          <li><a class="nav-link px-0" href="{% url 'website:privacy' %}">Aviso de privacidade</a></li>
+        </ul>
+      </div>
+    </footer>
+  </div>
+{% endblock %}

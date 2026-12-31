@@ -277,6 +277,201 @@
   overflow-wrap: anywhere;
 }
 
+/* Site público: vitrine e páginas de informação. */
+.btn-accent {
+  --bs-btn-color: var(--lia-dark);
+  --bs-btn-bg: var(--lia-accent);
+  --bs-btn-border-color: var(--lia-accent);
+  --bs-btn-hover-color: var(--lia-dark);
+  --bs-btn-hover-bg: #d8b874;
+  --bs-btn-hover-border-color: #d8b874;
+  --bs-btn-active-color: var(--lia-dark);
+  --bs-btn-active-bg: #d8b874;
+  --bs-btn-active-border-color: #d8b874;
+  --bs-btn-focus-shadow-rgb: 201, 164, 92;
+  --bs-btn-font-weight: 600;
+}
+
+.public-navbar {
+  --bs-navbar-color: var(--lia-dark);
+  --bs-navbar-hover-color: var(--lia-primary);
+  --bs-navbar-active-color: var(--lia-primary);
+  --bs-navbar-brand-color: var(--lia-dark);
+  --bs-navbar-brand-hover-color: var(--lia-dark);
+  --bs-navbar-nav-link-padding-x: 0.85rem;
+  font-weight: 500;
+}
+
+.public-navbar .navbar-toggler {
+  min-height: 2.75rem;
+}
+
+.public-navbar .nav-link {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+.public-hero {
+  --bs-heading-color: #fff;
+  overflow: hidden;
+  background-color: var(--lia-dark);
+  border-radius: 1.75rem;
+  color: #fff;
+}
+
+.public-hero-text {
+  padding: 2rem 1.5rem;
+}
+
+.public-hero-photo {
+  position: relative;
+  height: 17rem;
+}
+
+.public-hero-photo img {
+  object-position: 45% 20%;
+}
+
+/* Os mesmos anéis de treino da foto do login. */
+.public-hero-rings {
+  position: absolute;
+  right: -5rem;
+  bottom: -5rem;
+  width: 17rem;
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 11;
+}
+
+.public-hero-rings circle {
+  stroke: var(--lia-accent);
+  stroke-dasharray: 68 32;
+  transform: rotate(150deg);
+  transform-origin: center;
+}
+
+.public-hero-rings circle + circle {
+  stroke: #fff;
+  stroke-dasharray: 42 58;
+}
+
+.public-section,
+.public-services {
+  scroll-margin-top: 1rem;
+}
+
+.teacher-tile-photo {
+  height: 20rem;
+  background-color: #efe7f2;
+  border-radius: 1.25rem;
+  color: var(--lia-primary);
+  font-size: 4rem;
+}
+
+.teacher-tile a {
+  color: var(--lia-dark);
+  text-decoration: none;
+}
+
+.teacher-tile:hover a {
+  text-decoration: underline;
+}
+
+.teacher-tile-modalities {
+  color: var(--lia-primary);
+  font-weight: 600;
+}
+
+.public-services {
+  margin-top: 4rem;
+  padding: 4rem 0;
+  background-color: #fff;
+}
+
+.public-service {
+  display: flex;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid #e3dce7;
+}
+
+.public-service .bi {
+  color: var(--lia-primary);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.public-logo {
+  width: 100%;
+  max-width: 19rem;
+  height: auto;
+}
+
+.public-panel {
+  padding: 1.75rem;
+  background-color: #fff;
+  border-radius: 1.75rem;
+}
+
+.public-panel-dark {
+  --bs-heading-color: #fff;
+  background-color: var(--lia-dark);
+  color: #fff;
+}
+
+.public-panel-icon {
+  color: var(--lia-primary);
+  font-size: 1.75rem;
+}
+
+.public-list li {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.6rem 0;
+}
+
+.public-list .bi {
+  color: var(--lia-primary);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.public-panel-dark .public-list .bi {
+  color: var(--lia-accent);
+}
+
+.public-text {
+  max-width: 48rem;
+}
+
+.public-text h2:not(.h5) {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.public-empty {
+  min-height: 60vh;
+}
+
+.public-empty .bi {
+  color: var(--lia-accent);
+  font-size: 3.5rem;
+}
+
+.public-footer {
+  --bs-heading-color: #fff;
+  background-color: var(--lia-dark);
+  color: #fff;
+}
+
+.public-footer .nav {
+  --bs-nav-link-color: #fff;
+  --bs-nav-link-hover-color: var(--lia-accent);
+  --bs-nav-link-padding-y: 0.65rem;
+}
+
 @media (max-width: 767.98px) {
   .teacher-page {
     padding-left: 0;
@@ -286,6 +481,23 @@
 }
 
 @media (min-width: 768px) {
+  .public-hero-text {
+    padding: 3rem;
+  }
+
+  .public-hero-photo {
+    height: auto;
+    min-height: 27rem;
+  }
+
+  .public-hero-rings {
+    width: 24rem;
+  }
+
+  .public-panel {
+    padding: 2.5rem;
+  }
+
   .access-page {
     background-color: #fff;
   }

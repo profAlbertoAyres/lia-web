@@ -1,0 +1,89 @@
+{% extends 'website/base.html' %}
+{% load static %}
+
+{% block title %}Início{% endblock %}
+
+{% block content %}
+  <div class="container">
+    <section class="public-hero row g-0 mt-2 mb-5">
+      <div class="col-md-6 col-xl-5 public-hero-text d-flex flex-column justify-content-center">
+        <h1 class="fw-bold">Encontre o professor certo para o seu treino</h1>
+        <p class="mb-4">Conheça os professores que usam o Lia Movimento e peça para treinar com quem combina com a sua rotina.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-accent px-4" href="#teachers">Ver professores</a>
+          <a class="btn btn-outline-light px-4" href="{% url 'website:about' %}">Sou professor</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-xl-7 public-hero-photo">
+        <img class="w-100 h-100 object-fit-cover" src="{% static 'img/training.jpg' %}" alt="">
+        <svg class="public-hero-rings" viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="150" pathLength="100"/>
+          <circle cx="200" cy="200" r="182" pathLength="100"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="public-section" id="teachers">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <h2 class="fw-bold mb-0">Professores</h2>
+        {% if teachers %}<a href="{% url 'teacher_choice' %}">Ver todos</a>{% endif %}
+      </div>
+      {% if teachers %}
+        <ul class="row g-4 list-unstyled mb-0">
+          {% for teacher in teachers %}
+            <li class="col-sm-6 col-lg-4">
+              <article class="teacher-tile position-relative">
+                {% if teacher.user.photo %}
+                  <img class="teacher-tile-photo w-100 object-fit-cover" src="{{ teacher.user.photo.url }}" alt="Foto de {{ teacher.user.name }}">
+                {% else %}
+                  <div class="teacher-tile-photo d-flex align-items-center justify-content-center" aria-hidden="true"><i class="bi bi-person"></i></div>
+                {% endif %}
+                <h3 class="h5 fw-bold mt-3 mb-1"><a class="stretched-link" href="{{ teacher.page_url }}">{{ teacher.user.name }}</a></h3>
+                <p class="teacher-tile-modalities mb-2">{% for modality in teacher.modalities.all %}{{ modality.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+                {% if teacher.bio %}<p class="mb-0">{{ teacher.bio|truncatewords:18 }}</p>{% endif %}
+              </article>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mb-0">Nenhum professor disponível no momento.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {# Serviços de exemplo, só para o visual: ainda não há cadastro de serviços. #}
+  <section class="public-services" id="services">
+    <div class="container">
+      <div class="row g-4 g-lg-5">
+        <div class="col-lg-4">
+          <h2 class="fw-bold">Serviços</h2>
+          <p class="mb-0">O que você encontra com os professores do Lia Movimento.</p>
+        </div>
+        <div class="col-lg-8">
+          <ul class="row list-unstyled mb-0 gx-lg-5">
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-person-arms-up" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Musculação</h3><p class="mb-0">Treino montado para o seu objetivo.</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-laptop" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Consultoria online</h3><p class="mb-0">Acompanhamento de onde você estiver.</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-stopwatch" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Treino funcional</h3><p class="mb-0">Força, equilíbrio e resistência.</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Avaliação física</h3><p class="mb-0">Medidas e evolução registradas.</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-house-door" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Treino em casa</h3><p class="mb-0">Com o espaço e o material que você tem.</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-signpost-split" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Corrida</h3><p class="mb-0">Do primeiro treino à próxima prova.</p></div></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container public-section my-5">
+    <div class="row align-items-center g-4">
+      <div class="col-md-5 text-center"><img class="public-logo" src="{% static 'img/logo.webp' %}" alt="" width="720" height="522"></div>
+      <div class="col-md-7">
+        <h2 class="fw-bold">Você é professor?</h2>
+        <p>Organize alunos, treinos, agenda e mensalidades em um só lugar e tenha a sua página nesta vitrine.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary px-4" href="{% url 'teacher_signup' %}">Solicitar cadastro</a>
+          <a class="btn btn-outline-primary px-4" href="{% url 'website:about' %}">Conheça o Lia</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

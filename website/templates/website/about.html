@@ -1,0 +1,44 @@
+{% extends 'website/base.html' %}
+{% load static %}
+
+{% block title %}Conheça o Lia{% endblock %}
+
+{% block content %}
+  <div class="container py-4 py-md-5">
+    <div class="row align-items-center g-4 mb-5">
+      <div class="col-md-7">
+        <h1 class="fw-bold">Conheça o Lia Movimento</h1>
+        <p class="lead mb-0">Um sistema para o professor acompanhar cada aluno de perto, e para o aluno saber o que treinar e ver a própria evolução.</p>
+      </div>
+      <div class="col-md-5 text-center"><img class="public-logo" src="{% static 'img/logo.webp' %}" alt="" width="720" height="522"></div>
+    </div>
+    <div class="row g-4">
+      <section class="col-lg-6">
+        <div class="public-panel public-panel-dark h-100">
+          <h2 class="h3 fw-bold mb-4">Para o professor</h2>
+          <ul class="public-list list-unstyled mb-4">
+            <li><i class="bi bi-people" aria-hidden="true"></i>Alunos e avaliações organizados em um só lugar</li>
+            <li><i class="bi bi-clipboard2-check" aria-hidden="true"></i>Treinos em fichas, com séries, cargas e vídeos</li>
+            <li><i class="bi bi-calendar-week" aria-hidden="true"></i>Agenda com horários fixos e pedidos de aula</li>
+            <li><i class="bi bi-cash-coin" aria-hidden="true"></i>Controle de mensalidades e vencimentos</li>
+            <li><i class="bi bi-window" aria-hidden="true"></i>Página própria, com endereço exclusivo</li>
+          </ul>
+          <a class="btn btn-accent px-4" href="{% url 'teacher_signup' %}">Solicitar cadastro</a>
+        </div>
+      </section>
+      <section class="col-lg-6">
+        <div class="public-panel h-100">
+          <h2 class="h3 fw-bold mb-4">Para o aluno</h2>
+          <ul class="public-list list-unstyled mb-4">
+            <li><i class="bi bi-phone" aria-hidden="true"></i>Treino do dia à mão, com a explicação de cada exercício</li>
+            <li><i class="bi bi-check2-square" aria-hidden="true"></i>Registro das cargas e repetições feitas</li>
+            <li><i class="bi bi-graph-up" aria-hidden="true"></i>Gráficos para acompanhar a evolução</li>
+            <li><i class="bi bi-calendar-check" aria-hidden="true"></i>Pedido de aula nos horários livres do professor</li>
+            <li><i class="bi bi-person-check" aria-hidden="true"></i>Mais de um professor na mesma conta</li>
+          </ul>
+          <a class="btn btn-primary px-4" href="{% url 'teacher_choice' %}">Escolher um professor</a>
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}
