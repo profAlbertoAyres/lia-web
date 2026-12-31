@@ -2,6 +2,8 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.db.models import Q
 
+from core.querysets import TenantQuerySet
+
 
 class UserManager(BaseUserManager):
     """Contas identificadas pelo e-mail, sempre em letras minúsculas."""
@@ -119,6 +121,10 @@ class TeacherProfile(models.Model):
     def __str__(self):
         return self.user.name
 
+    @property
+    def is_approved(self):
+        return self.status == ApprovalStatus.APPROVED
+
 
 class StudentProfile(models.Model):
     user = models.OneToOneField(
@@ -135,6 +141,18 @@ class StudentProfile(models.Model):
 
     def __str__(self):
         return self.user.name
+
+
+class LinkStatus(models.TextChoices):
+    PENDING = 'pending', 'Pendente'
+    APPROVED = 'approved', 'Aprovado'
+    REJECTED = 'rejected', 'Recusado'
+    ENDED = 'ended', 'Encerrado'
+
+
+class TeacherStudentQuerySet(TenantQuerySet):
+    teacher_lookup = 'teacher'
+    student_lookup = 'student'
 
 
 class TeacherStudent(models.Model):
@@ -165,8 +183,8 @@ class TeacherStudent(models.Model):
     status = models.CharField(
         'situação',
         max_length=10,
-        choices=ApprovalStatus,
-        default=ApprovalStatus.PENDING,
+        choices=LinkStatus,
+        default=LinkStatus.PENDING,
     )
     requested_by = models.CharField(
         'solicitado por',
@@ -174,6 +192,8 @@ class TeacherStudent(models.Model):
         choices=RequestedBy,
     )
     rejection_reason = models.TextField('motivo da recusa', blank=True)
+
+    objects = TeacherStudentQuerySet.as_manager()
 
     class Meta:
         verbose_name = 'vínculo entre professor e aluno'
@@ -188,7 +208,7 @@ class TeacherStudent(models.Model):
             ),
             # O motivo é obrigatório quando o professor recusa o pedido do aluno.
             models.CheckConstraint(
-                condition=~Q(status=ApprovalStatus.REJECTED)
+                condition=~Q(status=LinkStatus.REJECTED)
                 | Q(requested_by='teacher')
                 | ~Q(rejection_reason=''),
                 name='student_rejection_needs_reason',
