@@ -79,6 +79,12 @@
   border-bottom: 3px solid var(--lia-accent);
 }
 
+.teacher-photo {
+  width: 8rem;
+  height: 8rem;
+  object-fit: cover;
+}
+
 .access-form,
 .narrow-form {
   width: 100%;

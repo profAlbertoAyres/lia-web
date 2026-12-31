@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ teacher.user.name }}{% endblock %}
+
+{% block page %}
+  <header class="access-brand site-navbar text-white">
+    <div class="container py-4 py-md-5 d-flex flex-column flex-sm-row align-items-sm-center gap-4">
+      {% if teacher.user.photo %}
+        <img class="rounded teacher-photo" src="{{ teacher.user.photo.url }}" alt="Foto de {{ teacher.user.name }}">
+      {% endif %}
+      <h1 class="text-white mb-0">{{ teacher.user.name }}</h1>
+    </div>
+  </header>
+  <main class="container py-4 py-md-5">
+    <div class="row g-4">
+      {% if teacher.bio %}
+        <section class="col-md-7">
+          <h2 class="h4">Apresentação</h2>
+          {{ teacher.bio|linebreaks }}
+        </section>
+      {% endif %}
+      <div class="col-md-5">
+        {% if modalities %}
+          <section class="mb-4">
+            <h2 class="h4">Modalidades</h2>
+            <ul class="mb-0">{% for modality in modalities %}<li>{{ modality.name }}</li>{% endfor %}</ul>
+          </section>
+        {% endif %}
+        {% if social_links %}
+          <section>
+            <h2 class="h4">Redes sociais</h2>
+            <ul class="list-unstyled mb-0">
+              {% for label, url in social_links %}
+                <li class="mb-1"><a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a></li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+  <footer class="container py-4 text-body-secondary">Lia Movimento</footer>
+{% endblock %}
