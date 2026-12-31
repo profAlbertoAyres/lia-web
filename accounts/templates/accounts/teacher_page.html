@@ -1,43 +1,51 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}{{ teacher.user.name }}{% endblock %}
 
 {% block page %}
-  <header class="access-brand site-navbar text-white">
-    <div class="container py-4 py-md-5 d-flex flex-column flex-sm-row align-items-sm-center gap-4">
-      {% if teacher.user.photo %}
-        <img class="rounded teacher-photo" src="{{ teacher.user.photo.url }}" alt="Foto de {{ teacher.user.name }}">
+  <main class="teacher-page container-md pb-4 py-md-4">
+    <p class="h5 fw-bold mb-3 d-none d-md-block">Lia Movimento</p>
+    <img class="teacher-cover w-100 object-fit-cover mb-md-3" src="{% static 'img/training.jpg' %}" alt="">
+    <div class="row g-3">
+      <section class="col-md">
+        <div class="teacher-card teacher-intro d-flex flex-column flex-lg-row align-items-center align-items-md-start gap-3 gap-lg-4">
+          {% if teacher.user.photo %}
+            <img class="teacher-photo object-fit-cover flex-shrink-0" src="{{ teacher.user.photo.url }}" alt="Foto de {{ teacher.user.name }}">
+          {% endif %}
+          <div class="text-center text-md-start">
+            <h1 class="fw-bold">{{ teacher.user.name }}</h1>
+            {{ teacher.bio|linebreaks }}
+          </div>
+        </div>
+      </section>
+      {% if modalities or social_links %}
+        <div class="col-md-5 col-lg-4">
+          <div class="teacher-card teacher-details text-center text-md-start">
+            {% if modalities %}
+              <section class="mb-4">
+                <h2 class="h5 fw-bold">Modalidades</h2>
+                <ul class="list-unstyled d-flex flex-wrap justify-content-center justify-content-md-start gap-2 mb-0">
+                  {% for modality in modalities %}
+                    <li class="teacher-modality"><i class="bi bi-check2 me-2" aria-hidden="true"></i>{{ modality.name }}</li>
+                  {% endfor %}
+                </ul>
+              </section>
+            {% endif %}
+            {% if social_links %}
+              <section>
+                <h2 class="h5 fw-bold">Redes sociais</h2>
+                <ul class="list-unstyled d-flex flex-wrap justify-content-center justify-content-md-start column-gap-4 mb-0">
+                  {% for label, url in social_links %}
+                    <li><a class="teacher-social" href="{{ url }}" target="_blank" rel="noopener"><i class="bi bi-{{ label|lower }} me-2" aria-hidden="true"></i>{{ label }}</a></li>
+                  {% endfor %}
+                </ul>
+              </section>
+            {% endif %}
+          </div>
+        </div>
       {% endif %}
-      <h1 class="text-white mb-0">{{ teacher.user.name }}</h1>
-    </div>
-  </header>
-  <main class="container py-4 py-md-5">
-    <div class="row g-4">
-      {% if teacher.bio %}
-        <section class="col-md-7">
-          <h2 class="h4">Apresentação</h2>
-          {{ teacher.bio|linebreaks }}
-        </section>
-      {% endif %}
-      <div class="col-md-5">
-        {% if modalities %}
-          <section class="mb-4">
-            <h2 class="h4">Modalidades</h2>
-            <ul class="mb-0">{% for modality in modalities %}<li>{{ modality.name }}</li>{% endfor %}</ul>
-          </section>
-        {% endif %}
-        {% if social_links %}
-          <section>
-            <h2 class="h4">Redes sociais</h2>
-            <ul class="list-unstyled mb-0">
-              {% for label, url in social_links %}
-                <li class="mb-1"><a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a></li>
-              {% endfor %}
-            </ul>
-          </section>
-        {% endif %}
-      </div>
     </div>
   </main>
-  <footer class="container py-4 text-body-secondary">Lia Movimento</footer>
+  <footer class="teacher-footer d-md-none p-3 text-center text-white fw-bold">Lia Movimento</footer>
 {% endblock %}
