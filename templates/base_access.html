@@ -1,17 +1,20 @@
 {% extends 'base.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 static %}
 
 {% block page %}
-  <div class="container-fluid">
+  <div class="container-fluid access-page">
     <div class="row min-vh-100 align-content-start align-content-md-stretch">
-      <header class="col-md-5 access-brand text-white p-4 p-md-5 d-flex flex-column justify-content-end">
-        <p class="display-6 fw-semibold mb-1">Lia Movimento</p>
-        <p class="mb-0">Gestão de treinos para personal trainers</p>
-      </header>
-      <main class="col-md-7 p-4 p-md-5 d-flex align-items-center justify-content-center">
+      <div class="col-md-5 p-0 p-md-3">
+        <img class="access-photo w-100 object-fit-cover" src="{% static 'img/training.jpg' %}" alt="">
+      </div>
+      <main class="col-md-7 pb-4 p-md-5 d-flex align-items-center justify-content-center">
         <div class="access-form">
+          <div class="text-center text-md-start mb-4">
+            <p class="h4 fw-bold mb-1">Lia Movimento</p>
+            <p class="mb-0">Gestão de treinos para personal trainers</p>
+          </div>
           {% bootstrap_messages %}
-          <h1 class="h3 mb-3">{% block heading %}{% endblock %}</h1>
+          <h1 class="h3 fw-bold mb-3">{% block heading %}{% endblock %}</h1>
           {% block content %}{% endblock %}
         </div>
       </main>
