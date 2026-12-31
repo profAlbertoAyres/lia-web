@@ -4,5 +4,11 @@
 
 {% block content %}
   <h1 class="h3">Olá, {{ user.name }}</h1>
-  <p>Você entrou no Lia Movimento.</p>
+  {% if user.teacher_profile.status == 'pending' %}
+    <p>Seu pedido para ser professor está em análise.</p>
+  {% elif user.teacher_profile.status == 'rejected' %}
+    <p>Seu pedido para ser professor foi recusado. Motivo: {{ user.teacher_profile.rejection_reason }}</p>
+  {% elif not user.teacher_profile %}
+    <p><a href="{% url 'teacher_request' %}">Quero ser professor</a></p>
+  {% endif %}
 {% endblock %}

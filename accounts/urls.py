@@ -1,0 +1,22 @@
+from django.urls import path
+from django.views.generic import TemplateView
+
+from . import views
+
+urlpatterns = [
+    path(
+        'teachers/signup/',
+        views.TeacherSignupView.as_view(),
+        name='teacher_signup',
+    ),
+    path(
+        'teachers/signup/done/',
+        TemplateView.as_view(template_name='accounts/teacher_signup_done.html'),
+        name='teacher_signup_done',
+    ),
+    path(
+        'teachers/request/',
+        views.TeacherRequestView.as_view(),
+        name='teacher_request',
+    ),
+]

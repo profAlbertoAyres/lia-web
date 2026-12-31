@@ -1,0 +1,15 @@
+{% extends 'base_access.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Cadastro de professor{% endblock %}
+{% block heading %}Cadastro de professor{% endblock %}
+
+{% block content %}
+  <p>Depois da aprovação, você receberá por e-mail o link para criar sua senha.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% bootstrap_form form %}
+    <button class="btn btn-primary w-100" type="submit">Enviar cadastro</button>
+  </form>
+  <p class="mt-3 mb-0">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
+{% endblock %}
