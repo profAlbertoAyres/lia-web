@@ -189,6 +189,11 @@
   border-radius: 0.875rem;
 }
 
+.access-logo {
+  width: 13.75rem;
+  height: auto;
+}
+
 .teacher-page {
   --bs-gutter-x: 1.5rem;
 }
