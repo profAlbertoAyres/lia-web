@@ -1,0 +1,72 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# ---------- Ambientes virtuais ----------
+.venv/
+venv/
+env/
+ENV/
+
+# ---------- Ambientes virtuais ----------
+cache/
+
+# ---------- Django ----------
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media/
+/staticfiles/
+/static_root/
+
+# ---------- Variáveis de ambiente e segredos ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------- Testes e cobertura ----------
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ---------- Node (caso use ferramentas de front-end) ----------
+node_modules/
+
+# ---------- Backups e dumps de banco ----------
+*.sqlite3
+*.dump
+*.bak
+
+# ---------- IDEs e editores ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---------- Sistema operacional ----------
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Anexos das visitas
+/private_media/
+
+# Bibliotecas do PDF copiadas na publicação
+/pdf_libraries/
+
+# Documentação de trabalho: só no computador
+/.claude/
+/claude.md
+/docs/
