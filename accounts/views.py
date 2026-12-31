@@ -1,11 +1,19 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordResetConfirmView
-from django.shortcuts import redirect
+from django.db import transaction
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
-from django.views.generic import CreateView
+from django.views.generic import CreateView, View
 
-from .forms import TeacherRequestForm, TeacherSignupForm
+from core.mixins import TeacherRequiredMixin
+
+from .forms import (
+    TeacherProfileForm,
+    TeacherRequestForm,
+    TeacherSignupForm,
+    UserPhotoForm,
+)
 
 
 class TeacherSignupView(CreateView):
@@ -45,3 +53,32 @@ class PasswordCreateView(PasswordResetConfirmView):
     template_name = 'accounts/password_create.html'
     success_url = reverse_lazy('profile_edit')
     post_reset_login = True
+
+
+class ProfileEditView(TeacherRequiredMixin, View):
+    def get(self, request):
+        return self.render_forms(
+            UserPhotoForm(instance=request.user),
+            TeacherProfileForm(instance=self.teacher),
+        )
+
+    def post(self, request):
+        photo_form = UserPhotoForm(
+            request.POST, request.FILES, instance=request.user
+        )
+        profile_form = TeacherProfileForm(request.POST, instance=self.teacher)
+        # Valida os dois para mostrar todos os erros de uma vez.
+        if not all([photo_form.is_valid(), profile_form.is_valid()]):
+            return self.render_forms(photo_form, profile_form)
+        with transaction.atomic():
+            photo_form.save()
+            profile_form.save()
+        messages.success(request, 'Perfil salvo.')
+        return redirect('profile_edit')
+
+    def render_forms(self, photo_form, profile_form):
+        return render(
+            self.request,
+            'accounts/profile_edit.html',
+            {'photo_form': photo_form, 'profile_form': profile_form},
+        )

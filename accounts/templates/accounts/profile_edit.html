@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Editar perfil{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">Editar perfil</h1>
+  <p>Todos os campos são opcionais.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row">
+      <div class="col-lg-6">
+        {% if user.photo %}
+          <img class="rounded mb-3" src="{{ user.photo.url }}" alt="Sua foto atual" width="120">
+        {% endif %}
+        {% bootstrap_form photo_form %}
+        {% bootstrap_field profile_form.bio %}
+        {% bootstrap_field profile_form.modalities %}
+      </div>
+      <div class="col-lg-6">
+        {% bootstrap_field profile_form.instagram %}
+        {% bootstrap_field profile_form.youtube %}
+        {% bootstrap_field profile_form.tiktok %}
+        {% bootstrap_field profile_form.facebook %}
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Salvar perfil</button>
+    <a class="btn btn-link" href="{% url 'home' %}">Cancelar</a>
+  </form>
+{% endblock %}

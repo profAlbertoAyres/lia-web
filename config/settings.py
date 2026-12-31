@@ -135,6 +135,12 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 
+# Arquivos públicos enviados, como a foto do professor
+
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
 # django-bootstrap5: o rótulo já identifica o campo
 
 BOOTSTRAP5 = {'set_placeholder': False}

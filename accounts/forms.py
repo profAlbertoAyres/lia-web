@@ -1,7 +1,8 @@
 from django import forms
 from django.db import transaction
+from django.db.models import Q
 
-from .models import TeacherProfile, User
+from .models import Modality, TeacherProfile, User
 
 
 class TeacherSignupForm(forms.ModelForm):
@@ -33,3 +34,33 @@ class TeacherRequestForm(forms.ModelForm):
     class Meta:
         model = TeacherProfile
         fields = ['cref']
+
+
+class UserPhotoForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['photo']
+
+
+class TeacherProfileForm(forms.ModelForm):
+    class Meta:
+        model = TeacherProfile
+        fields = [
+            'bio',
+            'modalities',
+            'instagram',
+            'youtube',
+            'tiktok',
+            'facebook',
+        ]
+        widgets = {
+            'bio': forms.Textarea(attrs={'rows': 4}),
+            'modalities': forms.CheckboxSelectMultiple,
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Modalidade desativada só aparece para quem já a atende.
+        self.fields['modalities'].queryset = Modality.objects.filter(
+            Q(is_active=True) | Q(teachers=self.instance)
+        ).distinct()

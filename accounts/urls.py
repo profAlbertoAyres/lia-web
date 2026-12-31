@@ -24,4 +24,5 @@ urlpatterns = [
         views.PasswordCreateView.as_view(),
         name='password_create',
     ),
+    path('profile/', views.ProfileEditView.as_view(), name='profile_edit'),
 ]

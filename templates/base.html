@@ -17,6 +17,9 @@
           <button class="btn btn-link nav-link dropdown-toggle text-white" type="button" data-bs-toggle="dropdown" aria-expanded="false">Minha conta</button>
           <ul class="dropdown-menu dropdown-menu-end" data-bs-theme="light">
             <li><span class="dropdown-item-text text-body-secondary">{{ user.name }}</span></li>
+            {% if user.teacher_profile.is_approved %}
+              <li><a class="dropdown-item" href="{% url 'profile_edit' %}">Editar perfil</a></li>
+            {% endif %}
             <li><a class="dropdown-item" href="{% url 'password_change' %}">Alterar senha</a></li>
             <li>
               <form method="post" action="{% url 'logout' %}">
