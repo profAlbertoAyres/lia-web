@@ -3,13 +3,15 @@
 
 {% block title %}Entrar{% endblock %}
 {% block heading %}Entrar{% endblock %}
+{# Título só para leitores de tela. #}
+{% block heading_class %}visually-hidden{% endblock %}
 
 {% block content %}
   <form method="post">
     {% csrf_token %}
     {% bootstrap_form_errors form type='non_fields' %}
     {% bootstrap_field form.username addon_before='<i class="bi bi-envelope" aria-hidden="true"></i>' %}
-    {% bootstrap_field form.password addon_before='<i class="bi bi-lock" aria-hidden="true"></i>' %}
+    {% bootstrap_field form.password addon_before='<i class="bi bi-lock" aria-hidden="true"></i>' addon_after='<button class="btn password-toggle" type="button" data-password-toggle aria-label="Mostrar senha"><i class="bi bi-eye" aria-hidden="true"></i></button>' addon_after_class=None %}
     <input type="hidden" name="next" value="{{ next }}">
     <button class="btn btn-primary w-100" type="submit"><i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Entrar</button>
   </form>
@@ -39,3 +41,5 @@
     </div>
   </div>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/password-toggle.js' %}"></script>{% endblock %}

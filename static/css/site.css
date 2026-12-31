@@ -104,6 +104,30 @@
   border-left: 0;
 }
 
+/* Botão de mostrar a senha: parece parte do campo. */
+.input-group:has(.password-toggle) .form-control {
+  border-right: 0;
+}
+
+.password-toggle {
+  --bs-btn-color: var(--lia-primary);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #8d8496;
+  --bs-btn-hover-color: var(--lia-dark);
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: #8d8496;
+  --bs-btn-active-color: var(--lia-dark);
+  --bs-btn-active-bg: #fff;
+  --bs-btn-active-border-color: #8d8496;
+  --bs-btn-focus-shadow-rgb: 101, 64, 127;
+  min-width: 2.75rem;
+  border-left: 0;
+}
+
+.is-invalid + .password-toggle {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
 .form-control,
 .form-control:focus,
 .form-select {
@@ -275,7 +299,7 @@
   }
 
   .access-form {
-    max-width: 22.5rem;
+    max-width: 28rem;
     margin-top: 0;
     padding: 0;
     border-top: 0;
