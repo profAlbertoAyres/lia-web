@@ -1,0 +1,15 @@
+{% extends 'base_access.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Entrar{% endblock %}
+{% block heading %}Entrar{% endblock %}
+
+{% block content %}
+  <form method="post">
+    {% csrf_token %}
+    {% bootstrap_form form %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary w-100" type="submit">Entrar</button>
+  </form>
+  <p class="mt-3 mb-0"><a href="{% url 'password_reset' %}">Esqueci a senha</a></p>
+{% endblock %}
