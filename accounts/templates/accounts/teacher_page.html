@@ -5,7 +5,7 @@
 
 {% block page %}
   <main class="teacher-page container-md pb-4 py-md-4">
-    <p class="h5 fw-bold mb-3 d-none d-md-block">Lia Movimento</p>
+    <p class="h5 mb-3 d-none d-md-flex align-items-center gap-2">{% include 'includes/brand.html' %}</p>
     <img class="teacher-cover w-100 object-fit-cover mb-md-3" src="{% static 'img/training.jpg' %}" alt="">
     <div class="row g-3">
       <section class="col-md">
@@ -48,5 +48,5 @@
       {% endif %}
     </div>
   </main>
-  <footer class="teacher-footer d-md-none p-3 text-center text-white fw-bold">Lia Movimento</footer>
+  <footer class="teacher-footer d-md-none p-3 text-white"><div class="d-flex align-items-center justify-content-center gap-2">{% include 'includes/brand.html' %}</div></footer>
 {% endblock %}
