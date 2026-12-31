@@ -412,7 +412,7 @@
 
 .app-menu-item:hover,
 .app-menu-item.active {
-  background-color: var(--lia-light);
+  background-color: #efe7f2;
 }
 
 .app-sidebar {
@@ -594,17 +594,42 @@
   --bs-navbar-active-color: var(--lia-primary);
   --bs-navbar-brand-color: var(--lia-dark);
   --bs-navbar-brand-hover-color: var(--lia-dark);
-  --bs-navbar-nav-link-padding-x: 0.85rem;
+  --bs-navbar-nav-link-padding-x: 0.5rem;
+  white-space: nowrap;
+  background-color: var(--lia-light);
+  border-bottom: 1px solid #e9e1ec;
   font-weight: 500;
 }
 
-.public-navbar .navbar-toggler {
-  min-height: 2.75rem;
-}
-
 .public-navbar .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   padding-top: 0.65rem;
   padding-bottom: 0.65rem;
+}
+
+.public-navbar .nav-link .bi {
+  color: var(--lia-primary);
+}
+
+/* Espaço para a barra de baixo no celular e para o menu fixo no computador. */
+@media (max-width: 991.98px) {
+  .public-shell {
+    padding-bottom: var(--app-tabbar-height);
+  }
+}
+
+@media (min-width: 1200px) {
+  .public-navbar {
+    --bs-navbar-nav-link-padding-x: 0.85rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .public-shell :is(.public-section, .public-services) {
+    scroll-margin-top: 6rem;
+  }
 }
 
 .public-hero {

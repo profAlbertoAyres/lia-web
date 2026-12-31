@@ -1,28 +1,30 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{# Celular e tablet: barra embaixo e painel "Menu". Computador: menu fixo no topo. #}
 {% block page %}
   {% url 'website:home' as home_url %}
   {% url 'website:about' as about_url %}
   {% url 'website:plans' as plans_url %}
   {% url 'website:contact' as contact_url %}
-  <div class="d-flex flex-column min-vh-100">
-    <nav class="navbar navbar-expand-lg public-navbar" aria-label="Principal">
+  {% url 'website:terms' as terms_url %}
+  {% url 'website:privacy' as privacy_url %}
+  <div class="public-shell d-flex flex-column min-vh-100">
+    <header class="navbar navbar-expand-lg sticky-lg-top public-navbar">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ home_url }}"><img src="{% static 'img/logo-icon.png' %}" alt="" width="48" height="48">Lia Movimento</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#public-menu" aria-controls="public-menu" aria-expanded="false" aria-label="Abrir menu"><span class="navbar-toggler-icon"></span></button>
-        <div class="collapse navbar-collapse" id="public-menu">
-          <ul class="navbar-nav ms-auto me-lg-3">
-            <li class="nav-item"><a class="nav-link" href="{{ home_url }}#teachers">Professores</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ home_url }}#services">Serviços</a></li>
-            <li class="nav-item"><a class="nav-link{% if request.path == about_url %} active{% endif %}" href="{{ about_url }}">Conheça o Lia</a></li>
-            <li class="nav-item"><a class="nav-link{% if request.path == plans_url %} active{% endif %}" href="{{ plans_url }}">Planos</a></li>
-            <li class="nav-item"><a class="nav-link{% if request.path == contact_url %} active{% endif %}" href="{{ contact_url }}">Contato</a></li>
+        <nav class="d-none d-lg-flex align-items-center" aria-label="Principal">
+          <ul class="navbar-nav me-3">
+            <li class="nav-item"><a class="nav-link" href="{{ home_url }}#teachers"><i class="bi bi-people" aria-hidden="true"></i>Professores</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ home_url }}#services"><i class="bi bi-grid" aria-hidden="true"></i>Serviços</a></li>
+            <li class="nav-item"><a class="nav-link{% if request.path == about_url %} active{% endif %}" href="{{ about_url }}"><i class="bi bi-info-circle" aria-hidden="true"></i>Conheça o Lia</a></li>
+            <li class="nav-item"><a class="nav-link{% if request.path == plans_url %} active{% endif %}" href="{{ plans_url }}"><i class="bi bi-card-checklist" aria-hidden="true"></i>Planos</a></li>
+            <li class="nav-item"><a class="nav-link{% if request.path == contact_url %} active{% endif %}" href="{{ contact_url }}"><i class="bi bi-chat-dots" aria-hidden="true"></i>Contato</a></li>
           </ul>
-          <a class="btn btn-primary px-4 my-2 my-lg-0" href="{% url 'login' %}">Entrar</a>
-        </div>
+          <a class="btn btn-primary px-4" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Entrar</a>
+        </nav>
       </div>
-    </nav>
+    </header>
 
     <main class="flex-grow-1">{% block content %}{% endblock %}</main>
 
@@ -34,10 +36,34 @@
         </div>
         <ul class="nav flex-column flex-sm-row column-gap-4">
           <li><a class="nav-link px-0" href="{{ contact_url }}">Contato</a></li>
-          <li><a class="nav-link px-0" href="{% url 'website:terms' %}">Termos de uso</a></li>
-          <li><a class="nav-link px-0" href="{% url 'website:privacy' %}">Aviso de privacidade</a></li>
+          <li><a class="nav-link px-0" href="{{ terms_url }}">Termos de uso</a></li>
+          <li><a class="nav-link px-0" href="{{ privacy_url }}">Aviso de privacidade</a></li>
         </ul>
       </div>
     </footer>
+
+    <nav class="app-tabbar d-lg-none" aria-label="Principal">
+      <a class="app-tab{% if request.path == home_url %} active{% endif %}" href="{{ home_url }}"{% if request.path == home_url %} aria-current="page"{% endif %}><i class="bi bi-house" aria-hidden="true"></i>Início</a>
+      <a class="app-tab" href="{{ home_url }}#teachers"><i class="bi bi-people" aria-hidden="true"></i>Professores</a>
+      <a class="app-tab" href="{{ home_url }}#services"><i class="bi bi-grid" aria-hidden="true"></i>Serviços</a>
+      <a class="app-tab" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Entrar</a>
+      <button class="app-tab{% if request.path != home_url %} active{% endif %}" type="button" data-bs-toggle="offcanvas" data-bs-target="#public-menu" aria-controls="public-menu"><i class="bi bi-list" aria-hidden="true"></i>Menu</button>
+    </nav>
+
+    <div class="offcanvas offcanvas-bottom app-more d-lg-none" id="public-menu" tabindex="-1" aria-labelledby="public-menu-title">
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5 fw-bold" id="public-menu-title">Menu</h2>
+        <button class="btn-close" type="button" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+      </div>
+      <nav class="offcanvas-body pt-0" aria-label="Mais opções">
+        <ul class="app-menu list-unstyled mb-0">
+          <li><a class="app-menu-item{% if request.path == about_url %} active{% endif %}" href="{{ about_url }}"><i class="bi bi-info-circle" aria-hidden="true"></i>Conheça o Lia</a></li>
+          <li><a class="app-menu-item{% if request.path == plans_url %} active{% endif %}" href="{{ plans_url }}"><i class="bi bi-card-checklist" aria-hidden="true"></i>Planos para professores</a></li>
+          <li><a class="app-menu-item{% if request.path == contact_url %} active{% endif %}" href="{{ contact_url }}"><i class="bi bi-chat-dots" aria-hidden="true"></i>Contato</a></li>
+          <li><a class="app-menu-item{% if request.path == terms_url %} active{% endif %}" href="{{ terms_url }}"><i class="bi bi-file-text" aria-hidden="true"></i>Termos de uso</a></li>
+          <li><a class="app-menu-item{% if request.path == privacy_url %} active{% endif %}" href="{{ privacy_url }}"><i class="bi bi-shield-check" aria-hidden="true"></i>Aviso de privacidade</a></li>
+        </ul>
+      </nav>
+    </div>
   </div>
 {% endblock %}
