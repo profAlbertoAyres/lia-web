@@ -62,19 +62,23 @@
       <a class="btn btn-outline-danger" href="{% url 'dashboard' %}">Cancelar</a>
     </div>
   </form>
-  <section class="app-panel mt-3">
+  <section class="mt-4">
     <h2 class="h5 fw-bold mb-3">Sua conta</h2>
-    <div class="account-rows">
-      <div class="account-row">
-        <i class="bi bi-envelope" aria-hidden="true"></i>
-        <div><h3>E-mail</h3><p class="text-break">{{ user.email }}</p></div>
-        <a class="btn btn-outline-primary" href="{% url 'email_change' %}">Trocar e-mail</a>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="app-panel account-card">
+          <i class="bi bi-envelope" aria-hidden="true"></i>
+          <div><h3>E-mail</h3><p class="text-break">{{ user.email }}</p></div>
+          <a class="btn btn-outline-primary" href="{% url 'email_change' %}">Trocar e-mail</a>
+        </div>
       </div>
       {% if not user.student_profile %}
-        <div class="account-row">
-          <i class="bi bi-person-arms-up" aria-hidden="true"></i>
-          <div><h3>Área de aluno</h3><p>Você usa esta mesma conta.</p></div>
-          <a class="btn btn-outline-primary" href="{% url 'teacher_link_choice' %}">Quero ser aluno de um professor</a>
+        <div class="col-lg-6">
+          <div class="app-panel account-card">
+            <i class="bi bi-person-arms-up" aria-hidden="true"></i>
+            <div><h3>Área de aluno</h3><p>Você usa esta mesma conta.</p></div>
+            <a class="btn btn-outline-primary" href="{% url 'teacher_link_choice' %}">Quero ser aluno de um professor</a>
+          </div>
         </div>
       {% endif %}
     </div>
