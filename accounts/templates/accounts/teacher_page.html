@@ -27,7 +27,7 @@
       <img class="teacher-hero-cover" src="{% if page_theme.cover %}{{ page_theme.cover.url }}{% else %}{% static 'img/training.jpg' %}{% endif %}" alt="">
       <div class="teacher-container container-xl">
         <div class="teacher-hero-text">
-          {% if teacher.user.photo and not about_filled %}<img class="teacher-hero-photo" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}">{% endif %}
+          {% if teacher.user.photo and not about_filled %}<img class="teacher-portrait mb-3" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}">{% endif %}
           <p class="fw-semibold mb-2">{% blocktranslate with cref=teacher.cref_display %}CREF {{ cref }}{% endblocktranslate %}</p>
           <h1>{{ teacher.user.name }}</h1>
           {% if teacher.headline %}<p class="teacher-headline">{{ teacher.headline }}</p>{% endif %}
@@ -56,8 +56,8 @@
       {% cycle section_tone %}
       <section class="teacher-section {{ section_tone }}" id="about">
         <div class="teacher-container container-xl">
-          <div class="row g-4 g-lg-5 align-items-center">
-            {% if teacher.user.photo %}<div class="col-md-5 col-lg-4"><img class="teacher-portrait" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}"></div>{% endif %}
+          <div class="row g-4 g-lg-5">
+            {% if teacher.user.photo %}<div class="col-12 col-md-auto text-center"><img class="teacher-portrait" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}"></div>{% endif %}
             <div class="col-md{% if not teacher.user.photo %} teacher-text{% endif %}">
               <h2>{% translate "Sobre" %}</h2>
               {{ teacher.bio|linebreaks }}
