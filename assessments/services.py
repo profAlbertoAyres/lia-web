@@ -1,16 +1,11 @@
-import io
-
-from django.core.files.base import ContentFile
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
-from PIL import Image, ImageOps
 
+from core.images import clean_image
 from notifications.services import notify
 
 from .models import CONSENT_VERSION, AssessmentPhoto, HealthConsent
-
-MAX_PHOTO_SIDE = 1600
 
 
 def give_consent(student):
@@ -43,7 +38,7 @@ def save_assessment(assessment, photos):
         if old:
             delete_photo(old)
         photo = AssessmentPhoto(assessment=assessment, position=position)
-        photo.image.save('foto.jpg', _clean_image(upload))
+        photo.image.save('foto.jpg', clean_image(upload))
     if is_new:
         notify(
             assessment.link.student.user,
@@ -64,14 +59,3 @@ def delete_assessment(assessment):
     for photo in assessment.photos.all():
         delete_photo(photo)
     assessment.delete()
-
-
-def _clean_image(upload):
-    """Regrava em JPEG menor, sem os dados ocultos, como o local da foto."""
-    upload.seek(0)
-    with Image.open(upload) as image:
-        image = ImageOps.exif_transpose(image).convert('RGB')
-        image.thumbnail((MAX_PHOTO_SIDE, MAX_PHOTO_SIDE))
-        output = io.BytesIO()
-        image.save(output, 'JPEG', quality=85)
-    return ContentFile(output.getvalue())
