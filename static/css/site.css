@@ -1003,6 +1003,51 @@
   display: none;
 }
 
+/* Execução do treino: uma linha por série, com os campos grandes. */
+.run-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.run-item:hover {
+  box-shadow: inset 0 0 0 2px var(--lia-primary);
+}
+
+.run-item .bi-check-circle-fill {
+  color: var(--bs-success);
+  font-size: 1.5rem;
+}
+
+.run-progress {
+  --bs-progress-height: 0.5rem;
+  --bs-progress-bg: #e3dce7;
+  --bs-progress-bar-bg: var(--lia-accent);
+}
+
+.run-sets {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 1fr;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.run-sets .form-control {
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.run-sets .errorlist {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  color: var(--bs-form-invalid-color);
+  font-size: 0.875rem;
+  list-style: none;
+}
+
 .set-fields + .set-fields {
   padding-top: 1rem;
   border-top: 1px solid #e3dce7;

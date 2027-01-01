@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import student_views, views
 
 urlpatterns = [
     path('exercises/', views.ExerciseListView.as_view(), name='exercises'),
@@ -98,5 +98,25 @@ urlpatterns = [
         'workouts/items/<int:pk>/<slug:action>/',
         views.SheetExerciseArrangeView.as_view(),
         name='sheet_exercise_arrange',
+    ),
+    path(
+        'my-workout/',
+        student_views.MyWorkoutView.as_view(),
+        name='my_workout',
+    ),
+    path(
+        'my-workout/<int:pk>/',
+        student_views.SheetRunView.as_view(),
+        name='my_sheet',
+    ),
+    path(
+        'my-workout/<int:pk>/finish/',
+        student_views.SheetFinishView.as_view(),
+        name='my_sheet_finish',
+    ),
+    path(
+        'my-workout/exercises/<int:pk>/',
+        student_views.ExerciseRunView.as_view(),
+        name='my_exercise',
     ),
 ]

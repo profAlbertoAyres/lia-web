@@ -229,3 +229,113 @@ def build_stage_formset(exercise, stages, prefix, data=None):
         initial=[{'target': target, 'load': load} for target, load in stages],
         form_kwargs={'measure_label': exercise.get_measure_display()},
     )
+
+
+class PerformedForm(forms.Form):
+    """O que o aluno fez em cada etapa de cada série do bloco.
+
+    Já vem com o planejado ou, na correção, com o que foi anotado.
+    """
+
+    def __init__(self, *args, items, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.items = items
+        for item in items:
+            rows = {
+                (row.set_number, row.stage): (row.performed, row.load)
+                for row in item.rows or []
+            }
+            for planned in item.prescribed_sets.all():
+                key = (planned.set_number, planned.stage)
+                performed, load = rows.get(key, (planned.target, planned.load))
+                where = f'{item.exercise}, série {planned.set_number}'
+                name = self.get_name(item, *key)
+                self.fields[f'performed{name}'] = forms.IntegerField(
+                    label=f'{item.exercise.get_measure_display()}: {where}',
+                    initial=performed,
+                    min_value=0,
+                    max_value=99999,
+                    widget=forms.NumberInput(
+                        attrs={
+                            'inputmode': 'numeric',
+                            'class': 'form-control',
+                        }
+                    ),
+                )
+                self.fields[f'load{name}'] = forms.DecimalField(
+                    label=f'Carga em kg: {where}',
+                    initial=load,
+                    required=False,
+                    min_value=0,
+                    max_digits=6,
+                    decimal_places=2,
+                    localize=True,
+                    widget=forms.TextInput(
+                        attrs={
+                            'inputmode': 'decimal',
+                            'class': 'form-control',
+                        }
+                    ),
+                )
+
+    @staticmethod
+    def get_name(item, set_number, stage):
+        return f'_{item.pk}_{set_number}_{stage}'
+
+    def get_sections(self):
+        """Campos agrupados por exercício, para a tela."""
+        for item in self.items:
+            yield {
+                'item': item,
+                'rows': [
+                    {
+                        'set_number': planned.set_number,
+                        'stage': planned.stage,
+                        'performed': self[
+                            'performed'
+                            + self.get_name(
+                                item, planned.set_number, planned.stage
+                            )
+                        ],
+                        'load': self[
+                            'load'
+                            + self.get_name(
+                                item, planned.set_number, planned.stage
+                            )
+                        ],
+                    }
+                    for planned in item.prescribed_sets.all()
+                ],
+            }
+
+    def get_results(self):
+        """Pares de exercício e {(série, etapa): (realizado, carga)}."""
+        return [
+            (
+                item,
+                {
+                    (planned.set_number, planned.stage): tuple(
+                        self.cleaned_data[
+                            field
+                            + self.get_name(
+                                item, planned.set_number, planned.stage
+                            )
+                        ]
+                        for field in ['performed', 'load']
+                    )
+                    for planned in item.prescribed_sets.all()
+                },
+            )
+            for item in self.items
+        ]
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if self.errors:
+            return cleaned_data
+        for item, values in self.get_results():
+            if not any(performed for performed, _ in values.values()):
+                raise forms.ValidationError(
+                    f'Anote pelo menos uma série de {item.exercise}.'
+                )
+        return cleaned_data

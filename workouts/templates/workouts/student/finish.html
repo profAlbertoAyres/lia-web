@@ -1,0 +1,21 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Concluir treino{% endblock %}
+
+{% block content %}
+  <div class="app-form app-panel">
+    <h1 class="h3 fw-bold mb-3 text-break">Concluir {{ sheet }}?</h1>
+    {% if missing %}
+      <p>Falt{{ missing|length|pluralize:'a,am' }} {{ missing|length }} exercício{{ missing|length|pluralize }}:</p>
+      <ul>{% for item in missing %}<li class="text-break">{{ item.exercise }}</li>{% endfor %}</ul>
+      <p>Seu professor verá o que ficou sem fazer.</p>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Concluir treino</button>
+        <a class="btn btn-outline-primary" href="{% url 'my_sheet' sheet.pk %}">Voltar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

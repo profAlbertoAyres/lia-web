@@ -35,6 +35,34 @@ class Measure(models.TextChoices):
     DISTANCE = 'distance', 'Distância (metros)'
 
 
+def describe_sets(measure, sets):
+    """Resumo das séries: uma linha se iguais ou uma linha por série.
+
+    `sets` traz, para o número de cada série, a lista das etapas
+    (quantidade, carga).
+    """
+    texts = {
+        number: ' + '.join(_describe_stage(measure, *stage) for stage in stages)
+        for number, stages in sets.items()
+    }
+    if len(texts) > 1 and len(set(texts.values())) == 1:
+        return [f'{len(texts)} séries: {next(iter(texts.values()))}']
+    return [f'Série {number}: {text}' for number, text in texts.items()]
+
+
+def _describe_stage(measure, amount, load):
+    units = {
+        Measure.REPS: 'repetição' if amount == 1 else 'repetições',
+        Measure.TIME: 's',
+        Measure.DISTANCE: 'm',
+    }
+    text = f'{amount} {units[measure]}'
+    if load is None:
+        return text
+    load = f'{load:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
+    return f'{text} com {load} kg'
+
+
 class Exercise(models.Model):
     """Exercício da biblioteca comum (sem professor) ou de um professor."""
 
@@ -258,29 +286,9 @@ class SheetExercise(models.Model):
         ]
 
     def describe_sets(self):
-        """Resumo das séries: uma linha se iguais ou uma linha por série."""
-        sets = self.get_sets()
-        texts = [
-            ' + '.join(self._describe_stage(*stage) for stage in stages)
-            for stages in sets
-        ]
-        if len(sets) > 1 and all(stages == sets[0] for stages in sets):
-            return [f'{len(sets)} séries: {texts[0]}']
-        return [
-            f'Série {number}: {text}' for number, text in enumerate(texts, 1)
-        ]
-
-    def _describe_stage(self, target, load):
-        units = {
-            Measure.REPS: 'repetição' if target == 1 else 'repetições',
-            Measure.TIME: 's',
-            Measure.DISTANCE: 'm',
-        }
-        text = f'{target} {units[self.exercise.measure]}'
-        if load is None:
-            return text
-        load = f'{load:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
-        return f'{text} com {load} kg'
+        return describe_sets(
+            self.exercise.measure, dict(enumerate(self.get_sets(), 1))
+        )
 
 
 class PrescribedSet(models.Model):

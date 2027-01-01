@@ -1,0 +1,40 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Treino{% endblock %}
+
+{% block content %}
+  <h1 class="app-page-title h3 fw-bold mb-3">Treino</h1>
+  {% for workout in workouts %}
+    <section class="mb-4">
+      <h2 class="h5 fw-bold mb-1 text-break">{{ workout.name }}</h2>
+      <p class="text-body-secondary">Com {{ workout.link.teacher }} · até {{ workout.end_date|date:'d/m/Y' }}</p>
+      {% if workout.is_expired %}<div class="alert alert-warning" role="note">Este treino venceu em {{ workout.end_date|date:'d/m/Y' }}. Você ainda pode fazer, mas fale com seu professor.</div>{% endif %}
+      {% for sheet in workout.queue %}
+        {% if forloop.first %}
+          <div class="app-panel mb-3">
+            <p class="mb-1 fw-semibold text-body-secondary">{% if sheet.in_progress %}Em andamento{% else %}Da vez{% endif %}</p>
+            <h3 class="h4 fw-bold mb-1 text-break">{{ sheet.name }}</h3>
+            <p>{{ sheet.exercise_count }} exercício{{ sheet.exercise_count|pluralize }}{% if sheet.last_done %} · última vez: {{ sheet.last_done|date:'d/m' }}{% endif %}</p>
+            <a class="btn btn-primary" href="{% url 'my_sheet' sheet.pk %}" aria-label="{% if sheet.in_progress %}Continuar{% else %}Começar{% endif %} {{ sheet.name }}">{% if sheet.in_progress %}Continuar{% else %}Começar{% endif %}</a>
+          </div>
+          {% if not forloop.last %}<h3 class="h6 fw-bold mb-2">Ou escolha outro</h3><div class="list-group">{% endif %}
+        {% else %}
+          <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% url 'my_sheet' sheet.pk %}">
+            <span class="flex-grow-1 text-break">
+              <span class="d-block fw-semibold">{{ sheet.name }}</span>
+              <span class="d-block text-body-secondary">{{ sheet.exercise_count }} exercício{{ sheet.exercise_count|pluralize }} · {% if sheet.in_progress %}em andamento{% elif sheet.last_done %}última vez: {{ sheet.last_done|date:'d/m' }}{% else %}ainda não feito{% endif %}</span>
+            </span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </a>
+          {% if forloop.last %}</div>{% endif %}
+        {% endif %}
+      {% empty %}
+        <p>Seu professor ainda está montando este treino.</p>
+      {% endfor %}
+    </section>
+  {% empty %}
+    <div class="app-panel">
+      <div class="dash-empty"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><p>Você ainda não tem treino. Quando seu professor montar, ele aparece aqui.</p></div>
+    </div>
+  {% endfor %}
+{% endblock %}

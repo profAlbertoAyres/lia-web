@@ -10,7 +10,6 @@ urlpatterns = [
 UNDER_CONSTRUCTION = {
     'schedule': 'Agenda',
     'payments': 'Mensalidades',
-    'my-workout': 'Treino',
     'progress': 'Evolução',
     'notifications': 'Notificações',
 }

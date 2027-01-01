@@ -1,0 +1,204 @@
+"""Execução do treino pelo aluno."""
+import datetime
+
+from django.db import transaction
+from django.db.models import Count, Max
+from django.utils import timezone
+
+from accounts.models import LinkStatus, TeacherStudent
+
+from .models import PerformedSet, Workout, WorkoutSession, describe_sets
+
+
+def get_current_workouts(student):
+    """O treino em uso com cada professor: o ativo ou, sem ele, o vencido."""
+    links = (
+        TeacherStudent.objects.for_student(student)
+        .filter(status=LinkStatus.APPROVED)
+        .select_related('teacher__user')
+        .order_by('teacher__user__name', 'pk')
+    )
+    workouts = []
+    for link in links:
+        started = Workout.objects.filter(link=link).select_related(
+            'link__teacher__user'
+        )
+        workout = (
+            started.active().first()
+            or started.expired().order_by('-end_date').first()
+        )
+        if workout:
+            workouts.append(workout)
+    return workouts
+
+
+def get_queue(workout):
+    """Fichas em fila: a feita por último vai para o fim.
+
+    A ficha com anotação aberta hoje fica na frente, para o aluno continuar.
+    """
+    sheets = list(
+        workout.sheets.annotate(
+            exercise_count=Count('sheet_exercises', distinct=True),
+            last_done=Max('sessions__finished_at'),
+        ).filter(exercise_count__gt=0)
+    )
+    open_ids = set(
+        WorkoutSession.objects.filter(
+            sheet__in=sheets, finished_at=None
+        ).values_list('sheet_id', flat=True)
+    )
+    for sheet in sheets:
+        sheet.in_progress = sheet.pk in open_ids
+    never = datetime.datetime.min.replace(tzinfo=datetime.UTC)
+    return sorted(
+        sheets,
+        key=lambda sheet: (
+            not sheet.in_progress,
+            sheet.last_done or never,
+            sheet.order,
+            sheet.pk,
+        ),
+    )
+
+
+def get_today_session(sheet):
+    return sheet.sessions.filter(
+        started_at__date=timezone.localdate()
+    ).first()
+
+
+def get_performed(session):
+    """Séries anotadas, por exercício e posição; só o que foi feito."""
+    performed = {}
+    if session:
+        for row in session.performed_sets.all():
+            key = (row.exercise_id, row.exercise_order)
+            performed.setdefault(key, []).append(row)
+    return {
+        key: rows
+        for key, rows in performed.items()
+        if any(row.performed for row in rows)
+    }
+
+
+def describe_performed(rows):
+    """Resumo do que foi feito; série ou etapa com zero não entra."""
+    sets = {}
+    for row in rows:
+        if row.performed:
+            sets.setdefault(row.set_number, []).append(
+                (row.performed, row.load)
+            )
+    return describe_sets(rows[0].measure, sets)
+
+
+def get_last_time(link, exercise, session=None):
+    """Última vez que o aluno fez o exercício com este professor."""
+    rows = PerformedSet.objects.filter(
+        session__link=link, exercise=exercise, performed__gt=0
+    ).select_related('session')
+    if session:
+        rows = rows.exclude(session=session)
+    last = rows.order_by('-session__started_at', 'exercise_order').first()
+    if last is None:
+        return None
+    same = rows.filter(
+        session=last.session, exercise_order=last.exercise_order
+    )
+    return {
+        'date': last.session.started_at,
+        'lines': describe_performed(list(same)),
+    }
+
+
+@transaction.atomic
+def record_exercises(sheet, results, user):
+    """Grava o que foi feito. `results` traz pares de exercício e valores.
+
+    Os valores são {(série, etapa): (realizado, carga)}. Anotar de novo
+    substitui o que havia, para o clique repetido não duplicar.
+    """
+    link = TeacherStudent.objects.select_for_update().get(
+        pk=sheet.workout.link_id
+    )
+    session = get_today_session(sheet) or WorkoutSession.objects.create(
+        link=link,
+        sheet=sheet,
+        workout_name=sheet.workout.name,
+        sheet_name=sheet.name,
+        recorded_by=user,
+    )
+    for item, values in results:
+        _replace_rows(session, item, values)
+    return session
+
+
+@transaction.atomic
+def undo_exercises(session, items):
+    """Volta os exercícios para "a fazer"."""
+    for item in items:
+        if session.finished_at:
+            _replace_rows(session, item, {})
+        else:
+            _get_rows(session, item).delete()
+    if not session.performed_sets.filter(performed__gt=0).exists():
+        session.delete()
+
+
+@transaction.atomic
+def finish_session(session, finished_at=None):
+    """Conclui a ficha. O que faltou fica gravado com zero."""
+    if session.sheet:
+        done = {
+            (row.exercise_id, row.exercise_order)
+            for row in session.performed_sets.all()
+        }
+        for item in session.sheet.sheet_exercises.select_related('exercise'):
+            if (item.exercise_id, item.order) not in done:
+                _replace_rows(session, item, {})
+    session.finished_at = finished_at or timezone.now()
+    session.save()
+
+
+def close_old_sessions(student):
+    """Fecha o que ficou aberto em dias anteriores, com o que foi feito."""
+    sessions = WorkoutSession.objects.filter(
+        link__student=student,
+        finished_at=None,
+        started_at__date__lt=timezone.localdate(),
+    ).select_related('sheet')
+    for session in sessions:
+        day = timezone.localdate(session.started_at)
+        finish_session(
+            session,
+            timezone.make_aware(
+                datetime.datetime.combine(day, datetime.time.max)
+            ),
+        )
+
+
+def _get_rows(session, item):
+    return session.performed_sets.filter(exercise_order=item.order)
+
+
+def _replace_rows(session, item, values):
+    _get_rows(session, item).delete()
+    PerformedSet.objects.bulk_create(
+        PerformedSet(
+            session=session,
+            exercise_id=item.exercise_id,
+            exercise_order=item.order,
+            set_number=planned.set_number,
+            stage=planned.stage,
+            measure=item.exercise.measure,
+            target=planned.target,
+            target_load=planned.load,
+            performed=performed,
+            load=load,
+        )
+        for planned in item.prescribed_sets.all()
+        for performed, load in [
+            values.get((planned.set_number, planned.stage), (0, None))
+        ]
+    )
