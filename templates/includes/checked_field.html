@@ -1,0 +1,5 @@
+{% load django_bootstrap5 %}
+{# Campo conferido ao sair dele (FieldCheckMixin). `also` acrescenta outro gatilho. #}
+<div id="{{ field.name }}-field" aria-live="polite" hx-post="" hx-trigger="change{% if also %}, {{ also }}{% endif %}" hx-select="#{{ field.name }}-field > *" hx-sync="this:replace">
+  {% bootstrap_field field placeholder=placeholder addon_after=addon_after %}
+</div>

@@ -2,28 +2,36 @@
 // Onde houver data-subdomain-preview, mostra o endereço completo.
 (() => {
   const name = document.getElementById('id_name');
-  const subdomain = document.getElementById('id_subdomain');
-  if (!name || !subdomain) return;
+  // Buscado a cada uso: a conferência pelo htmx troca o campo.
+  const getSubdomain = () => document.getElementById('id_subdomain');
+  if (!name || !getSubdomain()) return;
 
   const preview = document.querySelector('[data-subdomain-preview]');
   const showPreview = () => {
     if (!preview) return;
-    const value = subdomain.value.trim().toLowerCase();
+    const value = getSubdomain().value.trim().toLowerCase();
     preview.hidden = value === '';
     preview.querySelector('strong').textContent =
       value + preview.dataset.subdomainPreview;
   };
   // Endereço recusado pelo servidor: só volta a mostrar quando for corrigido.
-  if (!subdomain.classList.contains('is-invalid')) showPreview();
+  const refreshPreview = () => {
+    if (!getSubdomain().classList.contains('is-invalid')) showPreview();
+    else if (preview) preview.hidden = true;
+  };
+  refreshPreview();
+  // Só no fim da troca o campo recebe a classe de erro.
+  document.addEventListener('htmx:afterSettle', refreshPreview);
 
-  let edited = subdomain.value !== '';
-  subdomain.addEventListener('input', () => {
-    edited = subdomain.value !== '';
+  let edited = getSubdomain().value !== '';
+  document.addEventListener('input', (event) => {
+    if (event.target !== getSubdomain()) return;
+    edited = event.target.value !== '';
     showPreview();
   });
   name.addEventListener('input', () => {
     if (edited) return;
-    subdomain.value = name.value
+    getSubdomain().value = name.value
       .normalize('NFD')
       .toLowerCase()
       .replace(/[^a-z0-9]/g, '')

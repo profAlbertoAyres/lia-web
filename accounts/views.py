@@ -149,7 +149,24 @@ class SignupCleanupMixin:
         return super().post(request, *args, **kwargs)
 
 
-class TeacherSignupView(SignupCleanupMixin, CreateView):
+class FieldCheckMixin:
+    """Confere um campo antes do envio, sem gravar nada.
+
+    O htmx envia o formulário ao sair do campo e troca só ele na tela
+    (includes/checked_field.html).
+    """
+
+    object = None
+
+    def post(self, request, *args, **kwargs):
+        if 'HX-Request' not in request.headers:
+            return super().post(request, *args, **kwargs)
+        return self.render_to_response(
+            self.get_context_data(form=self.get_form())
+        )
+
+
+class TeacherSignupView(SignupCleanupMixin, FieldCheckMixin, CreateView):
     """Link geral de cadastro do professor."""
 
     form_class = TeacherPublicSignupForm
@@ -195,7 +212,7 @@ class TeacherSignupDoneView(TemplateView):
         )
 
 
-class TeacherSignupEmailView(UpdateView):
+class TeacherSignupEmailView(FieldCheckMixin, UpdateView):
     """Corrige o e-mail digitado errado e envia o link ao novo."""
 
     form_class = SignupEmailForm
@@ -213,6 +230,7 @@ class TeacherSignupEmailView(UpdateView):
                 request, 'Este cadastro não permite mais corrigir o e-mail.'
             )
             return redirect('teacher_signup_done')
+        self.object = self.teacher.user
         return super().dispatch(request, *args, **kwargs)
 
     def get_object(self):
@@ -810,7 +828,9 @@ class TeacherPageView(TenantPageMixin, DetailView):
         )
 
 
-class StudentSignupView(TenantPageMixin, SignupCleanupMixin, CreateView):
+class StudentSignupView(
+    TenantPageMixin, SignupCleanupMixin, FieldCheckMixin, CreateView
+):
     """Cadastro do aluno, já ligado ao professor do endereço."""
 
     form_class = StudentSignupForm
