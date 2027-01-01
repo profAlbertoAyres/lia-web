@@ -53,12 +53,12 @@
     </section>
     {% if teacher.since_year or modalities or service_modes or teacher.city_display %}
       <div class="teacher-facts">
-        <ul class="teacher-container container-xl list-unstyled mb-0">
-          {% if teacher.since_year %}<li><strong>{% blocktranslate with since_year=teacher.since_year|stringformat:'d' %}Desde {{ since_year }}{% endblocktranslate %}</strong>{% translate "atendendo alunos" %}</li>{% endif %}
-          {% if modalities %}<li><strong>{{ modalities|join:', ' }}</strong>{% translate "modalidades" %}</li>{% endif %}
-          {% if service_modes %}<li><strong>{{ service_modes|join:', ' }}</strong>{% translate "atendimento" %}</li>{% endif %}
-          {% if teacher.city_display %}<li><strong>{{ teacher.city_display }}</strong>{% translate "cidade" %}</li>{% endif %}
-        </ul>
+        <div class="teacher-container container-xl">
+          {% if modalities %}<div class="teacher-fact"><h2>{% translate "Modalidades" %}</h2><ul class="list-unstyled">{% for item in modalities %}<li>{{ item.name }}</li>{% endfor %}</ul></div>{% endif %}
+          {% if service_modes %}<div class="teacher-fact"><h2>{% translate "Atendimento" %}</h2><ul class="list-unstyled">{% for item in service_modes %}<li>{{ item.name }}</li>{% endfor %}</ul></div>{% endif %}
+          {% if teacher.since_year %}<div class="teacher-fact"><h2>{% translate "Atende desde" %}</h2><ul class="list-unstyled"><li>{{ teacher.since_year|stringformat:'d' }}</li></ul></div>{% endif %}
+          {% if teacher.city_display %}<div class="teacher-fact"><h2>{% translate "Cidade" %}</h2><ul class="list-unstyled"><li>{{ teacher.city_display }}</li></ul></div>{% endif %}
+        </div>
       </div>
     {% endif %}
     {% if about_filled %}
