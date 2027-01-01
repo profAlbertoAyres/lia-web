@@ -1,0 +1,16 @@
+{% load django_bootstrap5 %}
+<h2 class="form-section"><i class="bi bi-building" aria-hidden="true"></i>Dados da academia</h2>
+<div class="row gx-3">
+  <div class="col-12">{% bootstrap_field form.name placeholder='' %}</div>
+  <div class="col-lg-5">{% bootstrap_field form.phone placeholder='' %}</div>
+  <div class="col-lg-7">{% bootstrap_field form.instagram placeholder='https://www.instagram.com/academia' %}</div>
+</div>
+<h2 class="form-section"><i class="bi bi-geo-alt" aria-hidden="true"></i>Endereço</h2>
+{% include 'includes/address_fields.html' %}
+<h2 class="form-section"><i class="bi bi-map" aria-hidden="true"></i>Localização no mapa</h2>
+{{ form.latitude }}{{ form.longitude }}
+<p id="map-status" data-empty="Opcional. Ajuda o aluno a chegar pelo botão “Como chegar”." data-set="Ponto marcado no mapa." aria-live="polite"></p>
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#map-modal"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Selecionar no mapa</button>
+  <button class="btn btn-outline-danger" type="button" id="map-clear" hidden><i class="bi bi-trash me-1" aria-hidden="true"></i>Remover ponto</button>
+</div>

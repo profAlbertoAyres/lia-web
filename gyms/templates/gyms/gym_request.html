@@ -1,0 +1,35 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Pedir cadastro de academia{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <div class="col-xl-8">
+      <form class="app-panel" method="post">
+        {% csrf_token %}
+        <h1 class="h3 fw-bold mb-3">Pedir cadastro de academia</h1>
+        <p class="d-xl-none">A academia aparece na sua página depois de aprovada pela administração.</p>
+        {% bootstrap_form_errors form type='non_fields' %}
+        {% include 'gyms/includes/gym_fields.html' %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Enviar pedido</button>
+          <a class="btn btn-outline-danger" href="{% url 'my_gyms' %}">Cancelar</a>
+        </div>
+      </form>
+    </div>
+    <aside class="col-xl-4 d-none d-xl-block">
+      <div class="app-panel">
+        <h2 class="h6 fw-semibold mb-3">O que acontece depois</h2>
+        <ol class="form-steps">
+          <li><strong>A administração confere</strong>Você acompanha a situação em Academias.</li>
+          <li><strong>Você recebe um aviso</strong>A resposta chega pelo sino.</li>
+          <li><strong>Aparece na sua página</strong>Com o endereço e o botão “Como chegar”.</li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+  {% include 'gyms/includes/map_modal.html' %}
+{% endblock %}
+
+{% block scripts %}{% include 'gyms/includes/gym_scripts.html' %}{% endblock %}

@@ -46,6 +46,7 @@ MORE_MENU = {
     Role.TEACHER: [
         MenuItem('Mensalidades', 'cash-coin', 'payments'),
         MenuItem('Exercícios', 'collection-play', 'exercises'),
+        MenuItem('Academias', 'building', 'my_gyms'),
         MenuItem('Editar perfil', 'person-gear', 'profile_edit'),
         MenuItem('Minha assinatura', 'receipt', 'my_subscription'),
     ],
@@ -56,6 +57,7 @@ MORE_MENU = {
     ],
     Role.PLATFORM_ADMIN: [
         MenuItem('Pagamentos', 'cash-coin', 'backoffice:payment_list'),
+        MenuItem('Academias', 'building', 'backoffice:gym_list'),
         MenuItem(
             'Formas de atendimento', 'laptop', 'backoffice:service_mode_list'
         ),

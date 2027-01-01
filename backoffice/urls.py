@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import payment_views, views
+from . import gym_views, payment_views, views
 
 app_name = 'backoffice'
 
@@ -86,6 +86,36 @@ urlpatterns = [
         'service-modes/<int:pk>/',
         views.ServiceModeUpdateView.as_view(),
         name='service_mode_update',
+    ),
+    path(
+        'gyms/',
+        gym_views.GymListView.as_view(),
+        name='gym_list',
+    ),
+    path(
+        'gyms/new/',
+        gym_views.GymCreateView.as_view(),
+        name='gym_create',
+    ),
+    path(
+        'gyms/<int:pk>/',
+        gym_views.GymDetailView.as_view(),
+        name='gym_detail',
+    ),
+    path(
+        'gyms/<int:pk>/edit/',
+        gym_views.GymUpdateView.as_view(),
+        name='gym_update',
+    ),
+    path(
+        'gyms/<int:pk>/approve/',
+        gym_views.GymApproveView.as_view(),
+        name='gym_approve',
+    ),
+    path(
+        'gyms/<int:pk>/reject/',
+        gym_views.GymRejectView.as_view(),
+        name='gym_reject',
     ),
     path(
         'muscle-groups/',

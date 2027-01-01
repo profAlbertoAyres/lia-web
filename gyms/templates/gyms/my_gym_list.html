@@ -1,0 +1,69 @@
+{% extends 'base_app.html' %}
+{% load static %}
+
+{% block title %}Academias{% endblock %}
+
+{% block content %}
+  <div class="list-head mb-3">
+    <h1 class="app-page-title h3 fw-bold mb-0">Academias</h1>
+  </div>
+  <section class="mb-4">
+    <h2 class="h5 fw-bold mb-3">Onde você atende</h2>
+    <div class="row g-3">
+      {% for gym in my_gyms %}
+        <div class="col-md-6 col-xxl-4">
+          <div class="app-panel h-100 d-flex flex-column">
+            <h3 class="h6 fw-bold text-break mb-1">{{ gym.name }}</h3>
+            <p class="text-body-secondary text-break mb-2">{{ gym.address_display }}</p>
+            {% if gym.status == 'pending' %}
+              <p class="mb-2"><span class="dash-dot dash-dot-attention me-1"></span>Aguardando aprovação</p>
+            {% elif gym.status == 'rejected' %}
+              <p class="mb-2 text-break"><span class="dash-dot dash-dot-bad me-1"></span>Recusada: {{ gym.rejection_reason }}</p>
+            {% else %}
+              <p class="mb-2"><span class="dash-dot dash-dot-good me-1"></span>Aparece na sua página</p>
+            {% endif %}
+            <form class="mt-auto" method="post" action="{% url 'gym_leave' gym.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" aria-label="Remover {{ gym.name }}"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% if gym.status == 'pending' %}Cancelar pedido{% else %}Remover{% endif %}</button></form>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12"><div class="app-panel"><p class="mb-0">Nenhuma academia incluída. É opcional: inclua só se você atende em alguma.</p></div></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h5 fw-bold mb-0">Incluir academia</h2>
+      <a class="btn btn-outline-primary" href="{% url 'gym_request' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Não achei, pedir cadastro</a>
+    </div>
+    <form class="list-filter mb-3" method="get" role="search" hx-get="{% url 'my_gyms' %}" hx-trigger="input delay:300ms, submit" hx-target="#gym-results" hx-select="#gym-results" hx-swap="outerHTML" hx-replace-url="true" hx-sync="this:replace">
+      <label class="form-label" for="gym-search">Buscar academia</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <input class="form-control" type="search" name="q" id="gym-search" placeholder="Nome, bairro ou cidade" value="{{ query }}" autocomplete="off" enterkeyhint="search">
+      </div>
+    </form>
+    <div id="gym-results" aria-live="polite">
+      {% if gyms %}
+        <div class="list-group mb-3">
+          {% for gym in gyms %}
+            <div class="list-group-item d-flex align-items-center justify-content-between gap-3">
+              <div class="text-break"><span class="d-block fw-semibold">{{ gym.name }}</span><span class="d-block text-body-secondary">{{ gym.address_display }}</span></div>
+              <form method="post" action="{% url 'gym_join' gym.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit" aria-label="Incluir {{ gym.name }}">Incluir</button></form>
+            </div>
+          {% endfor %}
+        </div>
+      {% elif query %}
+        <p>Nenhuma academia encontrada para “{{ query }}”.</p>
+      {% else %}
+        <p>Nenhuma outra academia cadastrada.</p>
+      {% endif %}
+      {% include 'includes/list_foot.html' %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% static 'js/htmx-setup.js' %}"></script>
+{% endblock %}

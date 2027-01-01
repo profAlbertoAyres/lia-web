@@ -1,0 +1,26 @@
+{% load static %}
+{# Fica fora do formulário: a busca tem o próprio. #}
+<div class="modal fade" id="map-modal" tabindex="-1" aria-labelledby="map-modal-title" aria-hidden="true" data-search-url="{% url 'place_search' %}" data-icon-url="{% static 'vendor/leaflet/images/' %}">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-md-down">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="map-modal-title">Localização da academia</h2>
+        <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <form class="input-group mb-2" id="map-search" role="search">
+          <input class="form-control" type="search" aria-label="Buscar endereço" placeholder="Rua, bairro ou cidade" autocomplete="off" enterkeyhint="search">
+          <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i>Buscar</button>
+        </form>
+        <div class="list-group mb-2" id="map-results"></div>
+        <div class="map-canvas" id="map-canvas"></div>
+        <p class="small mt-2 mb-0" id="map-message" role="status"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-primary me-auto" type="button" id="map-gps"><i class="bi bi-crosshair me-1" aria-hidden="true"></i>Estou na academia</button>
+        <button class="btn btn-outline-danger" type="button" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-primary" type="button" id="map-confirm" disabled>Confirmar ponto</button>
+      </div>
+    </div>
+  </div>
+</div>

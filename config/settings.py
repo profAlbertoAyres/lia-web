@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'assessments',
     'scheduling',
     'billing',
+    'gyms',
     'notifications',
     'website',
 ]
@@ -101,6 +102,9 @@ DATABASES = {
     ),
 }
 
+
+# Identifica o site na busca de endereços do OpenStreetMap, que exige isso.
+GEOCODING_USER_AGENT = env('GEOCODING_USER_AGENT', default='django-site/1.0')
 
 AUTH_USER_MODEL = 'accounts.User'
 

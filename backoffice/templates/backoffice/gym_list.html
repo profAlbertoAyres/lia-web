@@ -1,0 +1,66 @@
+{% extends 'backoffice/base.html' %}
+{% load static %}
+
+{% block title %}Academias{% endblock %}
+
+{% block backoffice_content %}
+  {% url 'backoffice:gym_create' as create_url %}
+  {% url 'backoffice:gym_list' as list_url %}
+  <div class="list-head mb-3">
+    <h1 class="app-page-title h3 fw-bold mb-0">Academias</h1>
+    {% if perms.gyms.add_gym %}<a class="btn btn-primary" href="{{ create_url }}"><i class="bi bi-plus-lg me-1 d-none d-lg-inline" aria-hidden="true"></i>Nova academia</a>{% endif %}
+    {% include 'includes/list_search.html' with target='list-results' placeholder='Nome, endereço, telefone ou professor' param_name='status' param_value=status %}
+  </div>
+  <div id="list-results" aria-live="polite">
+    {% include 'includes/list_tabs.html' with current=status %}
+    {# Computador: tabela. #}
+    <div class="dash-card list-card mb-3 d-none d-lg-block">
+      <table class="table dash-table list-table">
+        <thead><tr><th scope="col">Academia</th><th scope="col">Cidade</th><th scope="col">Telefone</th><th scope="col">Solicitada por</th><th class="text-end" scope="col">Ações</th></tr></thead>
+        <tbody>
+          {% for gym in gyms %}
+            <tr>
+              <td class="fw-semibold text-break">{{ gym.name }}</td>
+              <td>{{ gym.city_display }}</td>
+              <td>{{ gym.phone_display|default:'–' }}</td>
+              <td class="text-break">{{ gym.requested_by|default:'Administração' }}</td>
+              <td class="text-end text-nowrap">
+                <a class="btn btn-icon" href="{% url 'backoffice:gym_detail' gym.pk %}" aria-label="Ver {{ gym.name }}" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                {% if perms.gyms.change_gym %}<a class="btn btn-icon" href="{% url 'backoffice:gym_update' gym.pk %}" aria-label="Editar {{ gym.name }}" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not gyms %}
+        {% if query %}
+          {% include 'includes/list_no_results.html' with clear_url=list_url|add:'?status='|add:status %}
+        {% elif status == 'pending' %}
+          {% include 'includes/empty_state.html' with icon='check2-circle' title='Nenhum pedido para analisar' text='Quando um professor pedir o cadastro de uma academia, ela aparece aqui.' %}
+        {% elif status == 'approved' %}
+          {% include 'includes/empty_state.html' with icon='building' title='Nenhuma academia aprovada' text='Aprove um pedido ou cadastre a primeira academia.' url=create_url label='Nova academia' %}
+        {% else %}
+          {% include 'includes/empty_state.html' with icon='archive' title='Nenhuma academia recusada' text='As recusadas ficam guardadas aqui, com o motivo, e podem ser aprovadas depois.' %}
+        {% endif %}
+      {% endif %}
+    </div>
+    {# Celular e tablet: lista. #}
+    <div class="d-lg-none">
+      {% if gyms %}
+        <div class="list-group mb-3">
+          {% for gym in gyms %}
+            <a class="list-group-item list-group-item-action" href="{% url 'backoffice:gym_detail' gym.pk %}"><span class="d-block fw-semibold text-break">{{ gym.name }}</span><span class="d-block text-body-secondary">{{ gym.city_display }}</span></a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>Nenhuma academia nesta situação.</p>
+      {% endif %}
+    </div>
+    {% include 'includes/list_foot.html' %}
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% static 'js/htmx-setup.js' %}"></script>
+{% endblock %}

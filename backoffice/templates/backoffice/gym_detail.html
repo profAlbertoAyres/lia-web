@@ -1,0 +1,26 @@
+{% extends 'backoffice/base.html' %}
+
+{% block title %}{{ gym.name }}{% endblock %}
+
+{% block backoffice_content %}
+  <p><a href="{% url 'backoffice:gym_list' %}?status={{ gym.status }}">Voltar para academias</a></p>
+  <h1 class="h3 fw-bold mb-3 text-break">{{ gym.name }}</h1>
+  <div class="app-panel mb-3">
+    <dl class="detail-list mb-0">
+      <div><dt>Situação</dt><dd>{% if gym.status == 'approved' %}Aprovada{% elif gym.status == 'rejected' %}Recusada{% else %}Pendente{% endif %}</dd></div>
+      {% if gym.rejection_reason %}<div><dt>Motivo da recusa</dt><dd>{{ gym.rejection_reason|linebreaksbr }}</dd></div>{% endif %}
+      <div><dt>Endereço</dt><dd>{{ gym.address_display }} - CEP {{ gym.zip_code_display }}</dd></div>
+      <div><dt>Mapa</dt><dd>{% if gym.latitude is None %}Ponto não marcado.{% else %}Ponto marcado.{% endif %} <a href="{{ gym.directions_url }}" target="_blank" rel="noopener">Abrir no Google Maps</a></dd></div>
+      {% if gym.phone %}<div><dt>Telefone</dt><dd>{{ gym.phone_display }}</dd></div>{% endif %}
+      {% if gym.instagram %}<div><dt>Instagram</dt><dd class="text-break"><a href="{{ gym.instagram }}" target="_blank" rel="noopener">{{ gym.instagram }}</a></dd></div>{% endif %}
+      {% if gym.requested_by %}<div><dt>Solicitada por</dt><dd><a href="{% url 'backoffice:teacher_detail' gym.requested_by.pk %}">{{ gym.requested_by }}</a></dd></div>{% endif %}
+    </dl>
+  </div>
+  {% if perms.gyms.change_gym %}
+    <div class="d-flex flex-wrap gap-2">
+      {% if gym.status != 'approved' %}<form method="post" action="{% url 'backoffice:gym_approve' gym.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Aprovar academia</button></form>{% endif %}
+      {% if gym.status == 'pending' %}<a class="btn btn-outline-danger" href="{% url 'backoffice:gym_reject' gym.pk %}">Recusar</a>{% endif %}
+      <a class="btn btn-outline-primary" href="{% url 'backoffice:gym_update' gym.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</a>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'backoffice/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar academia{% else %}Nova academia{% endif %}{% endblock %}
+
+{% block backoffice_content %}
+  <div class="row g-3">
+    <div class="col-xl-8">
+      <form class="app-panel" method="post">
+        {% csrf_token %}
+        <h1 class="h3 fw-bold mb-3">{% if object %}Editar academia{% else %}Nova academia{% endif %}</h1>
+        {% bootstrap_form_errors form type='non_fields' %}
+        {% include 'gyms/includes/gym_fields.html' %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Salvar academia</button>
+          <a class="btn btn-outline-danger" href="{% if object %}{% url 'backoffice:gym_detail' object.pk %}{% else %}{% url 'backoffice:gym_list' %}{% endif %}">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% include 'gyms/includes/map_modal.html' %}
+{% endblock %}
+
+{% block scripts %}{% include 'gyms/includes/gym_scripts.html' %}{% endblock %}

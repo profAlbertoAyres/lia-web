@@ -50,6 +50,7 @@ from .forms import (
     UserPhotoForm,
 )
 from .models import (
+    ApprovalStatus,
     LinkStatus,
     StudentProfile,
     TeacherProfile,
@@ -831,6 +832,7 @@ class TeacherPageView(TenantPageMixin, DetailView):
         return super().get_context_data(
             modalities=self.object.modalities.filter(is_active=True),
             service_modes=self.object.service_modes.filter(is_active=True),
+            gyms=self.object.gyms.filter(status=ApprovalStatus.APPROVED),
             social_links=links,
             **kwargs,
         )
