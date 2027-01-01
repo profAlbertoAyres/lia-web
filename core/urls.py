@@ -11,7 +11,6 @@ UNDER_CONSTRUCTION = {
     'schedule': 'Agenda',
     'payments': 'Mensalidades',
     'progress': 'Evolução',
-    'notifications': 'Notificações',
 }
 
 urlpatterns += [

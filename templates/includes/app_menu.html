@@ -1,6 +1,6 @@
 <ul class="app-menu list-unstyled mb-0">
   {% for item in items %}
-    <li><a class="app-menu-item{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i>{{ item.label }}</a></li>
+    <li><a class="app-menu-item{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i>{{ item.label }}{% if item.count %}<span class="badge text-bg-primary ms-auto">{{ item.count }}</span>{% endif %}</a></li>
   {% endfor %}
   {% if show_actions or show_links %}
     {% if nav.teacher_page_url %}

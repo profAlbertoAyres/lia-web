@@ -1,0 +1,25 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Pedir outro professor{% endblock %}
+
+{% block content %}
+  <a class="app-link" href="{% url 'dashboard' %}">Voltar para o Início</a>
+  <h1 class="h3 fw-bold mb-3">Escolha o professor</h1>
+  {% if teachers %}
+    <div class="list-group mb-3">
+      {% for teacher in teachers %}
+        <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% url 'teacher_link_request' teacher.pk %}">
+          {% include 'includes/avatar.html' with person=teacher.user %}
+          <span class="flex-grow-1 text-break">
+            <span class="d-block fw-semibold">{{ teacher }}</span>
+            {% if teacher.bio %}<span class="d-block text-body-secondary">{{ teacher.bio|truncatewords:20 }}</span>{% endif %}
+          </span>
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+      {% endfor %}
+    </div>
+    {% include 'includes/list_foot.html' %}
+  {% else %}
+    <div class="app-panel"><div class="dash-empty"><i class="bi bi-person-badge" aria-hidden="true"></i><p>Nenhum outro professor disponível no momento.</p></div></div>
+  {% endif %}
+{% endblock %}

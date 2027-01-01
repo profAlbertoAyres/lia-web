@@ -91,6 +91,14 @@ class TeacherProfileQuerySet(models.QuerySet):
             status=ApprovalStatus.APPROVED, user__is_active=True
         )
 
+    def open_to_students(self):
+        """Sem modalidade ativa, o aluno não teria como se cadastrar."""
+        return self.published().filter(
+            pk__in=self.model.modalities.through.objects.filter(
+                modality__is_active=True
+            ).values('teacherprofile')
+        )
+
 
 class TeacherProfile(models.Model):
     user = models.OneToOneField(
@@ -148,6 +156,10 @@ class TeacherProfile(models.Model):
     @property
     def is_approved(self):
         return self.status == ApprovalStatus.APPROVED
+
+    @property
+    def has_modalities(self):
+        return self.modalities.filter(is_active=True).exists()
 
 
 class StudentProfile(models.Model):
@@ -248,6 +260,10 @@ class TeacherStudent(models.Model):
         choices=RequestedBy,
     )
     rejection_reason = models.TextField('motivo da recusa', blank=True)
+    # O convite recusado pelo aluno pode ser repetido uma vez.
+    invites_sent = models.PositiveSmallIntegerField('convites', default=0)
+
+    MAX_INVITES = 2
 
     objects = TeacherStudentQuerySet.as_manager()
 
@@ -274,6 +290,24 @@ class TeacherStudent(models.Model):
 
     def __str__(self):
         return f'{self.teacher} / {self.student}'
+
+    @property
+    def can_be_invited_again(self):
+        if self.status == LinkStatus.ENDED:
+            return True
+        return (
+            self.status == LinkStatus.REJECTED
+            and self.requested_by == self.RequestedBy.TEACHER
+            and self.invites_sent < self.MAX_INVITES
+        )
+
+    @property
+    def can_be_requested_again(self):
+        """Pedido recusado pelo professor só ele reabre, aprovando."""
+        return self.status == LinkStatus.ENDED or (
+            self.status == LinkStatus.REJECTED
+            and self.requested_by == self.RequestedBy.TEACHER
+        )
 
     @property
     def can_be_approved(self):

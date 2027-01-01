@@ -1,5 +1,8 @@
+from django.conf import settings
 from django.contrib.auth.models import Group
 from django.contrib.auth.tokens import default_token_generator
+from django.core import signing
+from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -9,8 +12,17 @@ from django.utils.text import slugify
 
 from core.enums import Role
 from core.subdomains import RESERVED_SUBDOMAINS
+from notifications.services import notify
 
-from .models import ApprovalStatus, LinkStatus, TeacherProfile
+from .models import (
+    ApprovalStatus,
+    LinkStatus,
+    TeacherProfile,
+    TeacherStudent,
+    User,
+)
+
+EMAIL_CHANGE_SALT = 'accounts.email_change'
 
 
 def suggest_subdomain(name):
@@ -88,6 +100,13 @@ def invite_student(link, request):
     """Quem já tem conta escolhe se aceita o novo professor."""
     user = link.student.user
     _open_account(user)
+    link.invites_sent += 1
+    link.save()
+    notify(
+        user,
+        f'{link.teacher} convidou você para ser aluno.',
+        reverse('dashboard'),
+    )
     transaction.on_commit(
         lambda: _send_email(
             user,
@@ -99,11 +118,118 @@ def invite_student(link, request):
 
 
 @transaction.atomic
-def answer_invite(link, accepted):
+def answer_invite(link, accepted, reason=''):
     link.status = LinkStatus.APPROVED if accepted else LinkStatus.REJECTED
+    link.rejection_reason = '' if accepted else reason
     link.save()
     if accepted:
         link.student.user.groups.add(Group.objects.get(name=Role.STUDENT))
+    # Sem o aceite, o professor só conhece o e-mail que digitou.
+    notify(
+        link.teacher.user,
+        f'{link.student} aceitou seu convite.'
+        if accepted
+        else f'{link.student.user.email} recusou seu convite.',
+        reverse('student_detail', args=[link.pk])
+        if accepted
+        else reverse('students'),
+    )
+
+
+@transaction.atomic
+def request_teacher(student, teacher, modality):
+    """Pedido de quem já tem conta. O professor aprova ou recusa."""
+    link = TeacherStudent.objects.filter(
+        teacher=teacher, student=student
+    ).first() or TeacherStudent(teacher=teacher, student=student)
+    link.modality = modality
+    link.status = LinkStatus.PENDING
+    link.requested_by = TeacherStudent.RequestedBy.STUDENT
+    link.rejection_reason = ''
+    link.save()
+    notify_request(link)
+    return link
+
+
+def notify_request(link):
+    notify(
+        link.teacher.user,
+        f'{link.student} quer ser seu aluno.',
+        # No endereço do professor, as telas internas não existem.
+        reverse(
+            'student_detail',
+            urlconf=settings.ROOT_URLCONF,
+            args=[link.pk],
+        ),
+    )
+
+
+@transaction.atomic
+def end_link(link, ended_by):
+    """Professor ou aluno encerra. O histórico fica com o aluno."""
+    link.status = LinkStatus.ENDED
+    link.save()
+    if ended_by == link.teacher.user:
+        notify(link.student.user, f'{link.teacher} encerrou o vínculo.')
+    else:
+        notify(
+            link.teacher.user,
+            f'{link.student} encerrou o vínculo.',
+            reverse('student_detail', args=[link.pk]),
+        )
+
+
+def send_email_change_link(user, new_email, request):
+    """A troca só vale depois do clique no link enviado ao novo e-mail."""
+    token = signing.dumps(
+        {'user': user.pk, 'old': user.email, 'new': new_email},
+        salt=EMAIL_CHANGE_SALT,
+    )
+    context = {
+        'user': user,
+        'url': request.build_absolute_uri(
+            reverse('email_confirm', args=[token])
+        ),
+    }
+    send_mail(
+        'Confirme seu novo e-mail no Lia Movimento',
+        render_to_string('accounts/email/email_change.txt', context),
+        None,
+        [new_email],
+    )
+
+
+def read_email_change_token(token):
+    """Devolve a conta e o novo e-mail; `None` se o link não vale mais."""
+    try:
+        data = signing.loads(
+            token,
+            salt=EMAIL_CHANGE_SALT,
+            max_age=settings.PASSWORD_RESET_TIMEOUT,
+        )
+    except signing.BadSignature:
+        return None
+    user = User.objects.filter(
+        pk=data['user'], email=data['old'], is_active=True
+    ).first()
+    if user is None or User.objects.filter(email=data['new']).exists():
+        return None
+    return user, data['new']
+
+
+def change_email(user, new_email):
+    old_email = user.email
+    user.email = new_email
+    user.save()
+    send_mail(
+        'O e-mail da sua conta foi trocado',
+        render_to_string(
+            'accounts/email/email_changed.txt',
+            {'user': user, 'new_email': new_email},
+        ),
+        None,
+        [old_email],
+    )
 
 
 @transaction.atomic

@@ -66,5 +66,42 @@ urlpatterns = [
         views.PasswordCreateView.as_view(),
         name='password_create',
     ),
+    path('account/', views.AccountEditView.as_view(), name='account_edit'),
+    path(
+        'account/email/',
+        views.EmailChangeView.as_view(),
+        name='email_change',
+    ),
+    path(
+        'account/email/<str:token>/',
+        views.EmailConfirmView.as_view(),
+        name='email_confirm',
+    ),
+    path('my-teachers/', views.MyTeachersView.as_view(), name='my_teachers'),
+    path(
+        'my-teachers/<int:pk>/end/',
+        views.MyTeacherEndView.as_view(),
+        name='my_teacher_end',
+    ),
+    path(
+        'request-teacher/',
+        views.TeacherLinkChoiceView.as_view(),
+        name='teacher_link_choice',
+    ),
+    path(
+        'request-teacher/<int:pk>/',
+        views.TeacherLinkRequestView.as_view(),
+        name='teacher_link_request',
+    ),
+    path(
+        'students/ended/',
+        views.StudentEndedListView.as_view(),
+        name='student_ended_list',
+    ),
+    path(
+        'students/<int:pk>/end/',
+        views.StudentEndView.as_view(),
+        name='student_end',
+    ),
     path('profile/', views.ProfileEditView.as_view(), name='profile_edit'),
 ]

@@ -43,6 +43,7 @@
         <button class="btn btn-primary" type="submit">Reenviar link de senha</button>
       </form>
     {% endif %}
+    {% if link.status == 'approved' %}<a class="btn btn-outline-danger" href="{% url 'student_end' link.pk %}">Encerrar vínculo</a>{% endif %}
   </div>
   {% if link.status == 'approved' %}
     <section class="mt-4">

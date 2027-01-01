@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordResetConfirmView
+from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -14,31 +15,48 @@ from django.views.generic import (
     FormView,
     ListView,
     TemplateView,
+    UpdateView,
     View,
 )
 
 from backoffice.summary import build_summary
 from core.enums import Role
-from core.mixins import TeacherRequiredMixin
+from core.mixins import StudentRequiredMixin, TeacherRequiredMixin
 from core.navigation import build_navigation, get_current_area
 from core.subdomains import build_site_url, build_tenant_url
 from core.text import fold_text, matches, only_digits
 
 from .forms import (
+    AccountForm,
+    EmailChangeForm,
+    InviteRejectionForm,
     RejectionForm,
     StudentCreateForm,
     StudentSignupForm,
+    TeacherLinkForm,
     TeacherProfileForm,
     TeacherRequestForm,
     TeacherSignupForm,
     UserPhotoForm,
 )
-from .models import LinkStatus, TeacherProfile, TeacherStudent
+from .models import (
+    LinkStatus,
+    StudentProfile,
+    TeacherProfile,
+    TeacherStudent,
+    User,
+)
 from .services import (
     answer_invite,
     approve_student,
+    change_email,
+    end_link,
     invite_student,
+    notify_request,
+    read_email_change_token,
     reject_student,
+    request_teacher,
+    send_email_change_link,
     send_student_approved_email,
     suggest_subdomain,
 )
@@ -124,10 +142,66 @@ class PasswordCreateView(PasswordResetConfirmView):
     post_reset_login = True
 
     def get_success_url(self):
-        # A tela de perfil do aluno ainda não existe.
         if get_current_area(self.request) == Role.TEACHER:
             return reverse('profile_edit')
-        return reverse('dashboard')
+        return reverse('account_edit')
+
+
+class AccountEditView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+    """Dados pessoais e foto do aluno e da administração."""
+
+    form_class = AccountForm
+    template_name = 'accounts/account_edit.html'
+    success_url = reverse_lazy('account_edit')
+    success_message = 'Perfil salvo.'
+
+    def get_object(self):
+        # Cópia própria: com erro, o topo da tela continua com os dados salvos.
+        return User.objects.get(pk=self.request.user.pk)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Com nome próprio, a conta em edição trocaria o `user` da tela.
+        context['user'] = self.request.user
+        return context
+
+
+class EmailChangeView(LoginRequiredMixin, FormView):
+    form_class = EmailChangeForm
+    template_name = 'accounts/email_change.html'
+    success_url = reverse_lazy('dashboard')
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'user': self.request.user}
+
+    def form_valid(self, form):
+        email = form.cleaned_data['email']
+        send_email_change_link(self.request.user, email, self.request)
+        messages.success(
+            self.request, f'Enviamos um link para {email}. Abra para confirmar.'
+        )
+        return super().form_valid(form)
+
+
+class EmailConfirmView(View):
+    """Abre pelo link; a troca só acontece ao confirmar."""
+
+    def get(self, request, token):
+        change = read_email_change_token(token)
+        return self.render_page(change[1] if change else None)
+
+    def post(self, request, token):
+        change = read_email_change_token(token)
+        if change is None:
+            return self.render_page(None)
+        change_email(*change)
+        messages.success(request, 'E-mail trocado. Use o novo para entrar.')
+        return redirect('login')
+
+    def render_page(self, email):
+        return render(
+            self.request, 'accounts/email_confirm.html', {'email': email}
+        )
 
 
 class ProfileEditView(TeacherRequiredMixin, View):
@@ -157,6 +231,7 @@ class ProfileEditView(TeacherRequiredMixin, View):
             'accounts/profile_edit.html',
             {
                 'photo_form': photo_form,
+                'has_modalities': self.teacher.has_modalities,
                 'profile_form': profile_form,
                 'page_url': build_tenant_url(
                     self.request, self.teacher.subdomain
@@ -212,6 +287,7 @@ class StudentListView(StudentLinkMixin, ListView):
             page_extra=urlencode({'q': self.query}),
             requests=links.pending_requests().order_by('pk'),
             rejected_count=links.rejected_requests().count(),
+            ended_count=links.filter(status=LinkStatus.ENDED).count(),
             invites=links.unaccepted_invites().order_by('pk'),
             **kwargs,
         )
@@ -228,9 +304,7 @@ class StudentCreateView(TeacherRequiredMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            has_modalities=self.teacher.modalities.filter(
-                is_active=True
-            ).exists(),
+            has_modalities=self.teacher.has_modalities,
             **kwargs,
         )
 
@@ -252,20 +326,34 @@ class StudentCreateView(TeacherRequiredMixin, CreateView):
 class InviteAnswerView(LoginRequiredMixin, View):
     """O aluno aceita ou recusa o convite de um professor."""
 
-    http_method_names = ['post']
-
-    def post(self, request, pk):
-        link = get_object_or_404(
+    def get_link(self, pk):
+        return get_object_or_404(
             TeacherStudent.objects.filter(
-                student__user=request.user
+                student__user=self.request.user
             ).open_invites(),
             pk=pk,
         )
+
+    def get(self, request, pk):
+        return self.render_rejection(self.get_link(pk), InviteRejectionForm())
+
+    def render_rejection(self, link, form):
+        return render(
+            self.request,
+            'accounts/invite_reject.html',
+            {'link': link, 'form': form},
+        )
+
+    def post(self, request, pk):
+        link = self.get_link(pk)
         answer = request.POST.get('answer')
         if answer not in ('accept', 'reject'):
             raise Http404
         accepted = answer == 'accept'
-        answer_invite(link, accepted)
+        form = InviteRejectionForm(request.POST)
+        if not form.is_valid():
+            return self.render_rejection(link, form)
+        answer_invite(link, accepted, form.cleaned_data['reason'])
         messages.success(
             request,
             f'{link.teacher} agora é seu professor.'
@@ -273,6 +361,147 @@ class InviteAnswerView(LoginRequiredMixin, View):
             else 'Convite recusado.',
         )
         return redirect('dashboard')
+
+
+class MyTeachersView(StudentRequiredMixin, ListView):
+    template_name = 'accounts/my_teachers.html'
+    context_object_name = 'links'
+
+    def get_queryset(self):
+        links = TeacherStudent.objects.for_student(
+            self.student
+        ).select_related('teacher__user', 'modality')
+        self.invites = links.open_invites()
+        return links.exclude(
+            pk__in=links.unaccepted_invites().values('pk')
+        ).order_by('teacher__user__name', 'pk')
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(invites=self.invites, **kwargs)
+
+
+class TeacherLinkMixin(LoginRequiredMixin):
+    """Professores que a pessoa logada ainda pode pedir."""
+
+    def get_teachers(self):
+        links = TeacherStudent.objects.filter(
+            student__user=self.request.user
+        )
+        taken = [
+            link.teacher_id
+            for link in links
+            if not link.can_be_requested_again
+        ]
+        return (
+            TeacherProfile.objects.open_to_students()
+            .exclude(pk__in=taken)
+            .exclude(user=self.request.user)
+            .order_by('user__name', 'pk')
+        )
+
+
+class TeacherLinkChoiceView(TeacherLinkMixin, ListView):
+    template_name = 'accounts/teacher_link_choice.html'
+    context_object_name = 'teachers'
+    paginate_by = 20
+
+    def get_queryset(self):
+        return self.get_teachers()
+
+
+class TeacherLinkRequestView(TeacherLinkMixin, FormView):
+    form_class = TeacherLinkForm
+    template_name = 'accounts/teacher_link_request.html'
+    success_url = reverse_lazy('dashboard')
+
+    def get_form_kwargs(self):
+        self.teacher = get_object_or_404(
+            self.get_teachers(), pk=self.kwargs['pk']
+        )
+        self.student = getattr(self.request.user, 'student_profile', None)
+        return {
+            **super().get_form_kwargs(),
+            'teacher': self.teacher,
+            'student': self.student,
+        }
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return {**context, 'teacher': self.teacher}
+
+    def form_valid(self, form):
+        data = form.cleaned_data
+        with transaction.atomic():
+            student = self.student or StudentProfile.objects.create(
+                user=self.request.user, birth_date=data['birth_date']
+            )
+            request_teacher(student, self.teacher, data['modality'])
+        messages.success(
+            self.request, f'Pedido enviado. Aguarde a resposta de {self.teacher}.'
+        )
+        return super().form_valid(form)
+
+
+class LinkEndView(View):
+    """Confirmação de encerramento, igual para professor e aluno."""
+
+    def get(self, request, pk):
+        link = self.get_active_link()
+        return render(
+            request,
+            'accounts/link_end.html',
+            {
+                'person': link.student if self.is_teacher else link.teacher,
+                'is_teacher': self.is_teacher,
+                'cancel_url': self.get_cancel_url(),
+            },
+        )
+
+    def post(self, request, pk):
+        end_link(self.get_active_link(), request.user)
+        messages.success(request, 'Vínculo encerrado.')
+        return redirect(self.success_url)
+
+
+class MyTeacherEndView(StudentRequiredMixin, LinkEndView):
+    is_teacher = False
+    success_url = 'my_teachers'
+
+    def get_active_link(self):
+        return get_object_or_404(
+            TeacherStudent.objects.for_student(self.student),
+            pk=self.kwargs['pk'],
+            status=LinkStatus.APPROVED,
+        )
+
+    def get_cancel_url(self):
+        return reverse('my_teachers')
+
+
+class StudentEndView(StudentLinkMixin, LinkEndView):
+    is_teacher = True
+    success_url = 'students'
+
+    def get_active_link(self):
+        return self.get_link(status=LinkStatus.APPROVED)
+
+    def get_cancel_url(self):
+        return reverse('student_detail', args=[self.kwargs['pk']])
+
+
+class StudentEndedListView(StudentLinkMixin, ListView):
+    """Encerrado o vínculo, ficam só o nome e as cobranças."""
+
+    template_name = 'accounts/student_ended_list.html'
+    context_object_name = 'links'
+    paginate_by = 20
+
+    def get_queryset(self):
+        return (
+            self.get_links()
+            .filter(status=LinkStatus.ENDED)
+            .order_by('student__user__name', 'pk')
+        )
 
 
 class StudentRejectedListView(StudentLinkMixin, ListView):
@@ -366,7 +595,9 @@ class StudentResendLinkView(StudentLinkMixin, View):
 class TeacherChoiceView(ListView):
     """O aluno sem professor escolhe um antes de se cadastrar."""
 
-    queryset = TeacherProfile.objects.published().order_by('user__name', 'pk')
+    queryset = TeacherProfile.objects.open_to_students().order_by(
+        'user__name', 'pk'
+    )
     template_name = 'accounts/teacher_choice.html'
     context_object_name = 'teachers'
     paginate_by = 20
@@ -423,13 +654,16 @@ class StudentSignupView(TenantPageMixin, CreateView):
     def get_context_data(self, **kwargs):
         return super().get_context_data(
             teacher=self.teacher,
-            has_modalities=self.teacher.modalities.filter(
-                is_active=True
-            ).exists(),
+            has_modalities=self.teacher.has_modalities,
             login_url=build_site_url(self.request, 'login'),
             teacher_choice_url=build_site_url(self.request, 'teacher_choice'),
             **kwargs,
         )
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        notify_request(self.object.student_profile.teacher_links.get())
+        return response
 
 
 class StudentSignupDoneView(TenantPageMixin, TemplateView):

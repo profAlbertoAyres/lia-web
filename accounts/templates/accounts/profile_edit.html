@@ -7,24 +7,15 @@
   <h1 class="app-page-title h3 fw-bold mb-3">Editar perfil</h1>
   <p class="text-break mb-1">Sua página: <a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a></p>
   <p>Todos os campos são opcionais.</p>
+  {% if not has_modalities %}<div class="alert alert-warning" role="note">Marque pelo menos uma modalidade. Sem isso, você não aparece na lista para novos alunos.</div>{% endif %}
+  {% include 'accounts/includes/email_line.html' %}
+  {% if not user.student_profile %}<p><a href="{% url 'teacher_link_choice' %}">Quero ser aluno de outro professor</a></p>{% endif %}
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     <div class="row g-3">
       <div class="col-lg-6">
         <div class="app-panel h-100">
-          {% if user.photo %}
-            <img class="rounded mb-3" src="{{ user.photo.url }}" alt="Sua foto atual" width="120">
-          {% endif %}
-          {% bootstrap_form photo_form %}
-          <div class="alert alert-warning" id="photo-warning" role="alert" hidden>
-            <p id="photo-warning-text"></p>
-            <button class="btn btn-primary" type="button" id="photo-reduce">Reduzir e usar</button>
-            <button class="btn btn-outline-secondary" type="button" id="photo-choose">Escolher outra</button>
-          </div>
-          <div class="mb-3" id="photo-preview" hidden>
-            <img class="rounded" alt="Prévia da foto reduzida" width="120">
-            <p class="form-text mb-0">Foto reduzida. Salve o perfil para enviar.</p>
-          </div>
+          {% include 'accounts/includes/photo_field.html' %}
           {% bootstrap_field profile_form.bio %}
           {% bootstrap_field profile_form.modalities %}
         </div>

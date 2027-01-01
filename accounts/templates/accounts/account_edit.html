@@ -1,0 +1,26 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}Meu perfil{% endblock %}
+
+{% block content %}
+  <div class="narrow-form app-panel">
+    <h1 class="app-page-title h3 fw-bold mb-3">Meu perfil</h1>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include 'accounts/includes/photo_field.html' with photo_form=form %}
+      <div class="row gx-3">
+        <div class="col-lg-6">{% bootstrap_field form.name %}</div>
+        <div class="col-lg-3">{% bootstrap_field form.phone %}</div>
+        {% if form.birth_date %}<div class="col-lg-3">{% bootstrap_field form.birth_date %}</div>{% endif %}
+      </div>
+      {% include 'accounts/includes/email_line.html' %}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar perfil</button>
+        <a class="btn btn-outline-danger" href="{% url 'dashboard' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/photo-resize.js' %}"></script>{% endblock %}

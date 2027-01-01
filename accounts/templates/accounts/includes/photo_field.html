@@ -1,0 +1,14 @@
+{% load django_bootstrap5 %}{# Exige static/js/photo-resize.js na tela. #}
+{% if user.photo %}
+  <img class="rounded mb-3" src="{{ user.photo.url }}" alt="Sua foto atual" width="120">
+{% endif %}
+{% bootstrap_field photo_form.photo %}
+<div class="alert alert-warning" id="photo-warning" role="alert" hidden>
+  <p id="photo-warning-text"></p>
+  <button class="btn btn-primary" type="button" id="photo-reduce">Reduzir e usar</button>
+  <button class="btn btn-outline-secondary" type="button" id="photo-choose">Escolher outra</button>
+</div>
+<div class="mb-3" id="photo-preview" hidden>
+  <img class="rounded" alt="Prévia da foto reduzida" width="120">
+  <p class="form-text mb-0">Foto reduzida. Salve o perfil para enviar.</p>
+</div>

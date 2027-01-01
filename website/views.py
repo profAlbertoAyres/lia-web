@@ -18,7 +18,7 @@ class HomeView(ListView):
 
     def get_queryset(self):
         return (
-            TeacherProfile.objects.published()
+            TeacherProfile.objects.open_to_students()
             .prefetch_related('modalities')
             .order_by('user__name', 'pk')[:6]
         )

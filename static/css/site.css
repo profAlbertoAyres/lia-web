@@ -968,6 +968,36 @@
   color: var(--lia-dark);
 }
 
+/* Sino e lista de notificações. */
+.app-header-button {
+  position: relative;
+}
+
+.app-bell-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.125rem;
+  padding: 0 0.25rem;
+  border-radius: 1rem;
+  background: var(--lia-accent);
+  color: var(--lia-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+  text-align: center;
+}
+
+.list-group form + form .notification {
+  border-top: 0;
+}
+
+.notification {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 /* Montagem do treino. */
 .sheet-group {
   border-left: 4px solid var(--lia-accent);

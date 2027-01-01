@@ -1,0 +1,17 @@
+{% extends 'base_access.html' %}
+
+{% block title %}Confirmar e-mail{% endblock %}
+{% block heading %}{% if email %}Confirmar e-mail{% else %}Link inválido{% endif %}{% endblock %}
+
+{% block content %}
+  {% if email %}
+    <p>Seu novo e-mail para entrar será <strong class="text-break">{{ email }}</strong>.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-primary w-100" type="submit">Confirmar novo e-mail</button>
+    </form>
+  {% else %}
+    <p>Este link venceu, já foi usado ou o e-mail passou a ser de outra conta. Peça a troca de novo.</p>
+    <p class="mb-0"><a href="{% url 'login' %}">Ir para o login</a></p>
+  {% endif %}
+{% endblock %}

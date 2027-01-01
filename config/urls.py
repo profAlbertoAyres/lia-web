@@ -17,13 +17,22 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.auth.views import LoginView
 from django.urls import include, path
+
+from accounts.forms import LoginForm
 
 urlpatterns = [
     path('', include('website.urls')),
     path('', include('core.urls')),
     path('', include('accounts.urls')),
     path('', include('workouts.urls')),
+    path('', include('notifications.urls')),
+    path(
+        'accounts/login/',
+        LoginView.as_view(authentication_form=LoginForm),
+        name='login',
+    ),
     path('accounts/', include('django.contrib.auth.urls')),
     path('backoffice/', include('backoffice.urls')),
     path('admin/', admin.site.urls),

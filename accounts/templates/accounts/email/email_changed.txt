@@ -1,0 +1,8 @@
+{% autoescape off %}Olá, {{ user.name }}.
+
+O e-mail da sua conta no Lia Movimento foi trocado para {{ new_email }}.
+
+Se não foi você, fale com a gente.
+
+Lia Movimento
+{% endautoescape %}

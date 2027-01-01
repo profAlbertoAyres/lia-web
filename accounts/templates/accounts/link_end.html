@@ -1,0 +1,26 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Encerrar vínculo{% endblock %}
+
+{% block content %}
+  <div class="narrow-form app-panel">
+    <h1 class="h3 fw-bold mb-3 text-break">Encerrar com {{ person }}?</h1>
+    <ul>
+      <li>As próximas aulas marcadas são canceladas.</li>
+      {% if is_teacher %}
+        <li>Você passa a ver só o nome e as cobranças deste aluno.</li>
+        <li>O aluno continua com todo o histórico dele.</li>
+      {% else %}
+        <li>O professor deixa de ver seus treinos e avaliações, e continua vendo as cobranças.</li>
+        <li>Seu histórico continua com você.</li>
+      {% endif %}
+    </ul>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit">Encerrar vínculo</button>
+        <a class="btn btn-outline-primary" href="{{ cancel_url }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

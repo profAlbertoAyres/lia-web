@@ -1,0 +1,19 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Pedir professor{% endblock %}
+
+{% block content %}
+  <div class="narrow-form app-panel">
+    <h1 class="h3 fw-bold mb-3 text-break">Pedir para treinar com {{ teacher }}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      <div class="row gx-3">{% for field in form %}<div class="col-lg-6">{% bootstrap_field field %}</div>{% endfor %}</div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Enviar pedido</button>
+        <a class="btn btn-outline-danger" href="{% url 'teacher_link_choice' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

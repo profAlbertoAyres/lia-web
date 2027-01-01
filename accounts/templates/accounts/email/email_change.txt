@@ -1,0 +1,10 @@
+{% autoescape off %}Olá, {{ user.name }}.
+
+Você pediu para trocar o e-mail da sua conta no Lia Movimento. Para confirmar, abra o link:
+
+{{ url }}
+
+O link vale por 3 dias. Se não foi você, ignore esta mensagem.
+
+Lia Movimento
+{% endautoescape %}

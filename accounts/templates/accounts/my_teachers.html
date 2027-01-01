@@ -1,0 +1,26 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Meus professores{% endblock %}
+
+{% block content %}
+  <div class="list-head mb-3">
+    <h1 class="app-page-title h3 fw-bold mb-0">Meus professores</h1>
+    <a class="btn btn-primary" href="{% url 'teacher_link_choice' %}">Pedir outro professor</a>
+  </div>
+  {% include 'accounts/includes/invites.html' %}
+  {% for link in links %}
+    <div class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        {% include 'includes/avatar.html' with person=link.teacher.user %}
+        <div class="text-break">
+          <span class="d-block fw-semibold">{{ link.teacher }}</span>
+          <span class="d-block text-body-secondary">{{ link.modality }} · {{ link.get_status_display }}</span>
+          {% if link.status == 'rejected' and link.requested_by == 'student' %}<span class="d-block">Motivo: {{ link.rejection_reason }}</span>{% endif %}
+        </div>
+      </div>
+      {% if link.status == 'approved' %}<a class="btn btn-outline-danger mt-3 mt-lg-0" href="{% url 'my_teacher_end' link.pk %}">Encerrar</a>{% endif %}
+    </div>
+  {% empty %}
+    <div class="app-panel"><div class="dash-empty"><i class="bi bi-person-badge" aria-hidden="true"></i><p>Você ainda não tem professor.</p></div></div>
+  {% endfor %}
+{% endblock %}

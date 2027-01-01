@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -11,6 +12,13 @@ from .models import (
     TeacherStudent,
     User,
 )
+
+
+class LoginForm(AuthenticationForm):
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        'invalid_login': 'E-mail ou senha incorretos.',
+    }
 
 
 class SignupForm(forms.ModelForm):
@@ -62,10 +70,20 @@ class TeacherSignupForm(SignupForm):
         return user
 
 
-class StudentSignupForm(SignupForm):
-    birth_date = StudentProfile._meta.get_field('birth_date').formfield(
+def clean_birth_date(birth_date):
+    if birth_date >= timezone.localdate():
+        raise forms.ValidationError('Informe uma data anterior a hoje.')
+    return birth_date
+
+
+def birth_date_field():
+    return StudentProfile._meta.get_field('birth_date').formfield(
         widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'})
     )
+
+
+class StudentSignupForm(SignupForm):
+    birth_date = birth_date_field()
     modality = forms.ModelChoiceField(
         label='Modalidade',
         queryset=Modality.objects.none(),
@@ -80,10 +98,7 @@ class StudentSignupForm(SignupForm):
         )
 
     def clean_birth_date(self):
-        birth_date = self.cleaned_data['birth_date']
-        if birth_date >= timezone.localdate():
-            raise forms.ValidationError('Informe uma data anterior a hoje.')
-        return birth_date
+        return clean_birth_date(self.cleaned_data['birth_date'])
 
     @transaction.atomic
     def save(self):
@@ -108,11 +123,14 @@ class StudentCreateForm(StudentSignupForm):
     """
 
     existing_user = None
+    existing_link = None
     LINK_ERRORS = {
         LinkStatus.APPROVED: 'Esta pessoa já é sua aluna.',
         LinkStatus.PENDING: 'Já existe um pedido ou convite em aberto.',
-        LinkStatus.REJECTED: 'Já houve um pedido ou convite recusado.',
-        LinkStatus.ENDED: 'O vínculo com esta pessoa foi encerrado.',
+        LinkStatus.REJECTED: (
+            'Já houve um pedido ou convite recusado. O pedido de um aluno '
+            'pode ser aprovado em “Ver pedidos recusados”.'
+        ),
     }
 
     def validate_unique(self):
@@ -126,8 +144,9 @@ class StudentCreateForm(StudentSignupForm):
         link = TeacherStudent.objects.filter(
             teacher=self.teacher, student__user=user
         ).first()
-        if link:
+        if link and not link.can_be_invited_again:
             self.add_error('email', self.LINK_ERRORS[link.status])
+        self.existing_link = link
         self.existing_user = user
         return None
 
@@ -138,12 +157,38 @@ class StudentCreateForm(StudentSignupForm):
             user=user,
             defaults={'birth_date': self.cleaned_data['birth_date']},
         )
-        return TeacherStudent.objects.create(
-            teacher=self.teacher,
-            student=student,
-            modality=self.cleaned_data['modality'],
-            requested_by=TeacherStudent.RequestedBy.TEACHER,
+        link = self.existing_link or TeacherStudent(
+            teacher=self.teacher, student=student
         )
+        if link.status == LinkStatus.ENDED:
+            link.invites_sent = 0
+        link.status = LinkStatus.PENDING
+        link.modality = self.cleaned_data['modality']
+        link.requested_by = TeacherStudent.RequestedBy.TEACHER
+        link.rejection_reason = ''
+        link.save()
+        return link
+
+
+class TeacherLinkForm(forms.Form):
+    """Pedido de professor feito por quem já tem conta."""
+
+    modality = forms.ModelChoiceField(
+        label='Modalidade',
+        queryset=Modality.objects.none(),
+        empty_label='Selecione',
+    )
+
+    def __init__(self, *args, teacher, student, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['modality'].queryset = teacher.modalities.filter(
+            is_active=True
+        )
+        if student is None:
+            self.fields['birth_date'] = birth_date_field()
+
+    def clean_birth_date(self):
+        return clean_birth_date(self.cleaned_data['birth_date'])
 
 
 class SubdomainForm(forms.ModelForm):
@@ -207,6 +252,73 @@ class TeacherProfileForm(forms.ModelForm):
         self.fields['modalities'].queryset = Modality.objects.filter(
             Q(is_active=True) | Q(teachers=self.instance)
         ).distinct()
+
+
+class AccountForm(UserPhotoForm):
+    """Perfil de quem não está na área de professor."""
+
+    class Meta(UserPhotoForm.Meta):
+        fields = ['name', 'phone', 'photo']
+        widgets = {'phone': forms.TelInput()}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.student = getattr(self.instance, 'student_profile', None)
+        if self.student:
+            self.fields['birth_date'] = birth_date_field()
+            self.initial['birth_date'] = self.student.birth_date
+
+    def clean_birth_date(self):
+        return clean_birth_date(self.cleaned_data['birth_date'])
+
+    @transaction.atomic
+    def save(self):
+        user = super().save()
+        if self.student:
+            self.student.birth_date = self.cleaned_data['birth_date']
+            self.student.save()
+        return user
+
+
+class EmailChangeForm(forms.Form):
+    email = forms.EmailField(label='Novo e-mail')
+    password = forms.CharField(
+        label='Senha atual',
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={'autocomplete': 'current-password'}
+        ),
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_email(self):
+        email = User.objects.normalize_email(self.cleaned_data['email'])
+        if User.objects.filter(email=email).exists():
+            raise forms.ValidationError(
+                'Este já é o seu e-mail.'
+                if email == self.user.email
+                else 'Já existe uma conta com este e-mail.'
+            )
+        return email
+
+    def clean_password(self):
+        password = self.cleaned_data['password']
+        if not self.user.check_password(password):
+            raise forms.ValidationError('Senha incorreta.')
+        return password
+
+
+class InviteRejectionForm(forms.Form):
+    reason = forms.CharField(
+        label='Motivo (opcional)',
+        help_text='O professor verá o motivo.',
+        max_length=500,
+        required=False,
+        widget=forms.Textarea(attrs={'rows': 3}),
+    )
 
 
 class RejectionForm(forms.Form):

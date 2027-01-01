@@ -60,7 +60,7 @@
       {# Até o aceite, o professor só vê o e-mail que ele mesmo digitou. #}
       <ul class="app-list list-unstyled mb-0">
         {% for link in invites %}
-          <li><span>{{ link.student.user.email }}</span><span class="text-body-secondary">{% if link.status == 'rejected' %}Recusado pelo aluno{% else %}Aguardando resposta{% endif %}</span></li>
+          <li><span>{{ link.student.user.email }}</span><span class="text-body-secondary">{% if link.status == 'rejected' %}Recusado pelo aluno{% if link.rejection_reason %}: {{ link.rejection_reason }}{% endif %}{% if link.can_be_invited_again %} · você pode convidar mais uma vez{% endif %}{% else %}Aguardando resposta{% endif %}</span></li>
         {% endfor %}
       </ul>
     </section>
@@ -68,6 +68,9 @@
 
   {% if rejected_count %}
     <a class="app-link" href="{% url 'student_rejected_list' %}">Ver pedidos recusados ({{ rejected_count }})</a>
+  {% endif %}
+  {% if ended_count %}
+    <a class="app-link" href="{% url 'student_ended_list' %}">Ver vínculos encerrados ({{ ended_count }})</a>
   {% endif %}
 {% endblock %}
 
