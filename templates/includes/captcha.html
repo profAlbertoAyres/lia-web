@@ -1,0 +1,8 @@
+{% load i18n static %}
+{# Verificação contra robôs (CaptchaMixin). Só aparece se falhar. #}
+{% if form.captcha %}
+  {% for error in form.captcha.errors %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endfor %}
+  {{ form.captcha }}
+  <div class="alert alert-warning" role="alert" data-captcha-error hidden>{% translate "A verificação contra robôs falhou. Atualize a página e tente de novo. Se continuar, use outro navegador." %}</div>
+  <script src="{% static 'js/captcha.js' %}" defer></script>
+{% endif %}

@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import hmac
 from pathlib import Path
 
 import environ
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_altcha',
     'django_bootstrap5',
     'rest_framework',
     'core',
@@ -118,6 +120,12 @@ CACHES = {
 
 # Identifica o site na busca de endereços do OpenStreetMap, que exige isso.
 GEOCODING_USER_AGENT = env('GEOCODING_USER_AGENT', default='django-site/1.0')
+
+# Verificação contra robôs, com chave própria tirada da SECRET_KEY.
+ALTCHA_HMAC_KEY = hmac.new(
+    SECRET_KEY.encode(), b'altcha', 'sha256'
+).hexdigest()
+ALTCHA_CHALLENGE_EXPIRE = 60 * 60 * 1000  # 1 hora, em milissegundos
 
 AUTH_USER_MODEL = 'accounts.User'
 

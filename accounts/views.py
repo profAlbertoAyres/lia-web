@@ -35,6 +35,7 @@ from backoffice.services import notify_platform_charges
 from backoffice.summary import build_summary
 from billing.models import Charge, get_plan
 from billing.services import notify_student_charges, notify_teacher_charges
+from core.captcha import CaptchaMixin
 from core.enums import Role
 from core.mixins import StudentRequiredMixin, TeacherRequiredMixin
 from core.navigation import build_navigation, get_current_area
@@ -202,7 +203,7 @@ class AccountLoginView(LoginView):
         return super().form_invalid(form)
 
 
-class PasswordRecoveryView(PasswordResetView):
+class PasswordRecoveryView(CaptchaMixin, PasswordResetView):
     form_class = PasswordRecoveryForm
 
     def form_valid(self, form):
@@ -244,7 +245,11 @@ class FieldCheckMixin:
 
 
 class TeacherSignupView(
-    SignupCleanupMixin, FieldCheckMixin, GoogleSignupMixin, CreateView
+    SignupCleanupMixin,
+    FieldCheckMixin,
+    CaptchaMixin,
+    GoogleSignupMixin,
+    CreateView,
 ):
     """Link geral de cadastro do professor."""
 
@@ -381,7 +386,7 @@ class SignupEmailView(SignupFlowMixin, FieldCheckMixin, UpdateView):
         return response
 
 
-class SignupResendView(SignupFlowMixin, FormView):
+class SignupResendView(SignupFlowMixin, CaptchaMixin, FormView):
     """Não diz se o e-mail tem cadastro, como na recuperação de senha."""
 
     form_class = EmailConfirmationResendForm
@@ -430,7 +435,11 @@ class StudentResendView(StudentFlow, SignupResendView):
 
 
 class StudentRegisterView(
-    SignupCleanupMixin, FieldCheckMixin, GoogleSignupMixin, CreateView
+    SignupCleanupMixin,
+    FieldCheckMixin,
+    CaptchaMixin,
+    GoogleSignupMixin,
+    CreateView,
 ):
     """Cadastro do aluno por conta própria, sem escolher professor."""
 
@@ -1182,7 +1191,11 @@ class TeacherPageView(TenantPageMixin, DetailView):
 
 
 class StudentSignupView(
-    TenantPageMixin, SignupCleanupMixin, FieldCheckMixin, CreateView
+    TenantPageMixin,
+    SignupCleanupMixin,
+    FieldCheckMixin,
+    CaptchaMixin,
+    CreateView,
 ):
     """Cadastro do aluno, já ligado ao professor do endereço."""
 

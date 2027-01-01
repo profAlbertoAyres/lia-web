@@ -8,7 +8,8 @@
   <p>{% blocktranslate %}Para: <strong>{{ teacher }}</strong>{% endblocktranslate %}</p>
   <form method="post">
     {% csrf_token %}
-    {% bootstrap_form form placeholder='' %}
+    {% bootstrap_form form placeholder='' exclude='captcha' %}
+    {% include 'includes/captcha.html' %}
     <p class="small text-body-secondary">{% blocktranslate %}{{ teacher }} recebe seu telefone e e-mail para responder.{% endblocktranslate %}</p>
     <button class="btn btn-primary w-100" type="submit">{% translate "Enviar mensagem" %}</button>
     <a class="btn btn-outline-primary w-100 mt-2" href="{% url 'teacher_page' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para a página" %}</a>

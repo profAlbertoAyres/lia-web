@@ -21,6 +21,7 @@
       <div class="col-lg-6">{% bootstrap_field form.phone %}</div>
       <div class="col-lg-6">{% bootstrap_field form.birth_date %}</div>
     </div>
+    {% include 'includes/captcha.html' %}
     <div class="row g-2">
       <div class="col-lg-6"><button class="btn btn-primary w-100" type="submit">{% translate "Enviar cadastro" %}</button></div>
       <div class="col-lg-6"><a class="btn btn-outline-primary w-100" href="{% url 'login' %}">{% translate "Já tenho conta" %}</a></div>

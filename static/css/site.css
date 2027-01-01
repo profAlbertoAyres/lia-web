@@ -94,6 +94,11 @@
   color: #1877f2;
 }
 
+/* A verificação contra robôs trabalha escondida. */
+altcha-widget {
+  display: none;
+}
+
 .access-divider {
   display: flex;
   align-items: center;

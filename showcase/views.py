@@ -15,6 +15,7 @@ from django.views.generic import (
 
 from accounts.page_views import PageSectionView
 from accounts.views import TenantPageMixin
+from core.captcha import CaptchaMixin
 from core.mixins import TeacherRequiredMixin
 
 from .colors import MIN_CONTRAST, PALETTES, TEXT_PAIRS
@@ -226,7 +227,7 @@ class ContactMessageReadView(TeacherRequiredMixin, View):
         return redirect('contact_messages')
 
 
-class ContactView(TenantPageMixin, CreateView):
+class ContactView(TenantPageMixin, CaptchaMixin, CreateView):
     """Formulário público, no endereço do professor."""
 
     form_class = ContactForm
