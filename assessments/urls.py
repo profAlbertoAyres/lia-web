@@ -1,0 +1,61 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path(
+        'students/<int:link_pk>/assessments/',
+        views.StudentAssessmentsView.as_view(),
+        name='student_assessments',
+    ),
+    path(
+        'students/<int:link_pk>/assessments/interview/',
+        views.InterviewUpdateView.as_view(),
+        name='interview_update',
+    ),
+    path(
+        'students/<int:link_pk>/assessments/new/',
+        views.AssessmentFormView.as_view(),
+        name='assessment_create',
+    ),
+    path(
+        'students/<int:link_pk>/assessments/<int:pk>/',
+        views.AssessmentDetailView.as_view(),
+        name='assessment_detail',
+    ),
+    path(
+        'students/<int:link_pk>/assessments/<int:pk>/edit/',
+        views.AssessmentFormView.as_view(),
+        name='assessment_update',
+    ),
+    path(
+        'students/<int:link_pk>/assessments/<int:pk>/delete/',
+        views.AssessmentDeleteView.as_view(),
+        name='assessment_delete',
+    ),
+    path(
+        'assessments/photos/<int:pk>/',
+        views.AssessmentPhotoView.as_view(),
+        name='assessment_photo',
+    ),
+    path(
+        'progress/',
+        views.ProgressView.as_view(),
+        name='progress',
+    ),
+    path(
+        'progress/assessments/<int:pk>/',
+        views.MyAssessmentView.as_view(),
+        name='my_assessment',
+    ),
+    path(
+        'progress/privacy/',
+        views.HealthPrivacyView.as_view(),
+        name='health_privacy',
+    ),
+    path(
+        'progress/privacy/<int:pk>/',
+        views.AssessmentAccessView.as_view(),
+        name='assessment_access',
+    ),
+]

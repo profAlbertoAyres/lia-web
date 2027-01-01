@@ -1,0 +1,17 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Excluir avaliação{% endblock %}
+
+{% block content %}
+  <div class="narrow-form app-panel">
+    <h1 class="h3 fw-bold mb-3">Excluir avaliação</h1>
+    <p>{{ assessment }}, com as medidas e as fotos. O aluno também deixa de ver. Esta ação não pode ser desfeita.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit">Excluir</button>
+        <a class="btn btn-outline-primary" href="{% url 'assessment_detail' link.pk assessment.pk %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

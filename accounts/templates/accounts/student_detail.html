@@ -45,6 +45,7 @@
       </form>
     {% endif %}
     {% if link.status == 'approved' or link.status == 'ended' %}<a class="btn btn-outline-primary" href="{% url 'student_billing' link.pk %}"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Cobrança</a>{% endif %}
+    {% if link.status == 'approved' %}<a class="btn btn-outline-primary" href="{% url 'student_assessments' link.pk %}"><i class="bi bi-graph-up me-1" aria-hidden="true"></i>Avaliação e evolução</a>{% endif %}
     {% if link.status == 'approved' %}<a class="btn btn-outline-danger" href="{% url 'student_end' link.pk %}">Encerrar vínculo</a>{% endif %}
   </div>
   {% if link.status == 'approved' %}

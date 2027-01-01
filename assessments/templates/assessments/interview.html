@@ -1,0 +1,8 @@
+<section class="app-panel mb-4">
+  <h2 class="h5 fw-bold">Entrevista{% if show_teacher %} com {{ interview.link.teacher }}{% endif %}</h2>
+  {% if interview.needs_medical_advice %}
+    <div class="alert alert-warning" role="note"><strong>Respondeu “sim” a perguntas de risco. Recomende avaliação médica antes de treinar.</strong><ul class="mb-0">{% for question in interview.get_parq_yes %}<li>{{ question }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  <dl class="mb-0 text-break">{% for label, answer in interview.get_answers %}<dt>{{ label|capfirst }}</dt><dd>{{ answer|linebreaksbr }}</dd>{% endfor %}</dl>
+  <p class="mb-0 text-body-secondary">Atualizada em {{ interview.updated_at|date:'d/m/Y' }}</p>
+</section>

@@ -1,0 +1,8 @@
+<div class="list-group mb-3">
+  {% for assessment in assessments %}
+    <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% if link %}{% url 'assessment_detail' link.pk assessment.pk %}{% else %}{% url 'my_assessment' assessment.pk %}{% endif %}">
+      <span class="flex-grow-1 text-break"><span class="d-block fw-semibold">{{ assessment.date|date:'d/m/Y' }}</span><span class="d-block text-body-secondary">{{ assessment.weight }} kg · IMC {{ assessment.bmi }} · {{ assessment.link.teacher }}</span></span>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </a>
+  {% endfor %}
+</div>

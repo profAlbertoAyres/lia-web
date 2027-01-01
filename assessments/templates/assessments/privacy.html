@@ -1,0 +1,43 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Autorização e privacidade{% endblock %}
+
+{% block content %}
+  <a class="app-link" href="{% url 'progress' %}">Voltar para evolução</a>
+  <h1 class="h3 fw-bold mb-3">Autorização e privacidade</h1>
+  <section class="app-panel mb-3">
+    <h2 class="h5 fw-bold">Dados de saúde e fotos</h2>
+    {% if is_minor %}
+      <p class="mb-0">Para menores de 18 anos, a avaliação ainda não está disponível.</p>
+    {% else %}
+      <p>Para montar e acompanhar seu treino, seu professor pode registrar entrevista, peso, altura, medidas e fotos.</p>
+      <ul>
+        <li>Só você e o professor que registrou podem ver.</li>
+        <li>Outro professor só vê se você autorizar.</li>
+        <li>Suas fotos não são usadas em divulgação.</li>
+        <li>Você pode retirar a autorização quando quiser. Os professores deixam de ver, e o histórico continua com você.</li>
+      </ul>
+      <form method="post">
+        {% csrf_token %}
+        {% if has_consent %}
+          <p>Você autorizou em {{ consent.accepted_at|date:'d/m/Y' }}.</p>
+          <button class="btn btn-outline-danger" type="submit" name="action" value="revoke">Retirar autorização</button>
+        {% else %}
+          <button class="btn btn-primary" type="submit" name="action" value="accept">Li e autorizo</button>
+        {% endif %}
+      </form>
+    {% endif %}
+  </section>
+  {% if has_consent and links|length > 1 %}
+    <section class="app-panel">
+      <h2 class="h5 fw-bold">Avaliações feitas por outros professores</h2>
+      <p>Escolha quem pode ver também o que os outros registraram.</p>
+      <ul class="app-list list-unstyled mb-0">
+        {% for link in links %}
+          <li><span class="text-break">{{ link.teacher }}<span class="d-block text-body-secondary">{% if link.assessment_access %}Pode ver{% else %}Não pode ver{% endif %}</span></span>
+            <form method="post" action="{% url 'assessment_access' link.pk %}">{% csrf_token %}{% if link.assessment_access %}<button class="btn btn-outline-danger" type="submit">Retirar</button>{% else %}<button class="btn btn-outline-primary" type="submit" name="allow" value="1">Autorizar</button>{% endif %}</form></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

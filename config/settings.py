@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'accounts',
     'backoffice',
     'workouts',
+    'assessments',
     'scheduling',
     'billing',
     'notifications',
@@ -150,6 +151,10 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Fotos de avaliação: sem endereço público, entregues por uma view
+
+PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'
 
 
 # django-bootstrap5: o rótulo já identifica o campo

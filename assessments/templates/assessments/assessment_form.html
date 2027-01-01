@@ -1,0 +1,23 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Avaliação{% endblock %}
+
+{% block content %}
+  <form class="app-panel" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h1 class="h3 fw-bold mb-3 text-break">{% if form.instance.pk %}Editar avaliação{% else %}Nova avaliação{% endif %} de {{ link.student }}</h1>
+    <p>Data, peso e altura são obrigatórios. O resto é opcional.</p>
+    <div class="row gx-3">{% for field in form.get_main_fields %}<div class="col-lg-3">{% bootstrap_field field %}</div>{% endfor %}</div>
+    <h2 class="form-section"><i class="bi bi-rulers" aria-hidden="true"></i>Medidas</h2>
+    <div class="row gx-3">{% for field in form.get_measure_fields %}<div class="col-6 col-lg-3">{% bootstrap_field field %}</div>{% endfor %}</div>
+    <h2 class="form-section"><i class="bi bi-camera" aria-hidden="true"></i>Fotos</h2>
+    <p>Até 5 MB cada. Só você, o aluno e quem ele autorizar podem ver. Enviar outra foto troca a anterior.</p>
+    <div class="row gx-3">{% for field in form.get_photo_fields %}<div class="col-lg-4">{% bootstrap_field field %}</div>{% endfor %}</div>
+    {% bootstrap_field form.notes %}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Salvar avaliação</button>
+      <a class="btn btn-outline-danger" href="{% url 'student_assessments' link.pk %}">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load l10n %}{# Uma linha por gráfico. Os valores também ficam na tabela, para quem não vê o desenho. #}
+<section class="app-panel h-100">
+  <h3 class="h6 fw-bold mb-1 text-break">{{ chart.title }}</h3>
+  <p class="mb-2"><span class="h4 fw-bold">{{ chart.last.value|floatformat }} {{ chart.unit }}</span> <span class="text-body-secondary">em {{ chart.last.date|date:'d/m/Y' }}</span></p>
+  {% if chart.points|length > 1 %}
+    <svg class="progress-chart" viewBox="0 0 320 150" role="img" aria-label="{{ chart.title }}: de {{ chart.first.value|floatformat }} a {{ chart.last.value|floatformat }} {{ chart.unit }}">
+      <line x1="12" y1="126" x2="308" y2="126"/>
+      <polyline points="{{ chart.path }}"/>
+      {% for point in chart.points %}<g><title>{{ point.date|date:'d/m/Y' }}: {{ point.value|floatformat }} {{ chart.unit }}</title><circle class="hit" cx="{{ point.x }}" cy="{{ point.y }}" r="12"/><circle cx="{{ point.x }}" cy="{{ point.y }}" r="4"/></g>{% endfor %}
+      <text x="12" y="143">{{ chart.first.date|date:'d/m/y' }}</text>
+      <text x="308" y="143" text-anchor="end">{{ chart.last.date|date:'d/m/y' }}</text>
+      <text x="12" y="14">Início: {{ chart.first.value|floatformat }} {{ chart.unit }}</text>
+      <text x="308" y="14" text-anchor="end">{% if chart.change > 0 %}+{% endif %}{{ chart.change|floatformat }} {{ chart.unit }}</text>
+    </svg>
+    <details>
+      <summary>Ver valores</summary>
+      <table class="table table-sm mb-0">
+        <thead><tr><th scope="col">Data</th><th class="text-end" scope="col">Valor</th></tr></thead>
+        <tbody>{% for point in chart.points reversed %}<tr><td>{{ point.date|date:'d/m/Y' }}</td><td class="text-end">{{ point.value|floatformat }} {{ chart.unit }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </details>
+  {% else %}
+    <p class="mb-0 text-body-secondary">O gráfico aparece a partir do segundo registro.</p>
+  {% endif %}
+</section>
