@@ -18,7 +18,6 @@ class MenuItem:
 
 HOME = MenuItem(_('Início'), 'house', 'dashboard')
 ACCOUNT = MenuItem(_('Meu perfil'), 'person', 'account_edit')
-NOTIFICATIONS = MenuItem(_('Notificações'), 'bell', 'notifications')
 
 # Itens da barra do celular: no máximo quatro, além do "Mais".
 MAIN_MENU = {
@@ -78,6 +77,7 @@ MORE_MENU = {
 
 # Telas fora do menu: o título da barra, no computador.
 EXTRA_TITLES = {
+    'notifications': _('Notificações'),
     'account_edit': ACCOUNT.label,
     'email_change': ACCOUNT.label,
     'teacher_link_choice': _('Meus professores'),
@@ -140,16 +140,9 @@ def build_navigation(request):
         }
 
     main = [entry(item) for item in MAIN_MENU.get(area, [HOME])]
-    more = [
-        entry(item)
-        for item in [NOTIFICATIONS, *MORE_MENU.get(area, []), PASSWORD]
-    ]
-    more[0]['count'] = unread_count = request.user.notifications.filter(
-        read_at=None
-    ).count()
+    more = [entry(item) for item in [*MORE_MENU.get(area, []), PASSWORD]]
     account = [entry(item) for item in ACCOUNT_MENU.get(area, [PASSWORD])]
-    # No computador, as notificações ficam no sino.
-    account_urls = {item['url'] for item in [*account, more[0]]}
+    account_urls = {item['url'] for item in account}
     is_read_only = (
         area == Role.TEACHER and request.user.teacher_profile.is_read_only
     )
@@ -166,7 +159,9 @@ def build_navigation(request):
         'more': more,
         'side': [item for item in more if item['url'] not in account_urls],
         'account': account,
-        'unread_count': unread_count,
+        'unread_count': request.user.notifications.filter(
+            read_at=None
+        ).count(),
         'is_read_only': is_read_only,
         'title': next(
             (item['label'] for item in [*main, *more] if item['active']),

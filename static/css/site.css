@@ -517,6 +517,13 @@
   border-bottom: 3px solid var(--lia-accent);
 }
 
+/* O sino, na cor da barra. */
+.app-topbar .app-header-button,
+.app-topbar .app-header-button:hover {
+  background: none;
+  color: inherit;
+}
+
 /* Logo completa no topo do celular e do tablet. */
 .brand-logo {
   display: block;

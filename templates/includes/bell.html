@@ -1,0 +1,3 @@
+{% load i18n %}
+{# Sino com o contador: barra de título do computador e topo do celular. #}
+<a class="app-header-button" href="{% url 'notifications' %}" aria-label="{% translate 'Notificações' %}{% if nav.unread_count %}: {% blocktranslate count number=nav.unread_count %}{{ number }} não lida{% plural %}{{ number }} não lidas{% endblocktranslate %}{% endif %}" title="{% translate 'Notificações' %}"><i class="bi bi-bell{% if nav.unread_count %}-fill{% endif %}" aria-hidden="true"></i>{% if nav.unread_count %}<span class="app-bell-count" aria-hidden="true">{{ nav.unread_count }}</span>{% endif %}</a>
