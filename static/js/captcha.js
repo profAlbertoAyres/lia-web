@@ -6,12 +6,21 @@ document.querySelectorAll('altcha-widget').forEach((widget) => {
   const getState = () => widget.getState?.() ?? 'unverified';
   let waiting = null;
 
+  // O componente tem uma caixa obrigatória, escondida: sem isto, o navegador
+  // barra o envio sem avisar. Ele a refaz a cada mudança, daí ser no clique.
+  const release = () => {
+    const box = widget.querySelector('input[type="checkbox"]');
+    if (box) box.required = false;
+  };
+  form.addEventListener('click', release, true);
+
   const send = () => {
     const { button, timer } = waiting;
     clearTimeout(timer);
     button?.removeAttribute('disabled');
     waiting = null;
     form.dataset.captchaDone = '';
+    release();
     form.requestSubmit(button);
   };
 
