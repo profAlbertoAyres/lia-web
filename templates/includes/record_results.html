@@ -1,0 +1,20 @@
+{% load i18n %}
+{# Resposta da RecordSearchView. O data-fragment avisa o htmx-setup.js que a resposta é só um pedaço da tela. #}
+<div data-fragment>
+  {% if options %}
+    <div class="list-group">
+      {% for option in options %}
+        <button class="list-group-item list-group-item-action record-option" type="button" data-record-choose="{{ option.pk }}" data-name="{{ option.name }}" data-detail="{{ option.detail }}" data-kind="{{ option.kind }}">
+          <span class="flex-grow-1 text-break">
+            <span class="d-block fw-semibold">{{ option.name }}</span>
+            <span class="d-block small text-body-secondary">{{ option.detail }}</span>
+          </span>
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
+        </button>
+      {% endfor %}
+    </div>
+    {% if has_more %}<p class="small mt-3 mb-0">{% translate "Há mais resultados. Digite para filtrar." %}</p>{% endif %}
+  {% else %}
+    <p class="mb-0">{% translate "Nada encontrado." %}</p>
+  {% endif %}
+</div>

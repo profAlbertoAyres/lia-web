@@ -27,7 +27,7 @@
   // Com a sessão encerrada, a resposta é a tela de login: recarrega a página.
   document.addEventListener('htmx:beforeSwap', (event) => {
     const { xhr } = event.detail;
-    if (xhr.status === 200 && !xhr.responseText.includes('class="app-main"')) {
+    if (xhr.status === 200 && !/class="app-main"|data-fragment/.test(xhr.responseText)) {
       event.detail.shouldSwap = false;
       location.reload();
     }

@@ -1,0 +1,11 @@
+{% load i18n %}
+{# Registro escolhido. Sem option, é o molde que o record-picker.js preenche. #}
+<div class="record-chosen" data-record="{{ option.pk }}" data-kind="{{ option.kind }}">
+  <input type="hidden" name="{{ name }}" value="{{ option.pk }}">
+  <div class="flex-grow-1 text-break py-2">
+    <span class="d-block fw-semibold" data-record-name>{{ option.name }}</span>
+    <span class="d-block small text-body-secondary" data-record-detail>{{ option.detail }}</span>
+  </div>
+  {% if not multiple %}<button class="btn" type="button" data-record-open aria-label="{% translate 'Trocar' %}" title="{% translate 'Trocar' %}"><i class="bi bi-pencil" aria-hidden="true"></i></button>{% endif %}
+  <button class="btn" type="button" data-record-remove aria-label="{% blocktranslate with name=option.name %}Remover {{ name }}{% endblocktranslate %}" title="{% translate 'Remover' %}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+</div>

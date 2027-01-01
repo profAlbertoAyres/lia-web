@@ -1570,7 +1570,7 @@
   right: 1rem;
   bottom: calc(var(--app-tabbar-height) + 1rem);
   left: 1rem;
-  z-index: 1035;
+  z-index: 1065;
   max-width: 30rem;
   margin: 0 auto;
 }
@@ -2284,6 +2284,110 @@
   font-weight: 700;
 }
 
+/* Escolha de registros na janela de pesquisa (includes/record_picker.html). */
+.record-open {
+  width: 100%;
+}
+
+[data-multiple] .record-open {
+  width: auto;
+  margin-right: 0.5rem;
+}
+
+.record-picker.is-invalid .record-open {
+  --bs-btn-border-color: var(--bs-form-invalid-border-color);
+}
+
+.record-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+[data-multiple] .record-list:not(:empty) {
+  margin-bottom: 0.75rem;
+}
+
+.record-chosen {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding-left: 1rem;
+  background-color: var(--lia-surface);
+  border: 1px solid var(--lia-field-border);
+  border-radius: var(--bs-border-radius);
+}
+
+.record-chosen .btn {
+  flex: none;
+  min-width: 3rem;
+  min-height: 3rem;
+  border: 0;
+  color: var(--lia-title);
+}
+
+.record-chosen .btn:hover {
+  background-color: var(--lia-tint);
+}
+
+.record-modal {
+  --bs-modal-bg: var(--lia-surface);
+}
+
+.record-search {
+  padding: 1rem 1rem 0;
+}
+
+.record-modal .list-group {
+  --bs-list-group-bg: var(--lia-surface);
+  --bs-list-group-border-color: var(--lia-line);
+  --bs-list-group-action-hover-bg: var(--lia-tint-soft);
+}
+
+.record-option {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+}
+
+.record-option .bi {
+  visibility: hidden;
+  color: var(--lia-primary);
+  font-size: 1.375rem;
+}
+
+.record-option[aria-pressed="true"] {
+  background-color: var(--lia-tint);
+}
+
+.record-option[aria-pressed="true"] .bi,
+.record-option:disabled .bi {
+  visibility: visible;
+}
+
+.record-option:disabled {
+  opacity: 0.6;
+}
+
+.record-status {
+  width: 100%;
+  max-height: 4.5em;
+  margin: 0;
+  overflow-y: auto;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.record-status:empty {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  [data-multiple] .record-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* Página pública do professor: faixas na largura toda, com o conteúdo no
    centro. --teacher-band é a cor escura da abertura, do "Como trabalho" e do
    rodapé; com 45% da cor principal, a letra branca se lê em qualquer cor. */
@@ -2952,7 +3056,7 @@ h3:has(+ .teacher-lines) {
   --bs-btn-disabled-border-color: var(--lia-tint);
 }
 
-.panel-theme[data-bs-theme="dark"] .app-main .btn-outline-danger {
+.panel-theme[data-bs-theme="dark"] :is(.app-main, .record-modal) .btn-outline-danger {
   --bs-btn-color: var(--bs-danger-text-emphasis);
   --bs-btn-border-color: var(--bs-danger-text-emphasis);
 }
