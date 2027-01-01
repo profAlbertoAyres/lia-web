@@ -2388,6 +2388,15 @@
   }
 }
 
+/* O navegador clareia a cor do texto na data vazia: um vinho viraria rosa. */
+:root .form-control:is([type="date"], [type="time"]) {
+  color: #2b2b2b;
+}
+
+[data-bs-theme="dark"] .form-control.form-control:is([type="date"], [type="time"]) {
+  color: var(--bs-body-color);
+}
+
 /* Página pública do professor: faixas na largura toda, com o conteúdo no
    centro. --teacher-band é a cor escura da abertura, do "Como trabalho" e do
    rodapé; com 45% da cor principal, a letra branca se lê em qualquer cor. */
