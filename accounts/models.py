@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from knox.models import AbstractAuthToken
 
 from core.fields import CrefField, PhoneField, format_cref, format_phone
 from core.models import AddressModel
@@ -70,6 +71,14 @@ class User(AbstractUser):
         verbose_name = _('usuário')
         verbose_name_plural = _('usuários')
 
+    def save(self, *args, **kwargs):
+        # O Django limpa a senha digitada ao salvar.
+        has_new_password = self._password is not None
+        super().save(*args, **kwargs)
+        if has_new_password or not self.is_active:
+            # Desliga os aparelhos do aplicativo.
+            self.auth_token_set.all().delete()
+
     @property
     def phone_display(self):
         return format_phone(self.phone)
@@ -84,6 +93,16 @@ class User(AbstractUser):
 
     def get_short_name(self):
         return self.name
+
+
+class AppToken(AbstractAuthToken):
+    """Aparelho conectado ao aplicativo. O código fica guardado embaralhado."""
+
+    device = models.CharField(_('aparelho'), max_length=100)
+
+    class Meta:
+        verbose_name = _('aparelho conectado')
+        verbose_name_plural = _('aparelhos conectados')
 
 
 class Modality(models.Model):

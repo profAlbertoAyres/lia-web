@@ -9,6 +9,7 @@ Django==6.1.4
 django-altcha==1.0.0
 django-bootstrap5==26.4
 django-environ==0.14.0
+django-rest-knox==6.0.0
 djangorestframework==3.18.3
 idna==3.22
 joserfc==1.8.0

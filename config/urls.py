@@ -38,6 +38,7 @@ urlpatterns = [
         MySubscriptionView.as_view(),
         name='my_subscription',
     ),
+    path('api/v1/', include('config.api_urls')),
     path('backoffice/', include('backoffice.urls')),
     # O /admin/ do Django fica desligado: o login dele não tem limite de senhas.
     # Textos do JavaScript, no idioma da tela.

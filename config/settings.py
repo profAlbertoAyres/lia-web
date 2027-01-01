@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import hmac
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -49,6 +50,7 @@ INSTALLED_APPS = [
     'django_altcha',
     'django_bootstrap5',
     'rest_framework',
+    'knox',
     'core',
     'accounts',
     'backoffice',
@@ -120,6 +122,22 @@ CACHES = {
 
 # Identifica o site na busca de endereços do OpenStreetMap, que exige isso.
 GEOCODING_USER_AGENT = env('GEOCODING_USER_AGENT', default='django-site/1.0')
+
+# API do aplicativo: uma conexão por aparelho.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['knox.auth.TokenAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
+}
+KNOX_TOKEN_MODEL = 'accounts.AppToken'
+REST_KNOX = {
+    'TOKEN_TTL': timedelta(days=30),
+    'AUTO_REFRESH': True,  # Cada uso renova o prazo.
+    'USER_SERIALIZER': 'accounts.api.UserSerializer',
+}
 
 # Verificação contra robôs, com chave própria tirada da SECRET_KEY.
 ALTCHA_HMAC_KEY = hmac.new(
