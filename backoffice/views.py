@@ -135,6 +135,13 @@ class TeacherUpdateView(
     success_message = 'Dados do professor salvos.'
     extra_context = {'domain_suffix': f'.{settings.SITE_DOMAIN}'}
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        if 'email' in form.changed_data and self.object.is_approved:
+            send_teacher_approved_email(self.object, self.request)
+            messages.info(self.request, 'Link de senha enviado ao novo e-mail.')
+        return response
+
     def get_success_url(self):
         return reverse('backoffice:teacher_detail', args=[self.object.pk])
 
