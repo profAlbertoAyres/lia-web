@@ -1,0 +1,10 @@
+{% extends '404.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "A página expirou" %}{% endblock %}
+{% block error_icon %}clock-history{% endblock %}
+{% block heading %}{% translate "A página expirou" %}{% endblock %}
+{% block error_text %}
+  <p>{% translate "Por segurança, volte, atualize a página e envie de novo." %}</p>
+  <p>{% translate "Se continuar, confira se o navegador aceita cookies." %}</p>
+{% endblock %}

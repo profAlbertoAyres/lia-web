@@ -1,0 +1,7 @@
+{% extends '404.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Acesso não permitido" %}{% endblock %}
+{% block error_icon %}shield-lock{% endblock %}
+{% block heading %}{% translate "Acesso não permitido" %}{% endblock %}
+{% block error_text %}<p>{% translate "A sua conta não tem permissão para abrir esta página." %}</p>{% endblock %}

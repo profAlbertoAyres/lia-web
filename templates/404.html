@@ -1,0 +1,16 @@
+{% extends 'base_access.html' %}
+{% load i18n %}
+{# Também é a base de 403.html e 403_csrf.html. A 500.html é separada: não pode usar o banco. #}
+
+{% block title %}{% translate "Página não encontrada" %}{% endblock %}
+{% block before_heading %}<div class="access-icon"><i class="bi bi-{% block error_icon %}signpost-split{% endblock %}" aria-hidden="true"></i></div>{% endblock %}
+{% block heading %}{% translate "Página não encontrada" %}{% endblock %}
+
+{% block content %}
+  {% block error_text %}
+    <p>{% translate "O endereço pode estar incompleto ou a página não existe mais." %}</p>
+    <p>{% translate "Se você veio por um link do e-mail, confira se ele foi copiado inteiro." %}</p>
+  {% endblock %}
+  {# "/" existe no site e no endereço de cada professor. #}
+  <a class="btn btn-primary w-100" href="/">{% translate "Ir para o início" %}</a>
+{% endblock %}
