@@ -8,7 +8,7 @@ from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
 
-from core.images import clean_image
+from core.images import clean_image, clean_logo
 from core.subdomains import build_site_url
 from notifications.services import notify
 
@@ -16,6 +16,9 @@ logger = logging.getLogger(__name__)
 
 # Contra abuso: por visitante (IP), somando todos os professores.
 MESSAGES_PER_HOUR = 5
+
+COVER_MAX_SIDE = 1920
+LOGO_MAX_SIDE = 600
 
 
 def save_photo(photo):
@@ -26,8 +29,36 @@ def save_photo(photo):
 @transaction.atomic
 def delete_photo(photo):
     """O arquivo só sai do disco depois de confirmada a gravação."""
-    storage, name = photo.photo.storage, photo.photo.name
+    file = photo.photo
     photo.delete()
+    _delete_file_on_commit(file)
+
+
+@transaction.atomic
+def save_theme(form, teacher):
+    """Grava as cores e as imagens; a imagem trocada sai do disco."""
+    theme = form.save(commit=False)
+    theme.teacher = teacher
+    cleaners = {
+        'cover': ('capa.jpg', clean_image, COVER_MAX_SIDE),
+        'logo': ('logo.png', clean_logo, LOGO_MAX_SIDE),
+    }
+    for name, (file_name, clean, max_side) in cleaners.items():
+        field = getattr(theme, name)
+        old = form.initial.get(name)
+        if name in form.changed_data:
+            field.save(file_name, clean(field.file, max_side), save=False)
+        elif form.is_removed(name):
+            setattr(theme, name, '')
+        else:
+            continue
+        if old:
+            _delete_file_on_commit(old)
+    theme.save()
+
+
+def _delete_file_on_commit(file):
+    storage, name = file.storage, file.name
     transaction.on_commit(lambda: storage.delete(name))
 
 

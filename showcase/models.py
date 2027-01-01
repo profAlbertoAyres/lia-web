@@ -1,10 +1,71 @@
 """Divulgação do professor: fotos, vídeos, planos e mensagens recebidas."""
 
+from django.core.validators import RegexValidator
 from django.db import models
 
 from accounts.models import TeacherProfile
 from core.fields import PhoneField, format_phone
 from workouts.validators import get_youtube_id, validate_youtube_video
+
+from .colors import get_luminance, get_text_color
+
+
+class ColorField(models.CharField):
+    """Cor em #rrggbb. Vai para o CSS da página: nada além disso passa."""
+
+    default_validators = [
+        RegexValidator(r'^#[0-9a-fA-F]{6}\Z', 'Informe uma cor válida.')
+    ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **{'max_length': 7, **kwargs})
+
+
+class PageTheme(models.Model):
+    """Aparência da página. Sem registro, vale o visual do Lia."""
+
+    teacher = models.OneToOneField(
+        TeacherProfile,
+        on_delete=models.CASCADE,
+        related_name='page_theme',
+        verbose_name='professor',
+    )
+    background = ColorField(
+        'fundo da página', default='#faf6ee', help_text='Atrás de tudo.'
+    )
+    surface = ColorField(
+        'fundo dos cartões',
+        default='#ffffff',
+        help_text='Blocos com as informações.',
+    )
+    text = ColorField(
+        'texto', default='#2b2433', help_text='Textos e títulos.'
+    )
+    primary = ColorField(
+        'principal', default='#35204a', help_text='Botões, links e preços.'
+    )
+    accent = ColorField(
+        'destaque', default='#c9a45c', help_text='Etiquetas e detalhes.'
+    )
+    cover = models.ImageField('capa', upload_to='showcase/', blank=True)
+    logo = models.ImageField('logo', upload_to='showcase/', blank=True)
+
+    class Meta:
+        verbose_name = 'aparência da página'
+        verbose_name_plural = 'aparências das páginas'
+
+    @property
+    def on_primary(self):
+        return get_text_color(self.primary)
+
+    @property
+    def on_accent(self):
+        return get_text_color(self.accent)
+
+    @property
+    def is_dark(self):
+        """Fundo escuro: o Bootstrap troca os detalhes dos campos."""
+        return get_luminance(self.background) < 0.18
 
 
 class Photo(models.Model):

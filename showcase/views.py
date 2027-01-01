@@ -14,9 +14,23 @@ from accounts.page_views import PageSectionView
 from accounts.views import TenantPageMixin
 from core.mixins import TeacherRequiredMixin
 
-from .forms import ContactForm, PhotoForm, PlanForm, VideoForm, WhatsappForm
-from .models import Photo, Plan, Video
-from .services import count_message, delete_photo, receive_message, save_photo
+from .colors import MIN_CONTRAST, PALETTES, TEXT_PAIRS
+from .forms import (
+    ContactForm,
+    PageThemeForm,
+    PhotoForm,
+    PlanForm,
+    VideoForm,
+    WhatsappForm,
+)
+from .models import PageTheme, Photo, Plan, Video
+from .services import (
+    count_message,
+    delete_photo,
+    receive_message,
+    save_photo,
+    save_theme,
+)
 
 
 class MediaView(TeacherRequiredMixin, TemplateView):
@@ -118,6 +132,37 @@ class PlanDeleteView(TeacherRequiredMixin, View):
         get_object_or_404(self.teacher.plans, pk=pk).delete()
         messages.success(request, 'Plano removido.')
         return redirect('my_page_plans')
+
+
+class PageThemeView(TeacherRequiredMixin, UpdateView):
+    """Cores, capa e logo da página."""
+
+    form_class = PageThemeForm
+    template_name = 'showcase/theme_form.html'
+    success_url = reverse_lazy('my_page')
+    extra_context = {
+        'palettes': PALETTES,
+        'pairs': TEXT_PAIRS,
+        'min_contrast': MIN_CONTRAST,
+    }
+
+    def get_object(self):
+        # Só passa a existir no banco ao salvar.
+        return getattr(self.teacher, 'page_theme', None) or PageTheme()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        initial = context['form'].initial
+        return {
+            **context,
+            'saved_cover': initial.get('cover'),
+            'saved_logo': initial.get('logo'),
+        }
+
+    def form_valid(self, form):
+        save_theme(form, self.teacher)
+        messages.success(self.request, 'Página atualizada.')
+        return redirect(self.success_url)
 
 
 class WhatsappView(PageSectionView):

@@ -5,7 +5,8 @@ from accounts.forms import UserPhotoForm
 from accounts.models import TeacherProfile
 from billing.forms import LocalizedAmountMixin
 
-from .models import ContactMessage, Photo, Plan, Video
+from .colors import COLOR_FIELDS, MIN_CONTRAST, TEXT_PAIRS, get_contrast
+from .models import ContactMessage, PageTheme, Photo, Plan, Video
 
 
 class AuthorizationMixin(forms.Form):
@@ -59,3 +60,91 @@ class ContactForm(forms.ModelForm):
         model = ContactMessage
         fields = ['name', 'phone', 'email', 'text']
         widgets = {'text': forms.Textarea(attrs={'rows': 5})}
+
+
+class PageThemeForm(forms.ModelForm):
+    # Folga para foto de celular: o sistema reduz ao salvar.
+    MAX_IMAGE_BYTES = 10 * 1024 * 1024
+    IMAGE_HINTS = {
+        'cover': (
+            'Tamanho sugerido: 1920 × 640 px, com a pessoa ou o assunto no '
+            'centro. No celular, aparece só a parte central.'
+        ),
+        'logo': (
+            'Tamanho sugerido: 600 × 200 px (horizontal) ou 512 × 512 px '
+            '(quadrada), em PNG com fundo transparente.'
+        ),
+    }
+
+    class Meta:
+        model = PageTheme
+        fields = [*COLOR_FIELDS, 'cover', 'logo']
+        widgets = {
+            **{
+                name: forms.TextInput(
+                    attrs={
+                        'type': 'color',
+                        'class': 'form-control form-control-color',
+                    }
+                )
+                for name in COLOR_FIELDS
+            },
+            # Largura mínima para ficar nítida, lida por page-theme.js.
+            'cover': forms.FileInput(
+                attrs={
+                    'class': 'form-control',
+                    'accept': 'image/*',
+                    'data-min-width': 1296,
+                }
+            ),
+            'logo': forms.FileInput(
+                attrs={
+                    'class': 'form-control',
+                    'accept': 'image/*',
+                    'data-min-width': 300,
+                }
+            ),
+        }
+
+    def color_fields(self):
+        return [self[name] for name in COLOR_FIELDS]
+
+    def image_fields(self):
+        """Campo, imagem já salva e tamanho sugerido."""
+        return [
+            (self[name], self.initial.get(name), hint)
+            for name, hint in self.IMAGE_HINTS.items()
+        ]
+
+    def is_removed(self, name):
+        """Marcou “Remover” e não enviou outra imagem."""
+        return f'{name}-clear' in self.data and name not in self.changed_data
+
+    def clean_image_size(self, name):
+        image = self.cleaned_data[name]
+        if (
+            image
+            and name in self.changed_data
+            and image.size > self.MAX_IMAGE_BYTES
+        ):
+            raise forms.ValidationError('A imagem deve ter no máximo 10 MB.')
+        return image
+
+    def clean_cover(self):
+        return self.clean_image_size('cover')
+
+    def clean_logo(self):
+        return self.clean_image_size('logo')
+
+    def clean(self):
+        data = super().clean()
+        for letter, back, label in TEXT_PAIRS:
+            if (
+                letter in data
+                and back in data
+                and get_contrast(data[letter], data[back]) < MIN_CONTRAST
+            ):
+                self.add_error(
+                    None, f'{label}: difícil de ler. Mude uma das duas cores.'
+                )
+        return data

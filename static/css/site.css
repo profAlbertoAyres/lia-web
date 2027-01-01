@@ -239,6 +239,7 @@
 
 .teacher-footer {
   background-color: var(--lia-dark);
+  color: #fff;
 }
 
 .access-form,
@@ -2416,4 +2417,258 @@
 .plan-price span {
   font-size: 1rem;
   font-weight: 400;
+}
+
+/* Cores do professor (includes/page_theme.html): só no endereço dele. */
+.page-logo {
+  max-width: min(15rem, 100%);
+  max-height: 5rem;
+}
+
+.teacher-cover.is-custom {
+  object-position: center;
+}
+
+.page-theme {
+  --lia-dark: var(--page-primary);
+  --lia-primary: var(--page-primary);
+  --lia-accent: var(--page-accent);
+  --lia-light: var(--page-background);
+  --bs-body-bg: var(--page-background);
+  --bs-body-color: var(--page-text);
+  --bs-heading-color: var(--page-text);
+  --bs-secondary-color: var(--page-text);
+  --bs-border-color: color-mix(in srgb, var(--page-text) 25%, transparent);
+  background-color: var(--page-background);
+  color: var(--page-text);
+}
+
+.page-theme a:not(.btn, .teacher-social) {
+  color: var(--page-primary);
+}
+
+.page-theme .btn-primary {
+  --bs-btn-color: var(--page-on-primary);
+  --bs-btn-hover-color: var(--page-on-primary);
+  --bs-btn-active-color: var(--page-on-primary);
+  --bs-btn-disabled-color: var(--page-on-primary);
+}
+
+.page-theme .btn-outline-primary {
+  --bs-btn-hover-color: var(--page-on-primary);
+  --bs-btn-active-color: var(--page-on-primary);
+}
+
+.page-theme .teacher-footer,
+.page-theme .form-steps li::before {
+  background-color: var(--page-primary);
+  color: var(--page-on-primary);
+}
+
+.page-theme .form-steps li,
+.page-theme .form-steps strong {
+  color: var(--page-text);
+}
+
+.page-theme .teacher-modality {
+  background-color: var(--page-accent);
+  color: var(--page-on-accent);
+}
+
+.page-theme .teacher-action,
+.page-theme .access-form,
+.page-theme .teacher-section .plan-card {
+  background-color: var(--page-surface);
+}
+
+.page-theme .form-control,
+.page-theme .form-select,
+.page-theme .input-group-text {
+  background-color: var(--page-surface);
+  border-color: color-mix(in srgb, var(--page-text) 55%, transparent);
+  color: var(--page-text);
+}
+
+.page-theme .form-control::placeholder {
+  color: var(--page-text);
+  opacity: 0.7;
+}
+
+.page-theme .access-icon {
+  background-color: var(--page-background);
+}
+
+.page-theme .access-cover {
+  object-position: center;
+}
+
+@media (min-width: 768px) {
+  .page-theme .access-page,
+  .page-theme .teacher-intro,
+  .page-theme .teacher-section {
+    background-color: var(--page-surface);
+  }
+
+  .page-theme .teacher-details {
+    --bs-heading-color: var(--page-on-primary);
+    background-color: var(--page-primary);
+  }
+
+  .page-theme .teacher-social,
+  .page-theme .teacher-social:hover {
+    color: var(--page-on-primary);
+  }
+}
+
+/* Aparência: escolha das cores e prévia. */
+.theme-palettes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.theme-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.25rem;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  vertical-align: -0.125rem;
+}
+
+.theme-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.theme-colors > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.theme-colors .form-control-color {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+}
+
+.theme-colors label {
+  flex: 1;
+  font-weight: 600;
+}
+
+.theme-colors label span {
+  font-weight: 400;
+}
+
+.theme-checks li {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.theme-checks .bi {
+  color: #198754;
+}
+
+.theme-checks .is-bad,
+.theme-checks .is-bad .bi {
+  color: #b02a37;
+}
+
+.theme-preview {
+  padding: 1rem;
+  background-color: var(--page-background);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+  color: var(--page-text);
+  overflow-wrap: anywhere;
+}
+
+.theme-preview-logo {
+  margin-bottom: 0.75rem;
+}
+
+.theme-preview-logo img {
+  max-width: 10rem;
+  max-height: 3.5rem;
+}
+
+.theme-preview-cover {
+  width: 100%;
+  aspect-ratio: 9 / 2;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+
+.theme-preview-card {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  background-color: var(--page-surface);
+  border-radius: 0.75rem;
+}
+
+.theme-preview-tag,
+.theme-preview-button {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.theme-preview-tag {
+  margin-right: 0.5rem;
+  background-color: var(--page-accent);
+  color: var(--page-on-accent);
+}
+
+.theme-preview-button {
+  background-color: var(--page-primary);
+  color: var(--page-on-primary);
+}
+
+.theme-preview-link {
+  color: var(--page-primary);
+  font-weight: 700;
+}
+
+/* No celular, a prévia acompanha a rolagem, se a tela tiver altura para isso. */
+@media (max-width: 991.98px) {
+  .theme-preview {
+    padding: 0.75rem;
+  }
+
+  .theme-preview-logo {
+    margin-bottom: 0.5rem;
+  }
+
+  .theme-preview-logo img {
+    max-height: 2rem;
+  }
+
+  .theme-preview-card {
+    margin: 0.5rem 0;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+@media (max-width: 991.98px) and (min-height: 700px) {
+  .col-lg-5:has(> .theme-preview-box) {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    padding-bottom: 0.5rem;
+    background-color: var(--lia-light);
+  }
+}
+
+@media (min-width: 992px) {
+  .theme-preview-box {
+    position: sticky;
+    top: 5rem;
+  }
 }

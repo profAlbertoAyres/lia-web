@@ -5,13 +5,23 @@
   <div class="container-fluid access-page">
     <div class="row min-vh-100 align-content-start align-content-md-stretch">
       <div class="col-md-5 p-0 p-md-3">
-        {% include 'includes/access_art.html' %}
+        {% if page_theme %}
+          <img class="access-photo access-cover w-100 object-fit-cover" src="{% if page_theme.cover %}{{ page_theme.cover.url }}{% else %}{% static 'img/training.jpg' %}{% endif %}" alt="">
+        {% else %}
+          {% include 'includes/access_art.html' %}
+        {% endif %}
       </div>
       <main class="col-md-7 pb-4 py-md-4 px-md-5 d-flex align-items-center justify-content-center">
         <div class="access-form">
           <div class="text-center mb-4">
-            <img class="access-logo mb-2" src="{% static 'img/logo.webp' %}" alt="Lia Movimento" width="720" height="544">
-            <p class="mb-0">Gestão de treinos para personal trainers</p>
+            {% if page_theme.logo %}
+              <img class="page-logo" src="{{ page_theme.logo.url }}" alt="{{ teacher }}">
+            {% elif page_theme %}
+              <p class="h4 fw-bold text-break mb-0">{{ teacher }}</p>
+            {% else %}
+              <img class="access-logo mb-2" src="{% static 'img/logo.webp' %}" alt="Lia Movimento" width="720" height="544">
+              <p class="mb-0">Gestão de treinos para personal trainers</p>
+            {% endif %}
           </div>
           {% bootstrap_messages %}
           {% block before_heading %}{% endblock %}

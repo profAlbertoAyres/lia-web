@@ -5,8 +5,12 @@
 
 {% block page %}
   <main class="teacher-page container-md pb-4 py-md-4">
-    <p class="h5 mb-3 d-none d-md-flex align-items-center gap-2">{% include 'includes/brand.html' %}</p>
-    <img class="teacher-cover w-100 object-fit-cover mb-md-3" src="{% static 'img/training.jpg' %}" alt="">
+    {% if page_theme.logo %}
+      <p class="text-center text-md-start py-3 pt-md-0 mb-0"><img class="page-logo" src="{{ page_theme.logo.url }}" alt="{{ teacher }}"></p>
+    {% else %}
+      <p class="h5 mb-3 d-none d-md-flex align-items-center gap-2">{% include 'includes/brand.html' %}</p>
+    {% endif %}
+    <img class="teacher-cover{% if page_theme.cover %} is-custom{% endif %} w-100 object-fit-cover mb-md-3" src="{% if page_theme.cover %}{{ page_theme.cover.url }}{% else %}{% static 'img/training.jpg' %}{% endif %}" alt="">
     <div class="row g-3">
       <section class="col-md">
         <div class="teacher-card teacher-intro d-flex flex-column flex-lg-row align-items-center align-items-md-start gap-3 gap-lg-4">
@@ -173,7 +177,8 @@
     </div>
     <p class="text-center mt-4 mb-0 d-none d-md-block"><a class="btn btn-primary btn-lg" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a></p>
   </main>
-  <footer class="teacher-footer d-md-none p-3 text-white"><div class="d-flex align-items-center justify-content-center gap-2">{% include 'includes/brand.html' %}</div></footer>
+  {# Com a logo do professor, a marca do Lia fica só aqui. #}
+  <footer class="teacher-footer{% if not page_theme.logo %} d-md-none{% endif %} p-3"><div class="d-flex align-items-center justify-content-center gap-2">{% include 'includes/brand.html' %}</div></footer>
   {# No celular, o botão principal fica sempre à vista. #}
   <div class="teacher-action d-md-none"><a class="btn btn-primary w-100" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a></div>
 {% endblock %}

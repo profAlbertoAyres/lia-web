@@ -34,6 +34,11 @@ urlpatterns = [
         name='plan_delete',
     ),
     path(
+        'my-page/theme/',
+        views.PageThemeView.as_view(),
+        name='my_page_theme',
+    ),
+    path(
         'my-page/whatsapp/',
         views.WhatsappView.as_view(),
         name='my_page_whatsapp',

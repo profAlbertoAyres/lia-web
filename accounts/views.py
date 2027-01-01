@@ -816,6 +816,12 @@ class TenantPageMixin:
             TeacherProfile.objects.published(), subdomain=request.subdomain
         )
 
+    def get_context_data(self, **kwargs):
+        # Cores, capa e logo; vazio mantém o visual do Lia.
+        return super().get_context_data(
+            page_theme=getattr(self.teacher, 'page_theme', None), **kwargs
+        )
+
 
 class TeacherPageView(TenantPageMixin, DetailView):
     template_name = 'accounts/teacher_page.html'

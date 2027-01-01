@@ -37,6 +37,13 @@ class MyPageView(TeacherRequiredMixin, TemplateView):
                 teacher.accepts_students,
             ),
             (
+                'Aparência',
+                'palette',
+                'my_page_theme',
+                'Cores, capa e logo da sua página.',
+                hasattr(teacher, 'page_theme'),
+            ),
+            (
                 'Sobre você',
                 'person-lines-fill',
                 'my_page_about',
