@@ -24,6 +24,7 @@ class BillingKind(models.TextChoices):
     PACKAGE = 'package', _('Pacote de aulas')
     SINGLE = 'single', _('Aula avulsa')
     PER_LESSON = 'per_lesson', _('Por aula atendida')
+    FREE = 'free', _('Sem cobrança')
 
 
 class BillingSettings(models.Model):

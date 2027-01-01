@@ -50,7 +50,8 @@ class BillingPlanForm(LocalizedAmountMixin, forms.ModelForm):
         help_texts = {
             'amount': _(
                 'Da mensalidade, da aula avulsa ou de cada aula atendida. '
-                'No pacote, o valor é informado em cada um.'
+                'No pacote, o valor é informado em cada um. '
+                'Sem cobrança, deixe em branco.'
             ),
             'due_day': _('Em branco, vale o dia padrão.'),
         }
@@ -70,6 +71,9 @@ class BillingPlanForm(LocalizedAmountMixin, forms.ModelForm):
     def clean(self):
         data = super().clean()
         kind = data.get('kind')
+        if kind == BillingKind.FREE:
+            # O valor pode ter vindo do plano que o aluno escolheu.
+            return {**data, 'amount': None, 'due_rule': '', 'due_day': None}
         if (
             kind
             and kind != BillingKind.PACKAGE
