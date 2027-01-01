@@ -237,7 +237,7 @@ class FieldCheckMixin:
     object = None
 
     def post(self, request, *args, **kwargs):
-        if 'HX-Request' not in request.headers:
+        if not request.htmx:
             return super().post(request, *args, **kwargs)
         return self.render_to_response(
             self.get_context_data(form=self.get_form())

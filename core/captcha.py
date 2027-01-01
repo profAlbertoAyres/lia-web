@@ -42,7 +42,6 @@ class CaptchaMixin:
     def get_form(self, form_class=None):
         form = super().get_form(form_class)
         # A conferência de um campo (htmx) gastaria a verificação do envio.
-        is_field_check = 'HX-Request' in self.request.headers
-        if can_run_captcha(self.request) and not is_field_check:
+        if can_run_captcha(self.request) and not self.request.htmx:
             form.fields['captcha'] = CaptchaField()
         return form
