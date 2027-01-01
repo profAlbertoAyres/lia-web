@@ -11,7 +11,7 @@
       <form method="post">
         {% csrf_token %}
         {% bootstrap_form_errors form type='non_fields' %}
-        {% bootstrap_field form.slots %}
+        {% include 'includes/choice_grid.html' with field=form.slots %}
         {% bootstrap_field form.start_date %}
         <div class="form-actions">
           <button class="btn btn-primary" type="submit">{% translate "Enviar pedido" %}</button>

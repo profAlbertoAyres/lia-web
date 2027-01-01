@@ -6,6 +6,8 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext
 
+from core.forms import ChoiceButtons
+
 from .models import Education, TeacherModality, TeacherProfile, WorkStep
 
 FIRST_YEAR = 1950
@@ -111,18 +113,6 @@ WorkStepFormSet = forms.formset_factory(
     validate_max=True,
     absolute_max=WorkStep.MAX_STEPS,
 )
-
-
-class ChoiceButtons(forms.CheckboxSelectMultiple):
-    """Opções como botões só com o texto (includes/choice_grid.html)."""
-
-    def __init__(self, attrs=None, choices=()):
-        # Classe do Bootstrap que esconde a caixa e deixa só o botão.
-        super().__init__({'class': 'btn-check', **(attrs or {})}, choices)
-
-    def longest_label(self):
-        """Letras do maior nome, que define a largura dos botões."""
-        return max((len(str(label)) for _, label in self.choices), default=0)
 
 
 class ServicesForm(forms.ModelForm):

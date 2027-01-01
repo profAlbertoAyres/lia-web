@@ -6,6 +6,7 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from accounts.forms import limit_student_link, student_link_field
+from core.forms import ChoiceButtons
 
 from .models import (
     ScheduleSettings,
@@ -32,7 +33,7 @@ def weekdays_field(label=_('Dias da semana')):
         label=label,
         choices=WEEKDAY_CHOICES,
         coerce=int,
-        widget=forms.CheckboxSelectMultiple,
+        widget=ChoiceButtons,
     )
 
 
@@ -124,7 +125,7 @@ class FixedRequestForm(forms.Form):
 
     slots = forms.MultipleChoiceField(
         label=_('Escolha um ou mais horários'),
-        widget=forms.CheckboxSelectMultiple,
+        widget=ChoiceButtons,
     )
     start_date = forms.DateField(label=_('A partir de'), widget=date_input())
 
