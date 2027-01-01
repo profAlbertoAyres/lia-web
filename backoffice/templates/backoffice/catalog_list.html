@@ -12,8 +12,8 @@
 
   <div id="list-results" aria-live="polite">
     {# Computador: tabela. #}
-    <div class="dash-card list-card mb-3 d-none d-lg-block">
-      <table class="table dash-table list-table">
+    <div class="dash-card list-card mb-3{% if items %} d-none d-lg-block{% endif %}">
+      <table class="table dash-table list-table d-none d-lg-table">
         <thead><tr><th scope="col">{% translate "Nome" %}</th><th class="text-end" scope="col">{{ use_label }}</th><th scope="col">{% translate "Situação" %}</th><th class="text-end" scope="col">{% translate "Ações" %}</th></tr></thead>
         <tbody>
           {% for item in items %}
@@ -48,8 +48,6 @@
             </a>
           {% endfor %}
         </div>
-      {% else %}
-        <p>{{ empty_title }}</p>
       {% endif %}
     </div>
     {% include 'includes/list_foot.html' %}

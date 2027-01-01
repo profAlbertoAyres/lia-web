@@ -6,7 +6,7 @@
 {% block content %}
   <h1 class="app-page-title h3 fw-bold mb-3">{% translate "Minha assinatura" %}</h1>
   <section class="app-panel mb-3">
-    {% if subscription %}<p>{% blocktranslate with amount=subscription.amount %}Valor: <strong>R$ {{ amount }} por mês</strong>{% endblocktranslate %}</p>{% else %}<p class="mb-0">{% translate "Nenhuma cobrança da plataforma para você no momento." %}</p>{% endif %}
+    {% if subscription %}<p>{% blocktranslate with amount=subscription.amount %}Valor: <strong>R$ {{ amount }} por mês</strong>{% endblocktranslate %}</p>{% else %}<div class="dash-empty"><i class="bi bi-receipt" aria-hidden="true"></i><p>{% translate "Nenhuma cobrança da plataforma para você no momento." %}</p></div>{% endif %}
     {% if charges %}
       <ul class="app-list list-unstyled mb-0">
         {% for charge in charges %}<li><span>{% blocktranslate with due_date=charge.due_date|date:'d/m/Y' %}Vencimento: {{ due_date }}{% endblocktranslate %}<span class="d-block text-body-secondary">R$ {{ charge.amount }}</span></span>{% include 'billing/status.html' %}</li>{% endfor %}

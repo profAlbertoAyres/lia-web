@@ -4,7 +4,7 @@
 {% block title %}{% translate "Pedir aula" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'my_schedule' %}">{% translate "Voltar para a agenda" %}</a>
+  <a class="btn btn-outline-primary app-back" href="{% url 'my_schedule' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para a agenda" %}</a>
   <h1 class="h3 fw-bold mb-1 text-break">{% if replaces %}{% translate "Trocar horário" %}{% else %}{% translate "Pedir aula" %}{% endif %} {% blocktranslate with teacher=link.teacher %}com {{ teacher }}{% endblocktranslate %}</h1>
   <p>{% if replaces %}{% blocktranslate with starts_at=replaces.starts_at|date:'d/m, H:i' %}A aula de {{ starts_at }} continua valendo até o professor confirmar o novo horário.{% endblocktranslate %}{% else %}{% translate "A aula só vale depois que o professor confirmar." %}{% endif %}</p>
   {% with extra=replaces.pk %}

@@ -25,7 +25,7 @@
       <input type="hidden" name="email" value="{{ email }}">
       <button class="btn btn-outline-primary w-100" type="submit"><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>{% translate "Reenviar link" %}</button>
     </form>
-    <p class="mt-3 mb-0"><a href="{{ email_url }}">{% translate "Digitei o e-mail errado" %}</a></p>
+    <a class="btn btn-outline-primary w-100 mt-2" href="{{ email_url }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>{% translate "Digitei o e-mail errado" %}</a>
   {% else %}
     <a class="btn btn-outline-primary w-100" href="{{ resend_url }}">{% translate "Pedir outro link" %}</a>
   {% endif %}

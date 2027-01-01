@@ -4,7 +4,7 @@
 {% block title %}{{ link.student }}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'students' %}">{% translate "Voltar para alunos" %}</a>
+  <a class="btn btn-outline-primary app-back" href="{% url 'students' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para alunos" %}</a>
   <div class="app-panel mb-3">
     <div class="d-flex align-items-center gap-3">
       {% if link.status != 'ended' %}{% include 'accounts/includes/student_avatar.html' with size='app-avatar-lg' %}{% endif %}
@@ -27,7 +27,7 @@
           <div><dt>{% translate "Telefone" %}</dt><dd>{{ student.user.phone_display }}</dd></div>
           <div><dt>{% translate "E-mail" %}</dt><dd>{{ student.user.email }}</dd></div>
           {% if link.status == 'approved' %}
-            <div><dt>{% translate "Duração da aula" %}</dt><dd>{% blocktranslate %}{{ lesson_minutes }} minutos{% endblocktranslate %} <a class="ms-1" href="{% url 'student_duration' link.pk %}">{% translate "Mudar" %}</a></dd></div>
+            <div><dt>{% translate "Duração da aula" %}</dt><dd>{% blocktranslate %}{{ lesson_minutes }} minutos{% endblocktranslate %} <a class="btn btn-sm btn-outline-primary ms-2" href="{% url 'student_duration' link.pk %}">{% translate "Mudar" %}</a></dd></div>
             <div><dt>{% translate "Senha" %}</dt><dd>{% if student.user.has_usable_password %}{% translate "Criada" %}{% else %}{% translate "Ainda não criada" %}{% endif %}</dd></div>
           {% endif %}
         </dl>
@@ -68,13 +68,13 @@
         <a class="btn btn-outline-primary" href="{% url 'student_workout' link.pk %}">{% translate "Anotar treino" %}</a>
       </div>
       {% include 'workouts/run/session_rows.html' %}
-      {% if sessions %}<a class="app-link" href="{% url 'student_sessions' link.pk %}">{% translate "Ver todos" %}</a>{% endif %}
+      {% if sessions %}<a class="btn btn-outline-primary" href="{% url 'student_sessions' link.pk %}">{% translate "Ver todos" %}</a>{% endif %}
     </section>
     {% if shared_sessions %}
       <section class="mt-4">
         <h2 class="h5 fw-bold mb-3">{% translate "Compartilhados pelo aluno" %}</h2>
         {% include 'workouts/run/shared_rows.html' with sessions=shared_sessions %}
-        <a class="app-link" href="{% url 'student_shared_sessions' link.pk %}">{% translate "Ver todos" %}</a>
+        <a class="btn btn-outline-primary" href="{% url 'student_shared_sessions' link.pk %}">{% translate "Ver todos" %}</a>
       </section>
     {% endif %}
   {% endif %}

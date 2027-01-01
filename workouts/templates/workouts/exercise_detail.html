@@ -4,7 +4,7 @@
 {% block title %}{{ exercise.name }}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'exercises' %}">{% translate "Voltar para exercícios" %}</a>
+  <a class="btn btn-outline-primary app-back" href="{% url 'exercises' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para exercícios" %}</a>
   <div class="app-panel mb-3">
     <h1 class="h3 fw-bold mb-1 text-break">{{ exercise.name }}</h1>
     <p class="text-body-secondary">{% if exercise.teacher_id %}{% translate "Meu exercício" %}{% else %}{% translate "Biblioteca comum" %}{% endif %}{% if not exercise.is_active %} · {% translate "Desativado" %}{% endif %}</p>

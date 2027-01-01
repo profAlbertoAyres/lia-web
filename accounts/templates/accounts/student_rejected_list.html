@@ -4,7 +4,7 @@
 {% block title %}{% translate "Pedidos recusados" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'students' %}">{% translate "Voltar para alunos" %}</a>
+  <a class="btn btn-outline-primary app-back" href="{% url 'students' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para alunos" %}</a>
   <h1 class="h3 fw-bold mb-3">{% translate "Pedidos recusados" %}</h1>
   {% include 'accounts/includes/student_rows.html' with empty_title=_('Nenhum pedido recusado') empty_text=_('Os pedidos recusados ficam guardados aqui e podem ser aprovados depois.') %}
   {% include 'includes/list_foot.html' %}

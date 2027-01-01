@@ -8,7 +8,7 @@
     <h1 class="app-page-title h3 fw-bold mb-0">{% translate "Evolução" %}</h1>
     <a class="btn btn-outline-primary" href="{% url 'health_privacy' %}">{% translate "Autorização e privacidade" %}</a>
   </div>
-  <p>{% blocktranslate count number=session_count %}<strong>{{ number }}</strong> treino feito.{% plural %}<strong>{{ number }}</strong> treinos feitos.{% endblocktranslate %} <a href="{% url 'my_sessions' %}">{% translate "Ver todos" %}</a></p>
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-3"><span>{% blocktranslate count number=session_count %}<strong>{{ number }}</strong> treino feito.{% plural %}<strong>{{ number }}</strong> treinos feitos.{% endblocktranslate %}</span><a class="btn btn-outline-primary" href="{% url 'my_sessions' %}">{% translate "Ver todos" %}</a></div>
   {% include 'assessments/charts.html' %}
   {% if assessments %}
     <h2 class="h5 fw-bold mb-3">{% translate "Avaliações" %}</h2>

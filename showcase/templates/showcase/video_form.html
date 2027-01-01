@@ -4,7 +4,7 @@
 {% block title %}{% translate "Adicionar vídeo" %}{% endblock %}
 
 {% block content %}
-  <div class="app-panel page-form">
+  <div class="app-panel">
     <h1 class="h3 fw-bold mb-3">{% translate "Adicionar vídeo" %}</h1>
     <form method="post">
       {% csrf_token %}
@@ -16,9 +16,11 @@
       </ol>
       <p><a class="btn btn-outline-primary" href="https://www.youtube.com/upload" target="_blank" rel="noopener"><i class="bi bi-youtube me-2" aria-hidden="true"></i>{% translate "Enviar vídeo ao YouTube" %}</a></p>
       {% bootstrap_form_errors form type='non_fields' %}
-      {% bootstrap_field form.url placeholder=_('https://youtu.be/…') %}
-      {% bootstrap_field form.title placeholder='' %}
-      {% bootstrap_field form.text placeholder='' %}
+      <div class="row gx-3"><div class="col-lg-6">{% bootstrap_field form.url placeholder=_('https://youtu.be/…') %}</div></div>
+      <div class="row gx-3">
+        <div class="col-lg-6">{% bootstrap_field form.title placeholder='' %}</div>
+        <div class="col-lg-6">{% bootstrap_field form.text placeholder='' %}</div>
+      </div>
       {% bootstrap_field form.authorization %}
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% translate "Adicionar vídeo" %}</button>

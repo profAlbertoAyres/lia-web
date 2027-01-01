@@ -4,14 +4,16 @@
 {% block title %}{% translate "Adicionar foto" %}{% endblock %}
 
 {% block content %}
-  <div class="app-panel page-form">
+  <div class="app-panel">
     <h1 class="h3 fw-bold mb-3">{% translate "Adicionar foto" %}</h1>
     <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
       {% include 'accounts/includes/photo_field.html' with photo_form=form %}
-      {% bootstrap_field form.title placeholder='' %}
-      {% bootstrap_field form.text placeholder='' %}
+      <div class="row gx-3">
+        <div class="col-lg-6">{% bootstrap_field form.title placeholder='' %}</div>
+        <div class="col-lg-6">{% bootstrap_field form.text placeholder='' %}</div>
+      </div>
       {% bootstrap_field form.authorization %}
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% translate "Adicionar foto" %}</button>

@@ -17,12 +17,12 @@
 
     <div class="app-body">
       <header class="app-topbar d-lg-none d-flex align-items-center">
-        <a class="h6 mb-0 d-flex align-items-center gap-2 text-reset text-decoration-none" href="{% url 'dashboard' %}">{% include 'includes/brand.html' %}</a>
+        <a href="{% url 'dashboard' %}"><img class="brand-logo" src="{% static 'img/logo.webp' %}" alt="Lia Movimento" width="720" height="544"></a>
       </header>
       {% include 'includes/app_header.html' %}
       <main class="app-main">
         {% bootstrap_messages %}
-        {% if nav.is_read_only %}<div class="alert alert-warning" role="note">{% translate "Sua assinatura está em atraso. Você pode consultar tudo, mas não criar nem alterar." %} <a href="{% url 'my_subscription' %}">{% translate "Ver assinatura" %}</a></div>{% endif %}
+        {% if nav.is_read_only %}<div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" role="note"><span>{% translate "Sua assinatura está em atraso. Você pode consultar tudo, mas não criar nem alterar." %}</span><a class="btn btn-primary" href="{% url 'my_subscription' %}">{% translate "Ver assinatura" %}</a></div>{% endif %}
         {% block content %}{% endblock %}
       </main>
       {% include 'includes/app_footer.html' %}

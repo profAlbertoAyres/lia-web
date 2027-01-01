@@ -4,11 +4,11 @@
 {% block title %}WhatsApp{% endblock %}
 
 {% block content %}
-  <div class="app-panel page-form">
+  <div class="app-panel">
     <h1 class="h3 fw-bold mb-3">WhatsApp</h1>
     <form method="post">
       {% csrf_token %}
-      <p>{% blocktranslate with phone=teacher.user.phone_display %}O botão abre uma conversa com o telefone da sua conta: <strong>{{ phone }}</strong>.{% endblocktranslate %}</p>
+      <p>{% blocktranslate with phone=view.teacher.user.phone_display %}O botão abre uma conversa com o telefone da sua conta: <strong>{{ phone }}</strong>.{% endblocktranslate %}</p>
       {% bootstrap_form form %}
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% translate "Salvar" %}</button>

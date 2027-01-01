@@ -1,7 +1,7 @@
 {% load i18n %}
 {# Computador: tabela. #}
-<div class="dash-card list-card mb-3 d-none d-lg-block">
-  <table class="table dash-table list-table">
+<div class="dash-card list-card mb-3{% if links %} d-none d-lg-block{% endif %}">
+  <table class="table dash-table list-table d-none d-lg-table">
     <thead><tr><th scope="col">{% translate "Aluno" %}</th><th scope="col">{% translate "Modalidade e atendimento" %}</th><th scope="col">{% translate "Telefone" %}</th><th scope="col">{% translate "Idade" %}</th><th class="text-end" scope="col">{% translate "Ações" %}</th></tr></thead>
     <tbody>
       {% for link in links %}
@@ -44,9 +44,5 @@
         </a>
       {% endfor %}
     </div>
-  {% elif query %}
-    <p>{% blocktranslate %}Nenhum aluno encontrado para “{{ query }}”.{% endblocktranslate %} <a href="{{ request.path }}">{% translate "Limpar busca" %}</a></p>
-  {% else %}
-    <p>{{ empty_title }}.</p>
   {% endif %}
 </div>

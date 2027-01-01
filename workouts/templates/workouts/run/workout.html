@@ -5,7 +5,7 @@
 
 {% block content %}
   {% if student %}
-    <a class="app-link" href="{% url 'student_detail' view.link.pk %}">{% blocktranslate %}Voltar para {{ student }}{% endblocktranslate %}</a>
+    <a class="btn btn-outline-primary app-back" href="{% url 'student_detail' view.link.pk %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% blocktranslate %}Voltar para {{ student }}{% endblocktranslate %}</a>
     <h1 class="h3 fw-bold mb-3 text-break">{% blocktranslate %}Anotar treino de {{ student }}{% endblocktranslate %}</h1>
   {% else %}
     <h1 class="app-page-title h3 fw-bold mb-3">{% translate "Treino" %}</h1>

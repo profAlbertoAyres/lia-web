@@ -4,11 +4,11 @@
 {% block title %}{% translate "Fotos" %}{% endblock %}
 
 {% block content %}
+  <a class="btn btn-outline-primary app-back" href="{% url 'my_page' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para Minha página" %}</a>
   <div class="list-head mb-3">
     <h1 class="h3 fw-bold mb-0">{% blocktranslate with photos=photos|length %}Fotos ({{ photos }} de {{ max_photos }}){% endblocktranslate %}</h1>
     {% if photos|length < max_photos %}<a class="btn btn-primary" href="{% url 'page_photo_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% translate "Adicionar foto" %}</a>{% endif %}
   </div>
-  <a class="app-link" href="{% url 'my_page' %}">{% translate "Voltar para Minha página" %}</a>
   <div class="row g-3">
     {% for item in photos %}
       <div class="col-sm-6 col-lg-4 col-xxl-3">
@@ -24,6 +24,6 @@
           </div>
         </div>
       </div>
-    {% empty %}<div class="col-12"><div class="app-panel"><p class="mb-0">{% translate "Nenhuma foto adicionada." %}</p></div></div>{% endfor %}
+    {% empty %}<div class="col-12"><div class="app-panel"><div class="dash-empty"><i class="bi bi-images" aria-hidden="true"></i><p>{% translate "Nenhuma foto adicionada." %}</p></div></div></div>{% endfor %}
   </div>
 {% endblock %}

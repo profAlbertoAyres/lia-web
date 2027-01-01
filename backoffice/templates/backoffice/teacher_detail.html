@@ -4,7 +4,7 @@
 {% block title %}{{ teacher.user.name }}{% endblock %}
 
 {% block backoffice_content %}
-  <p><a href="{% url 'backoffice:teacher_list' %}?status={{ teacher.stage }}">{% translate "Voltar para professores" %}</a></p>
+  <a class="btn btn-outline-primary app-back" href="{% url 'backoffice:teacher_list' %}?status={{ teacher.stage }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para professores" %}</a>
   <h1 class="h3 fw-bold mb-3">{{ teacher.user.name }}</h1>
   <div class="app-panel mb-3">
     <dl class="detail-list mb-0">
@@ -15,7 +15,7 @@
       <div><dt>CREF</dt><dd>{{ teacher.cref_display }}</dd></div>
       <div><dt>{% translate "Endereço da página" %}</dt><dd>
         {% if teacher.is_approved %}<a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a>{% else %}{{ page_url }}{% endif %}
-        {% if perms.accounts.change_teacherprofile %}<a class="ms-2" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">{% translate "Trocar" %}</a>{% endif %}
+        {% if perms.accounts.change_teacherprofile %}<a class="btn btn-sm btn-outline-primary ms-2" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">{% translate "Trocar" %}</a>{% endif %}
       </dd></div>
       <div><dt>{% translate "E-mail" %}</dt><dd>{{ teacher.user.email }}</dd></div>
       <div><dt>{% translate "Telefone" %}</dt><dd>{{ teacher.user.phone_display }}</dd></div>

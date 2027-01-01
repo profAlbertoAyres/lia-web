@@ -4,7 +4,7 @@
 {% block title %}{% translate "Treinos feitos" %}{% endblock %}
 
 {% block content %}
-  {% if student %}<a class="app-link" href="{% url 'student_detail' view.link.pk %}">{% blocktranslate %}Voltar para {{ student }}{% endblocktranslate %}</a>{% else %}<a class="app-link" href="{{ home_url }}">{% translate "Voltar para o treino" %}</a>{% endif %}
+  {% if student %}<a class="btn btn-outline-primary app-back" href="{% url 'student_detail' view.link.pk %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% blocktranslate %}Voltar para {{ student }}{% endblocktranslate %}</a>{% else %}<a class="btn btn-outline-primary app-back" href="{{ home_url }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para o treino" %}</a>{% endif %}
   <h1 class="h3 fw-bold mb-3 text-break">{% translate "Treinos feitos" %}{% if student %} {% blocktranslate %}por {{ student }}{% endblocktranslate %}{% endif %}</h1>
   {% include 'workouts/run/session_rows.html' with show_teacher=view.is_student %}
   {% include 'includes/list_foot.html' %}

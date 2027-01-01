@@ -101,7 +101,7 @@
       {% endfor %}
     </div>
     {% if not user.teacher_profile %}
-      <p class="mt-4 mb-0{% if summary %} d-lg-none{% endif %}"><a href="{% url 'teacher_request' %}">{% translate "Quero ser professor" %}</a></p>
+      <p class="mt-4 mb-0{% if summary %} d-lg-none{% endif %}"><a class="btn btn-outline-primary" href="{% url 'teacher_request' %}">{% translate "Quero ser professor" %}</a></p>
     {% endif %}
   {% endif %}
 {% endblock %}

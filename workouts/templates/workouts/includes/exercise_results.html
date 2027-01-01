@@ -2,8 +2,8 @@
 {# Recebe detail_url e edit_url (nomes), create_url e show_owner. #}
 <div id="exercise-results" aria-live="polite">
   {# Computador: tabela. #}
-  <div class="dash-card list-card mb-3 d-none d-lg-block">
-    <table class="table dash-table list-table">
+  <div class="dash-card list-card mb-3{% if exercises %} d-none d-lg-block{% endif %}">
+    <table class="table dash-table list-table d-none d-lg-table">
       <thead>
         <tr>
           <th scope="col">{% translate "Exercício" %}</th>
@@ -54,10 +54,6 @@
           </a>
         {% endfor %}
       </div>
-    {% elif is_filtered %}
-      <p>{% translate "Nenhum exercício encontrado." %} <a href="{{ request.path }}">{% translate "Limpar busca" %}</a></p>
-    {% else %}
-      <p>{% translate "Nenhum exercício cadastrado." %}</p>
     {% endif %}
   </div>
   {% include 'includes/list_foot.html' %}

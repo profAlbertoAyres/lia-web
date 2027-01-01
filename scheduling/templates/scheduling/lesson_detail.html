@@ -4,7 +4,7 @@
 {% block title %}{% blocktranslate with student=lesson.link.student %}Aula de {{ student }}{% endblocktranslate %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'schedule' %}?date={{ lesson.starts_at|date:'Y-m-d' }}">{% translate "Voltar para a agenda" %}</a>
+  <a class="btn btn-outline-primary app-back" href="{% url 'schedule' %}?date={{ lesson.starts_at|date:'Y-m-d' }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para a agenda" %}</a>
   <div class="narrow-form app-panel">
     <h1 class="h3 fw-bold mb-3 text-break">{{ lesson.link.student }}</h1>
     <dl class="detail-list">

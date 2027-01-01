@@ -11,7 +11,7 @@
     {% bootstrap_form form placeholder='' %}
     <p class="small text-body-secondary">{% blocktranslate %}{{ teacher }} recebe seu telefone e e-mail para responder.{% endblocktranslate %}</p>
     <button class="btn btn-primary w-100" type="submit">{% translate "Enviar mensagem" %}</button>
-    <p class="mt-3 mb-0"><a href="{% url 'teacher_page' %}">{% translate "Voltar para a página" %}</a></p>
+    <a class="btn btn-outline-primary w-100 mt-2" href="{% url 'teacher_page' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para a página" %}</a>
   </form>
 {% endblock %}
 

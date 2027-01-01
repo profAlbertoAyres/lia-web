@@ -8,15 +8,15 @@
     <h1 class="app-page-title h3 fw-bold mb-0">{% translate "Pagamentos dos professores" %}</h1>
     {% include 'includes/list_search.html' with target='list-results' placeholder=_('Nome do professor') param_name='tab' param_value=tab %}
   </div>
-  {% if without_subscription %}<p>{% blocktranslate count number=without_subscription %}{{ number }} professor aprovado sem assinatura definida.{% plural %}{{ number }} professores aprovados sem assinatura definida.{% endblocktranslate %} <a href="{% url 'backoffice:teacher_list' %}?status=approved">{% translate "Ver professores" %}</a></p>{% endif %}
+  {% if without_subscription %}<div class="d-flex flex-wrap align-items-center gap-2 mb-3"><span>{% blocktranslate count number=without_subscription %}{{ number }} professor aprovado sem assinatura definida.{% plural %}{{ number }} professores aprovados sem assinatura definida.{% endblocktranslate %}</span><a class="btn btn-outline-primary" href="{% url 'backoffice:teacher_list' %}?status=approved">{% translate "Ver professores" %}</a></div>{% endif %}
 
   <div id="list-results" aria-live="polite">
     {% include 'includes/list_tabs.html' with current=tab %}
     {% if charges %}<p>{% blocktranslate %}Total: <strong>R$ {{ total }}</strong>{% endblocktranslate %}</p>{% endif %}
 
     {# Computador: tabela. #}
-    <div class="dash-card list-card mb-3 d-none d-lg-block">
-      <table class="table dash-table list-table">
+    <div class="dash-card list-card mb-3{% if charges %} d-none d-lg-block{% endif %}">
+      <table class="table dash-table list-table d-none d-lg-table">
         <thead><tr><th scope="col">{% translate "Professor" %}</th><th scope="col">{% if tab == 'paid' %}{% translate "Paga em" %}{% else %}{% translate "Vencimento" %}{% endif %}</th><th class="text-end" scope="col">{% translate "Valor" %}</th><th class="text-end" scope="col">{% translate "Ações" %}</th></tr></thead>
         <tbody>
           {% for charge in charges %}
@@ -57,8 +57,6 @@
           <p class="mb-0 text-body-secondary text-break">{% if tab == 'paid' %}{% blocktranslate with paid_on=charge.paid_on|date:'d/m/Y' %}Paga em {{ paid_on }}{% endblocktranslate %}{% else %}{% blocktranslate with due_date=charge.due_date|date:'d/m/Y' %}Vencimento: {{ due_date }}{% endblocktranslate %}{% endif %}</p>
           {% if tab != 'paid' %}<form class="mt-3" method="post" action="{% url 'backoffice:payment_action' charge.pk 'pay' %}">{% csrf_token %}<input type="hidden" name="from_list" value="1"><button class="btn btn-primary w-100" type="submit">{% translate "Marcar como paga" %}</button></form>{% endif %}
         </div>
-      {% empty %}
-        <p>{% translate "Nenhuma cobrança nesta situação." %}</p>
       {% endfor %}
     </div>
     {% include 'includes/list_foot.html' %}

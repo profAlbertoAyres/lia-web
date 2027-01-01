@@ -42,6 +42,11 @@
   --bs-btn-padding-y: 0.65rem;
 }
 
+/* O mesmo canto dos outros botões. */
+.btn-sm {
+  --bs-btn-border-radius: var(--bs-border-radius);
+}
+
 .btn-primary {
   --bs-btn-bg: var(--lia-dark);
   --bs-btn-border-color: var(--lia-dark);
@@ -224,8 +229,7 @@
 }
 
 /* Altura confortável para tocar com o dedo. */
-.nav-pills .nav-link,
-.nav-underline .nav-link {
+.nav-pills .nav-link {
   min-height: 2.75rem;
   padding-top: 0.65rem;
   padding-bottom: 0.65rem;
@@ -244,14 +248,6 @@
   --bs-pagination-active-bg: var(--lia-primary);
   --bs-pagination-active-border-color: var(--lia-primary);
   --bs-pagination-focus-box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--lia-primary) 25%, transparent);
-}
-
-.nav-underline {
-  --bs-nav-underline-link-active-color: var(--lia-title);
-}
-
-.nav-underline .nav-link.active {
-  border-bottom-color: var(--lia-accent);
 }
 
 .dropdown-menu {
@@ -519,6 +515,13 @@
   padding: calc(0.4rem + env(safe-area-inset-top)) 1rem 0.4rem;
   background-color: var(--lia-bar);
   border-bottom: 3px solid var(--lia-accent);
+}
+
+/* Logo completa no topo do celular e do tablet. */
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 4rem;
 }
 
 .app-main {
@@ -942,9 +945,6 @@
     grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
   }
 
-  .dash-cards-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 .dash-card {
@@ -1157,6 +1157,7 @@
 .app-list li {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 0 1rem;
   padding: 0.65rem 0;
@@ -1672,7 +1673,7 @@
 .run-guided {
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - var(--app-tabbar-height) - 6.5rem);
+  min-height: calc(100dvh - var(--app-tabbar-height) - 8.75rem);
   text-align: center;
 }
 
@@ -1826,16 +1827,20 @@
 }
 
 .sheet-exercise-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 3rem 3rem;
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
 
-.app-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
+.sheet-exercise-actions > :last-child {
+  grid-column: 1 / -1;
+}
+
+/* Botão de voltar, acima do título. */
+.app-back {
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
 }
 
 /* Aviso de falha do htmx, acima da barra de baixo. */
@@ -1948,11 +1953,6 @@
     font-size: 1.375rem;
   }
 
-  .app-link {
-    min-height: 0;
-    margin-bottom: 0.75rem;
-  }
-
   .detail-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
@@ -1998,10 +1998,13 @@
 
   /* Colunas fixas, para os botões ficarem alinhados entre os exercícios. */
   .sheet-exercise-actions {
-    display: grid;
     flex: none;
     grid-template-columns: auto 2.5rem 2.5rem 10rem;
     margin: 0;
+  }
+
+  .sheet-exercise-actions > :last-child {
+    grid-column: auto;
   }
 
   .sheet-exercise + .sheet-exercise {
@@ -2622,11 +2625,6 @@
     border-radius: 0;
   }
 
-  .teacher-cover {
-    border-radius: 1.75rem;
-    object-position: 50% 8%;
-  }
-
 }
 
 /* Mapa da academia */
@@ -2654,10 +2652,6 @@
 .page-section:hover,
 .page-section:focus-visible {
   border-color: var(--lia-primary);
-}
-
-.page-form {
-  max-width: 60rem;
 }
 
 /* Título de parte do formulário, visível também no celular. */
@@ -3555,7 +3549,6 @@ h3:has(+ .teacher-lines) {
 }
 
 .panel-theme[data-bs-theme="dark"] .text-danger,
-.panel-theme[data-bs-theme="dark"] .link-danger,
 .panel-theme[data-bs-theme="dark"] .theme-checks .is-bad,
 .panel-theme[data-bs-theme="dark"] .theme-checks .is-bad .bi {
   color: var(--bs-danger-text-emphasis) !important;

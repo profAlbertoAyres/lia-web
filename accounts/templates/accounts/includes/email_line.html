@@ -1,2 +1,2 @@
 {% load i18n %}
-<p class="text-break">{% blocktranslate with email=user.email %}E-mail: <strong>{{ email }}</strong>{% endblocktranslate %} <a class="ms-1" href="{% url 'email_change' %}">{% translate "Trocar e-mail" %}</a></p>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3"><span class="text-break">{% blocktranslate with email=user.email %}E-mail: <strong>{{ email }}</strong>{% endblocktranslate %}</span><a class="btn btn-sm btn-outline-primary" href="{% url 'email_change' %}">{% translate "Trocar e-mail" %}</a></div>

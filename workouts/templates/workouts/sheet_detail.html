@@ -4,7 +4,7 @@
 {% block title %}{{ sheet.name }}{% endblock %}
 
 {% block content %}
-  <a class="app-link text-break" href="{% url view.url_prefix|add:'workout_detail' sheet.workout_id %}">{% blocktranslate with workout=sheet.workout %}Voltar para {{ workout }}{% endblocktranslate %}</a>
+  <a class="btn btn-outline-primary app-back text-break" href="{% url view.url_prefix|add:'workout_detail' sheet.workout_id %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% blocktranslate with workout=sheet.workout %}Voltar para {{ workout }}{% endblocktranslate %}</a>
   <h1 class="h3 fw-bold {% if sheet.workout.link_id %}mb-1{% else %}mb-3{% endif %} text-break">{{ sheet.name }}</h1>
   {% if sheet.workout.link_id %}<p class="text-break">{{ sheet.workout.link.student }}</p>{% endif %}
 
@@ -22,7 +22,7 @@
       {% endfor %}
     </form>
   {% else %}
-    <p>{% translate "Nenhum exercício nesta ficha." %}</p>
+    <div class="app-panel mb-3"><div class="dash-empty"><i class="bi bi-collection-play" aria-hidden="true"></i><p>{% translate "Nenhum exercício nesta ficha." %}</p></div></div>
   {% endif %}
 
   <div class="form-line">

@@ -4,7 +4,7 @@
 {% block title %}{% translate "Aulas anteriores" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'my_schedule' %}">{% translate "Voltar para a agenda" %}</a>
+  <a class="btn btn-outline-primary app-back" href="{% url 'my_schedule' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para a agenda" %}</a>
   <h1 class="h3 fw-bold mb-3">{% translate "Aulas anteriores" %}</h1>
   {% if lessons %}
     <div class="list-group mb-3">
@@ -14,6 +14,6 @@
     </div>
     {% include 'includes/list_foot.html' %}
   {% else %}
-    <p>{% translate "Nenhuma aula anterior." %}</p>
+    <div class="app-panel mb-3"><div class="dash-empty"><i class="bi bi-calendar-week" aria-hidden="true"></i><p>{% translate "Nenhuma aula anterior." %}</p></div></div>
   {% endif %}
 {% endblock %}

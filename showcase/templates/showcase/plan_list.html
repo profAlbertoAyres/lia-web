@@ -4,11 +4,11 @@
 {% block title %}{% translate "Planos" %}{% endblock %}
 
 {% block content %}
+  <a class="btn btn-outline-primary app-back" href="{% url 'my_page' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para Minha página" %}</a>
   <div class="list-head mb-3">
     <h1 class="h3 fw-bold mb-0">{% blocktranslate with plans=plans|length %}Planos ({{ plans }} de {{ max_plans }}){% endblocktranslate %}</h1>
     {% if plans|length < max_plans %}<a class="btn btn-primary" href="{% url 'plan_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% translate "Novo plano" %}</a>{% endif %}
   </div>
-  <a class="app-link" href="{% url 'my_page' %}">{% translate "Voltar para Minha página" %}</a>
   <p>{% translate "Só para divulgação: não muda a cobrança dos seus alunos." %}</p>
   <div class="row g-3">
     {% for plan in plans %}
@@ -21,6 +21,6 @@
           </div>
         </div>
       </div>
-    {% empty %}<div class="col-12"><div class="app-panel"><p class="mb-0">{% translate "Nenhum plano cadastrado." %}</p></div></div>{% endfor %}
+    {% empty %}<div class="col-12"><div class="app-panel"><div class="dash-empty"><i class="bi bi-card-checklist" aria-hidden="true"></i><p>{% translate "Nenhum plano cadastrado." %}</p></div></div></div>{% endfor %}
   </div>
 {% endblock %}

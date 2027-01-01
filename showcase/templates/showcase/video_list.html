@@ -4,11 +4,11 @@
 {% block title %}{% translate "Vídeos" %}{% endblock %}
 
 {% block content %}
+  <a class="btn btn-outline-primary app-back" href="{% url 'my_page' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para Minha página" %}</a>
   <div class="list-head mb-3">
     <h1 class="h3 fw-bold mb-0">{% blocktranslate with videos=videos|length %}Vídeos ({{ videos }} de {{ max_videos }}){% endblocktranslate %}</h1>
     {% if videos|length < max_videos %}<a class="btn btn-primary" href="{% url 'page_video_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% translate "Adicionar vídeo" %}</a>{% endif %}
   </div>
-  <a class="app-link" href="{% url 'my_page' %}">{% translate "Voltar para Minha página" %}</a>
   {% for video in videos %}
     <div class="app-panel mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div class="text-break">
@@ -21,5 +21,5 @@
         <form method="post" action="{% url 'page_video_delete' video.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" aria-label="{% blocktranslate %}Remover {{ video }}{% endblocktranslate %}"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% translate "Remover" %}</button></form>
       </div>
     </div>
-  {% empty %}<div class="app-panel"><p class="mb-0">{% translate "Nenhum vídeo adicionado." %}</p></div>{% endfor %}
+  {% empty %}<div class="app-panel"><div class="dash-empty"><i class="bi bi-play-btn" aria-hidden="true"></i><p>{% translate "Nenhum vídeo adicionado." %}</p></div></div>{% endfor %}
 {% endblock %}

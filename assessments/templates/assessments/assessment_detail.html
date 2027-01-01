@@ -4,7 +4,7 @@
 {% block title %}{{ assessment }}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{{ back_url }}">{% translate "Voltar" %}</a>
+  <a class="btn btn-outline-primary app-back" href="{{ back_url }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar" %}</a>
   <h1 class="h3 fw-bold mb-1">{{ assessment }}</h1>
   <p class="text-body-secondary text-break">{% blocktranslate with teacher=assessment.link.teacher %}Feita por {{ teacher }}{% endblocktranslate %}</p>
   <section class="app-panel mb-3">

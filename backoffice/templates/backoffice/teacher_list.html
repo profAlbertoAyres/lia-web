@@ -15,8 +15,8 @@
     {% include 'includes/list_tabs.html' with current=status %}
 
     {# Computador: tabela. #}
-    <div class="dash-card list-card mb-3 d-none d-lg-block">
-      <table class="table dash-table list-table">
+    <div class="dash-card list-card mb-3{% if teachers %} d-none d-lg-block{% endif %}">
+      <table class="table dash-table list-table d-none d-lg-table">
         <thead>
           <tr>
             <th scope="col">{% translate "Professor" %}</th>
@@ -76,8 +76,6 @@
             </a>
           {% endfor %}
         </div>
-      {% else %}
-        <p>{% translate "Nenhum professor nesta situação." %}</p>
       {% endif %}
     </div>
 

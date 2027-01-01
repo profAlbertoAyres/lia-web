@@ -4,7 +4,7 @@
 {% block title %}{{ gym.name }}{% endblock %}
 
 {% block backoffice_content %}
-  <p><a href="{% url 'backoffice:gym_list' %}?status={{ gym.status }}">{% translate "Voltar para academias" %}</a></p>
+  <a class="btn btn-outline-primary app-back" href="{% url 'backoffice:gym_list' %}?status={{ gym.status }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para academias" %}</a>
   <h1 class="h3 fw-bold mb-3 text-break">{{ gym.name }}</h1>
   <div class="app-panel mb-3">
     <dl class="detail-list mb-0">

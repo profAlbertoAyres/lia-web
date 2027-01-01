@@ -4,14 +4,14 @@
 {% block title %}{% if object %}{% translate "Editar plano" %}{% else %}{% translate "Novo plano" %}{% endif %}{% endblock %}
 
 {% block content %}
-  <div class="app-panel page-form">
+  <div class="app-panel">
     <h1 class="h3 fw-bold mb-3">{% if object %}{% translate "Editar plano" %}{% else %}{% translate "Novo plano" %}{% endif %}</h1>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
-      {% bootstrap_field form.name placeholder='' %}
-      {% bootstrap_field form.description placeholder='' %}
       <div class="row gx-3">
+        <div class="col-lg-6">{% bootstrap_field form.name placeholder='' %}</div>
+        <div class="col-lg-6">{% bootstrap_field form.description placeholder='' %}</div>
         <div class="col-sm-6">{% bootstrap_field form.amount addon_before='R$' placeholder='' %}</div>
         <div class="col-sm-6">{% bootstrap_field form.period %}</div>
       </div>

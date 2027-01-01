@@ -1,7 +1,7 @@
 {% load i18n %}
 {# Computador: tabela. #}
-<div class="dash-card list-card mb-3 d-none d-lg-block">
-  <table class="table dash-table list-table">
+<div class="dash-card list-card mb-3{% if workouts %} d-none d-lg-block{% endif %}">
+  <table class="table dash-table list-table d-none d-lg-table">
     <thead>
       <tr>
         {% if show_student and tab != 'templates' %}<th scope="col">{% translate "Aluno" %}</th>{% endif %}
@@ -58,11 +58,5 @@
         </a>
       {% endfor %}
     </div>
-  {% elif tab == 'templates' %}
-    <p>{% translate "Nenhum modelo pronto." %}</p>
-  {% elif tab %}
-    <p>{% translate "Nenhum treino nesta situação." %}</p>
-  {% else %}
-    <p>{% translate "Nenhum treino." %}</p>
   {% endif %}
 </div>

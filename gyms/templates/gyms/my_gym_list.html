@@ -4,10 +4,10 @@
 {% block title %}{% translate "Academias" %}{% endblock %}
 
 {% block content %}
+  <a class="btn btn-outline-primary app-back" href="{% url 'my_page' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para Minha página" %}</a>
   <div class="list-head mb-3">
     <h1 class="h3 fw-bold mb-0">{% translate "Onde atendo" %}</h1>
   </div>
-  <a class="app-link" href="{% url 'my_page' %}">{% translate "Voltar para Minha página" %}</a>
   <section class="mb-4">
     <h2 class="h5 fw-bold mb-3">{% translate "Suas academias" %}</h2>
     <div class="row g-3">
@@ -27,7 +27,7 @@
           </div>
         </div>
       {% empty %}
-        <div class="col-12"><div class="app-panel"><p class="mb-0">{% translate "Nenhuma academia incluída. É opcional: inclua só se você atende em alguma." %}</p></div></div>
+        <div class="col-12"><div class="app-panel"><div class="dash-empty"><i class="bi bi-building" aria-hidden="true"></i><p>{% translate "Nenhuma academia incluída. É opcional: inclua só se você atende em alguma." %}</p></div></div></div>
       {% endfor %}
     </div>
   </section>

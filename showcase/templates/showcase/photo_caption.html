@@ -4,12 +4,13 @@
 {% block title %}{% translate "Editar foto" %}{% endblock %}
 
 {% block content %}
-  <div class="app-panel page-form">
+  <div class="app-panel">
     <h1 class="h3 fw-bold mb-3">{% translate "Editar foto" %}</h1>
     <img class="photo-thumb mb-3" src="{{ object.photo.url }}" alt="">
     <form method="post">
       {% csrf_token %}
-      {% bootstrap_form form placeholder='' %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      <div class="row gx-3">{% for field in form %}<div class="col-lg-6">{% bootstrap_field field placeholder='' %}</div>{% endfor %}</div>
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% translate "Salvar" %}</button>
         <a class="btn btn-outline-danger" href="{% url 'my_page_photos' %}">{% translate "Cancelar" %}</a>

@@ -68,10 +68,10 @@
   {% endif %}
 
   {% if rejected_count %}
-    <a class="app-link" href="{% url 'student_rejected_list' %}">{% blocktranslate %}Ver pedidos recusados ({{ rejected_count }}){% endblocktranslate %}</a>
+    <a class="btn btn-outline-primary" href="{% url 'student_rejected_list' %}">{% blocktranslate %}Ver pedidos recusados ({{ rejected_count }}){% endblocktranslate %}</a>
   {% endif %}
   {% if ended_count %}
-    <a class="app-link" href="{% url 'student_ended_list' %}">{% blocktranslate %}Ver vínculos encerrados ({{ ended_count }}){% endblocktranslate %}</a>
+    <a class="btn btn-outline-primary" href="{% url 'student_ended_list' %}">{% blocktranslate %}Ver vínculos encerrados ({{ ended_count }}){% endblocktranslate %}</a>
   {% endif %}
 {% endblock %}
 

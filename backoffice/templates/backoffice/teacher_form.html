@@ -54,7 +54,7 @@
             <dt class="dash-muted">{% translate "E-mail" %}</dt>
             <dd>{{ teacher.user.email }}</dd>
             <dt class="dash-muted">{% translate "Endereço da página" %}</dt>
-            <dd class="mb-0">{{ teacher.subdomain }}{{ domain_suffix }} <a class="ms-1" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">{% translate "Trocar" %}</a></dd>
+            <dd class="mb-0">{{ teacher.subdomain }}{{ domain_suffix }} <a class="btn btn-sm btn-outline-primary ms-2" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">{% translate "Trocar" %}</a></dd>
           </dl>
         {% else %}
           <h2 class="h6 fw-semibold mb-3">{% translate "O que acontece depois" %}</h2>

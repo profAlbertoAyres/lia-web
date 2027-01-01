@@ -4,12 +4,12 @@
 {% block title %}{% blocktranslate with student=link.student %}Cobrança de {{ student }}{% endblocktranslate %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'student_detail' link.pk %}">{% blocktranslate with student=link.student %}Voltar para {{ student }}{% endblocktranslate %}</a>
+  <a class="btn btn-outline-primary app-back" href="{% url 'student_detail' link.pk %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% blocktranslate with student=link.student %}Voltar para {{ student }}{% endblocktranslate %}</a>
   <h1 class="h3 fw-bold mb-3 text-break">{% blocktranslate with student=link.student %}Cobrança de {{ student }}{% endblocktranslate %}</h1>
   {% if access and not access.can_schedule %}
-    <div class="alert alert-warning" role="note">{% translate "Aluno bloqueado por atraso:" %} {% if access.can_train %}{% translate "não marca aula." %}{% else %}{% translate "não marca aula nem treina." %}{% endif %} <a href="{% url 'billing_release' link.pk %}">{% translate "Liberar até uma data" %}</a></div>
+    <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" role="note"><span>{% translate "Aluno bloqueado por atraso:" %} {% if access.can_train %}{% translate "não marca aula." %}{% else %}{% translate "não marca aula nem treina." %}{% endif %}</span><a class="btn btn-primary" href="{% url 'billing_release' link.pk %}">{% translate "Liberar até uma data" %}</a></div>
   {% elif release %}
-    <div class="alert alert-light" role="note">{% blocktranslate with until=release.until|date:'d/m/Y' %}Liberado até {{ until }}.{% endblocktranslate %} <a href="{% url 'billing_release' link.pk %}">{% translate "Mudar" %}</a></div>
+    <div class="alert alert-light d-flex flex-wrap align-items-center justify-content-between gap-2" role="note"><span>{% blocktranslate with until=release.until|date:'d/m/Y' %}Liberado até {{ until }}.{% endblocktranslate %}</span><a class="btn btn-outline-primary" href="{% url 'billing_release' link.pk %}">{% translate "Mudar" %}</a></div>
   {% endif %}
 
   {% if is_active %}
@@ -33,7 +33,7 @@
             <h2 class="h5 fw-bold">{% translate "Pacotes" %}</h2>
             <p>{% translate "Saldo:" %} <strong>{% blocktranslate count number=balance %}{{ number }} aula{% plural %}{{ number }} aulas{% endblocktranslate %}</strong></p>
             <ul class="app-list list-unstyled">
-              {% for package in packages %}<li><span>{% blocktranslate with left=package.left lessons=package.lessons %}{{ left }} de {{ lessons }} aulas{% endblocktranslate %}<span class="d-block text-body-secondary">{% if package.expires_on %}{% if package.is_expired %}{% translate "Venceu" %}{% else %}{% translate "Vale até" %}{% endif %} {{ package.expires_on|date:'d/m/Y' }}{% else %}{% translate "Sem prazo" %}{% endif %}</span></span><a href="{% url 'package_update' package.pk %}">{% translate "Editar" %}</a></li>{% endfor %}
+              {% for package in packages %}<li><span>{% blocktranslate with left=package.left lessons=package.lessons %}{{ left }} de {{ lessons }} aulas{% endblocktranslate %}<span class="d-block text-body-secondary">{% if package.expires_on %}{% if package.is_expired %}{% translate "Venceu" %}{% else %}{% translate "Vale até" %}{% endif %} {{ package.expires_on|date:'d/m/Y' }}{% else %}{% translate "Sem prazo" %}{% endif %}</span></span><a class="btn btn-sm btn-outline-primary" href="{% url 'package_update' package.pk %}">{% translate "Editar" %}</a></li>{% endfor %}
             </ul>
             <a class="btn btn-primary" href="{% url 'package_create' link.pk %}">{% translate "Novo pacote" %}</a>
           </section>
@@ -63,6 +63,6 @@
       {% endif %}
     </div>
   {% empty %}
-    <p>{% translate "Nenhuma cobrança." %}</p>
+    <div class="app-panel"><div class="dash-empty"><i class="bi bi-cash-coin" aria-hidden="true"></i><p>{% translate "Nenhuma cobrança." %}</p></div></div>
   {% endfor %}
 {% endblock %}

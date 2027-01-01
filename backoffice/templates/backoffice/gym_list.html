@@ -14,8 +14,8 @@
   <div id="list-results" aria-live="polite">
     {% include 'includes/list_tabs.html' with current=status %}
     {# Computador: tabela. #}
-    <div class="dash-card list-card mb-3 d-none d-lg-block">
-      <table class="table dash-table list-table">
+    <div class="dash-card list-card mb-3{% if gyms %} d-none d-lg-block{% endif %}">
+      <table class="table dash-table list-table d-none d-lg-table">
         <thead><tr><th scope="col">{% translate "Academia" %}</th><th scope="col">{% translate "Cidade" %}</th><th scope="col">{% translate "Telefone" %}</th><th scope="col">{% translate "Solicitada por" %}</th><th class="text-end" scope="col">{% translate "Ações" %}</th></tr></thead>
         <tbody>
           {% for gym in gyms %}
@@ -52,8 +52,6 @@
             <a class="list-group-item list-group-item-action" href="{% url 'backoffice:gym_detail' gym.pk %}"><span class="d-block fw-semibold text-break">{{ gym.name }}</span><span class="d-block text-body-secondary">{{ gym.city_display }}</span></a>
           {% endfor %}
         </div>
-      {% else %}
-        <p>{% translate "Nenhuma academia nesta situação." %}</p>
       {% endif %}
     </div>
     {% include 'includes/list_foot.html' %}

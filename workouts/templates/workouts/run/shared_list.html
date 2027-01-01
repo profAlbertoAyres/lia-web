@@ -4,7 +4,7 @@
 {% block title %}{% translate "Compartilhados pelo aluno" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'student_detail' view.link.pk %}">{% blocktranslate %}Voltar para {{ student }}{% endblocktranslate %}</a>
+  <a class="btn btn-outline-primary app-back" href="{% url 'student_detail' view.link.pk %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% blocktranslate %}Voltar para {{ student }}{% endblocktranslate %}</a>
   <h1 class="h3 fw-bold mb-3">{% translate "Compartilhados pelo aluno" %}</h1>
-  {% if sessions %}{% include 'workouts/run/shared_rows.html' %}{% include 'includes/list_foot.html' %}{% else %}<p>{% translate "Nenhum treino compartilhado." %}</p>{% endif %}
+  {% if sessions %}{% include 'workouts/run/shared_rows.html' %}{% include 'includes/list_foot.html' %}{% else %}<div class="app-panel mb-3"><div class="dash-empty"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><p>{% translate "Nenhum treino compartilhado." %}</p></div></div>{% endif %}
 {% endblock %}

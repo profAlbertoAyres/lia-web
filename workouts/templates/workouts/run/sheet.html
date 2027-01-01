@@ -4,7 +4,7 @@
 {% block title %}{{ sheet.name }}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{{ home_url }}">{% translate "Voltar para os treinos" %}</a>
+  <a class="btn btn-outline-primary app-back" href="{{ home_url }}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para os treinos" %}</a>
   {% if student %}<p class="mb-1 text-body-secondary">{% blocktranslate %}Anotando por {{ student }}{% endblocktranslate %}</p>{% endif %}
   <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
     <h1 class="h3 fw-bold mb-0 text-break">{{ sheet.name }}</h1>

@@ -5,8 +5,8 @@
 {% block heading %}{% translate "Cadastro de aluno" %}{% endblock %}
 
 {% block content %}
-  <p class="mb-1">{% blocktranslate with name=teacher.user.name %}Professor: <strong>{{ name }}</strong>{% endblocktranslate %}</p>
-  <p><a href="{{ teacher_choice_url }}">{% translate "Escolher outro professor" %}</a></p>
+  <p class="mb-2">{% blocktranslate with name=teacher.user.name %}Professor: <strong>{{ name }}</strong>{% endblocktranslate %}</p>
+  <a class="btn btn-outline-primary mb-3" href="{{ teacher_choice_url }}">{% translate "Escolher outro professor" %}</a>
   {% if accepts_students %}
     <p>{% translate "Depois da aprovação do professor, você receberá por e-mail o link para criar sua senha." %}</p>
     <form method="post">

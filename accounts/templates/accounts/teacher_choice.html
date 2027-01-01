@@ -5,11 +5,12 @@
 
 {% block page %}
   <main class="container py-4">
-    <p class="h5 mb-4 d-flex align-items-center gap-2">{% include 'includes/brand.html' %}</p>
+    <img class="brand-logo mb-4" src="{% static 'img/logo.webp' %}" alt="Lia Movimento" width="720" height="544">
     <h1 class="h3 fw-bold">{% translate "Escolha seu professor" %}</h1>
-    <p>{% translate "Ao escolher, você se cadastra já ligado ao professor, e é ele quem aprova o seu pedido." %} <a href="{% url 'student_register' %}">{% translate "Cadastrar sem escolher professor" %}</a></p>
+    <p>{% translate "Ao escolher, você se cadastra já ligado ao professor, e é ele quem aprova o seu pedido." %}</p>
+    <a class="btn btn-outline-primary mb-4" href="{% url 'student_register' %}">{% translate "Cadastrar sem escolher professor" %}</a>
     {% include 'accounts/includes/teacher_cards.html' %}
-    <p class="mb-0"><a href="{% url 'login' %}">{% translate "Voltar para o login" %}</a></p>
+    <a class="btn btn-outline-primary mt-3" href="{% url 'login' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para o login" %}</a>
   </main>
 {% endblock %}
 

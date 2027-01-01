@@ -4,7 +4,7 @@
 {% block title %}{% translate "Treino compartilhado" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'student_detail' view.link.pk %}">{% blocktranslate %}Voltar para {{ student }}{% endblocktranslate %}</a>
+  <a class="btn btn-outline-primary app-back" href="{% url 'student_detail' view.link.pk %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% blocktranslate %}Voltar para {{ student }}{% endblocktranslate %}</a>
   <h1 class="h3 fw-bold mb-1">{% translate "Treino compartilhado" %}</h1>
   <p class="text-body-secondary text-break">{{ student }} · {{ session.started_at|date:'d/m/Y' }}</p>
   <div class="row g-3">

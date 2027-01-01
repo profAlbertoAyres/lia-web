@@ -43,7 +43,7 @@
 
   <nav class="d-flex justify-content-between align-items-center gap-2 mb-3" aria-label="{% translate 'Semana' %}">
     <a class="btn btn-outline-primary" href="?date={{ previous|date:'Y-m-d' }}" aria-label="{% translate 'Semana anterior' %}"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
-    <span class="fw-semibold text-center">{{ days.0.date|date:'d/m' }} a {{ days.6.date|date:'d/m/Y' }} <a class="ms-2" href="{% url 'schedule' %}">{% translate "Hoje" %}</a></span>
+    <span class="fw-semibold text-center">{{ days.0.date|date:'d/m' }} a {{ days.6.date|date:'d/m/Y' }} <a class="btn btn-sm btn-outline-primary ms-2" href="{% url 'schedule' %}">{% translate "Hoje" %}</a></span>
     <a class="btn btn-outline-primary" href="?date={{ next|date:'Y-m-d' }}" aria-label="{% translate 'Próxima semana' %}"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
   </nav>
 
@@ -69,7 +69,7 @@
         {% endfor %}
       </div>
     {% elif not selected.day_off %}
-      <p>{% translate "Nenhuma aula neste dia." %}</p>
+      <div class="app-panel"><div class="dash-empty"><i class="bi bi-calendar-week" aria-hidden="true"></i><p>{% translate "Nenhuma aula neste dia." %}</p></div></div>
     {% endif %}
   </div>
 

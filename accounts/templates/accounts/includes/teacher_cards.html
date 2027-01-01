@@ -37,6 +37,6 @@
   {% elif query %}
     {% include 'includes/list_no_results.html' with clear_url=request.path %}
   {% else %}
-    <p>{% translate "Nenhum professor disponível no momento." %}</p>
+    <div class="app-panel mb-3"><div class="dash-empty"><i class="bi bi-person-badge" aria-hidden="true"></i><p>{% translate "Nenhum professor disponível no momento." %}</p></div></div>
   {% endif %}
 </div>
