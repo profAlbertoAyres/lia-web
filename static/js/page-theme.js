@@ -53,6 +53,8 @@
     NAMES.forEach((name) => preview.style.setProperty(`--page-${name}`, colors[name]));
     preview.style.setProperty('--page-on-primary', textOn(colors.primary));
     preview.style.setProperty('--page-on-accent', textOn(colors.accent));
+    // O mesmo limite de PageTheme.is_dark.
+    preview.parentElement.dataset.bsTheme = luminance(colors.background) < 0.18 ? 'dark' : 'light';
 
     let isReadable = true;
     document.querySelectorAll('[data-pair]').forEach((item) => {
@@ -97,11 +99,20 @@
     update();
   };
 
+  // O mesmo formato de PageTheme.logo_shape: deitada, a logo aparece sem o nome.
+  const logo = document.getElementById('preview-logo');
+  const fitLogo = () => {
+    const ratio = logo.naturalWidth / logo.naturalHeight;
+    const isWide = ratio >= 1.5;
+    logo.classList.toggle('is-tall', ratio < 0.9);
+    logo.classList.toggle('is-square', ratio >= 0.9 && !isWide);
+    document.getElementById('preview-name').hidden = !logo.hidden && isWide;
+  };
+
   const showImage = (name) => {
     const input = document.getElementById(`id_${name}`);
     const clear = document.getElementById(`${name}-clear_id`);
     const image = document.getElementById(`preview-${name}`);
-    const fallback = document.getElementById(`preview-${name}-fallback`);
     const note = document.getElementById(`${name}-note`);
     const saved = image.getAttribute('src');
     const empty = image.dataset.default ?? '';
@@ -110,7 +121,8 @@
       if (source) image.src = source;
       else image.removeAttribute('src');
       image.hidden = !source;
-      if (fallback) fallback.hidden = Boolean(source);
+      image.classList.toggle('is-default', source === empty);
+      if (name === 'logo') fitLogo();
     };
     input.addEventListener('change', () => {
       const [file] = input.files;
@@ -151,6 +163,8 @@
   });
   fixButton.addEventListener('click', fix);
   ['cover', 'logo'].forEach(showImage);
+  logo.addEventListener('load', fitLogo);
+  fitLogo();
   document.getElementById('theme-palettes').hidden = false;
   update();
 })();

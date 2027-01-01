@@ -3210,78 +3210,148 @@ h3:has(+ .teacher-lines) {
 }
 
 .theme-preview {
-  padding: 1rem;
-  background-color: var(--page-background);
+  overflow: hidden;
+  background-color: var(--lia-light);
   border: 1px solid var(--bs-border-color);
   border-radius: 1rem;
   color: var(--page-text);
   overflow-wrap: anywhere;
 }
 
-.theme-preview-logo {
-  margin-bottom: 0.75rem;
-}
-
-.theme-preview-logo img {
-  max-width: 10rem;
-  max-height: 3.5rem;
-}
-
-.theme-preview-cover {
-  width: 100%;
-  aspect-ratio: 9 / 2;
-  object-fit: cover;
+.theme-preview .btn {
+  min-height: 0;
+  padding: 0.35rem 0.75rem;
   border-radius: 0.75rem;
+  transition: none;
+  pointer-events: none;
+}
+
+.theme-preview-header {
+  padding: 0 1rem;
+  background-color: var(--lia-surface);
+  border-bottom: 1px solid var(--lia-line);
+}
+
+.theme-preview-header .teacher-brand {
+  min-height: 3.25rem;
+  padding: 0.375rem 0;
+  font-size: 1rem;
+}
+
+.theme-preview-header .teacher-brand img {
+  max-width: 9rem;
+  height: 2.5rem;
+}
+
+.theme-preview-header .teacher-brand .is-tall {
+  width: 2.5rem;
+}
+
+.theme-preview-hero {
+  background-color: var(--teacher-band);
+  color: #fff;
+}
+
+/* O mesmo corte da capa da página, com a faixa na cor de destaque. */
+.theme-preview-cover {
+  position: relative;
+  height: 9rem;
+}
+
+.theme-preview-cover::before,
+.theme-preview-cover img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+}
+
+.theme-preview-cover::before {
+  content: "";
+  top: 0.375rem;
+  background-color: var(--lia-accent);
+}
+
+.theme-preview-cover img {
+  object-fit: cover;
+}
+
+.theme-preview-cover .is-default {
+  object-position: 45% 15%;
+}
+
+.theme-preview-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 1rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.theme-preview-body {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem 1rem;
 }
 
 .theme-preview-card {
-  margin: 0.75rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
   padding: 0.75rem 1rem;
-  background-color: var(--page-surface);
-  border-radius: 0.75rem;
-}
-
-.theme-preview-tag,
-.theme-preview-button {
-  display: inline-block;
-  padding: 0.35rem 0.75rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
+  background-color: var(--lia-surface);
+  border: 1px solid var(--lia-line);
+  border-radius: 1rem;
 }
 
 .theme-preview-tag {
-  margin-right: 0.5rem;
-  background-color: var(--page-accent);
-  color: var(--page-on-accent);
-}
-
-.theme-preview-button {
-  background-color: var(--page-primary);
-  color: var(--page-on-primary);
+  padding: 0.3rem 0.875rem;
+  background-color: var(--lia-tint);
+  border-radius: 2rem;
+  font-weight: 600;
 }
 
 .theme-preview-link {
-  color: var(--page-primary);
+  color: var(--lia-primary);
   font-weight: 700;
 }
 
-/* No celular, a prévia acompanha a rolagem, se a tela tiver altura para isso. */
+/* No celular, a prévia é mais baixa e acompanha a rolagem, se a tela tiver
+   altura para isso. */
 @media (max-width: 991.98px) {
-  .theme-preview {
-    padding: 0.75rem;
+  .theme-preview-header .teacher-brand {
+    min-height: 2.5rem;
   }
 
-  .theme-preview-logo {
-    margin-bottom: 0.5rem;
+  .theme-preview-header .teacher-brand img {
+    height: 1.75rem;
   }
 
-  .theme-preview-logo img {
-    max-height: 2rem;
+  .theme-preview-header .teacher-brand .is-tall {
+    width: 1.75rem;
+  }
+
+  .theme-preview-cover {
+    height: 4rem;
+  }
+
+  .theme-preview-title,
+  .theme-preview-body {
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
   }
 
   .theme-preview-card {
-    margin: 0.5rem 0;
     padding: 0.5rem 0.75rem;
+  }
+
+  .theme-preview-body > .btn {
+    display: none;
   }
 }
 

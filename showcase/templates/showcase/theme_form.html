@@ -9,20 +9,32 @@
     <div class="col-lg-5 order-lg-2">
       <div class="theme-preview-box">
         <h2 class="h6 fw-bold">{% translate "Prévia" %}</h2>
-        <div class="theme-preview" id="theme-preview" aria-hidden="true">
-          <div class="theme-preview-logo">
-            <img id="preview-logo" {% if saved_logo %}src="{{ saved_logo.url }}"{% else %}hidden{% endif %} alt="">
-            <strong id="preview-logo-fallback"{% if saved_logo %} hidden{% endif %}>Lia Movimento</strong>
+        {# Miniatura da página no celular, com as mesmas classes de cor (page-theme). #}
+        <div>
+          <div class="theme-preview page-theme" id="theme-preview" aria-hidden="true">
+            <div class="theme-preview-header">
+              <div class="teacher-brand">
+                <img id="preview-logo" {% if saved_logo %}src="{{ saved_logo.url }}"{% else %}hidden{% endif %} alt="">
+                <span id="preview-name">{{ user.name }}</span>
+              </div>
+            </div>
+            <div class="theme-preview-hero">
+              <div class="theme-preview-cover"><img id="preview-cover" {% if saved_cover %}src="{{ saved_cover.url }}"{% else %}class="is-default" src="{% static 'img/training.jpg' %}"{% endif %} data-default="{% static 'img/training.jpg' %}" alt=""></div>
+              <div class="theme-preview-title">
+                <strong>{{ user.name }}</strong>
+                <span class="btn btn-accent">{% translate "Quero treinar" %}</span>
+              </div>
+            </div>
+            <div class="theme-preview-body">
+              <p class="mb-0">{% translate "Texto no fundo da página." %}</p>
+              <div class="theme-preview-card">
+                <span>{% translate "Texto dentro do cartão." %}</span>
+                <span class="theme-preview-tag">{% translate "Modalidade" %}</span>
+                <span class="theme-preview-link">{% translate "Link ou preço" %}</span>
+              </div>
+              <span class="btn btn-primary w-100">{% translate "Quero treinar" %}</span>
+            </div>
           </div>
-          <img class="theme-preview-cover" id="preview-cover" src="{% if saved_cover %}{{ saved_cover.url }}{% else %}{% static 'img/training.jpg' %}{% endif %}" data-default="{% static 'img/training.jpg' %}" alt="">
-          <div class="theme-preview-card">
-            <strong class="d-block">{{ user.name }}</strong>
-            <span class="d-block mb-2">{% translate "Texto dentro do cartão." %}</span>
-            <span class="theme-preview-tag">{% translate "Modalidade" %}</span>
-            <span class="theme-preview-link">{% translate "Link ou preço" %}</span>
-          </div>
-          <p class="mb-2">{% translate "Texto no fundo da página." %}</p>
-          <span class="theme-preview-button">{% translate "Quero treinar" %}</span>
         </div>
       </div>
     </div>
