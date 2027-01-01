@@ -14,17 +14,17 @@
 
   {% if is_active %}
     <div class="row g-3 mb-4">
-      <div class="col-lg-6">
-        <section class="app-panel h-100">
-          <h2 class="h5 fw-bold">{% translate "Forma de cobrança" %}</h2>
-          {% if plan %}
-            <p class="mb-3 fw-semibold">{{ plan }}</p>
-            <a class="btn btn-outline-primary" href="{% url 'billing_plan' link.pk %}">{% translate "Mudar" %}</a>
-          {% else %}
-            <p class="text-break">{% translate "Ainda não definida." %}{% if link.interest_plan %} {% translate "Plano que o aluno escolheu:" %} <strong>{{ link.interest_plan }} · {{ link.interest_plan.price_display }}</strong>{% endif %}</p>
-            <a class="btn btn-primary" href="{% url 'billing_plan' link.pk %}">{% translate "Definir" %}</a>
-          {% endif %}
-          <a class="btn btn-outline-primary" href="{% url 'charge_create' link.pk %}">{% translate "Nova cobrança avulsa" %}</a>
+      <div class="col-lg">
+        <section class="app-panel h-100 d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <h2 class="h5 fw-bold">{% translate "Forma de cobrança" %}</h2>
+            {% if plan %}
+              <p class="mb-0 fw-semibold">{{ plan }}</p>
+            {% else %}
+              <p class="mb-0 text-break">{% translate "Ainda não definida." %}{% if link.interest_plan %} {% translate "Plano que o aluno escolheu:" %} <strong>{{ link.interest_plan }} · {{ link.interest_plan.price_display }}</strong>{% endif %}</p>
+            {% endif %}
+          </div>
+          <a class="btn btn-{% if plan %}outline-{% endif %}primary" href="{% url 'billing_plan' link.pk %}">{% if plan %}{% translate "Mudar" %}{% else %}{% translate "Definir" %}{% endif %}</a>
         </section>
       </div>
       {% if plan.kind == 'package' or packages %}
@@ -42,7 +42,10 @@
     </div>
   {% endif %}
 
-  <h2 class="h5 fw-bold mb-3">{% translate "Cobranças" %}</h2>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 class="h5 fw-bold mb-0">{% translate "Cobranças" %}</h2>
+    {% if is_active %}<a class="btn btn-outline-primary" href="{% url 'charge_create' link.pk %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% translate "Nova cobrança avulsa" %}</a>{% endif %}
+  </div>
   {% for charge in charges %}
     <div class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">
       <div class="text-break">
