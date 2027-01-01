@@ -247,7 +247,17 @@
    o conteúdo entra por cima dela; a partir de 768 px, ficam lado a lado. */
 .access-photo {
   height: 18rem;
-  object-position: 45% 20%;
+}
+
+/* No celular, o desenho sobe para mostrar o rosto e a barra. */
+.access-art {
+  overflow: hidden;
+}
+
+.access-art svg {
+  display: block;
+  width: 100%;
+  margin-top: -32.5%;
 }
 
 .access-form {
@@ -1949,7 +1959,11 @@
     top: 1rem;
     height: calc(100vh - 2rem);
     border-radius: 1.5rem;
-    object-position: 36% 30%;
+  }
+
+  .access-art svg {
+    height: 100%;
+    margin-top: 0;
   }
 
   .access-form {

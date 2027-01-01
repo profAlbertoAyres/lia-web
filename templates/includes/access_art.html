@@ -1,0 +1,38 @@
+{% load static %}
+{# Painel das telas de acesso: faixas diagonais, academia ao fundo e a personagem na frente. #}
+<div class="access-photo access-art">
+  <svg viewBox="0 0 1000 1730" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <clipPath id="access-bands">
+        <path d="M90 120h300L-30 1620h-300z"/>
+        <path d="M494.4 0h330L340 1730H10z"/>
+        <path d="M808.4 200h300L680 1730H380z"/>
+      </clipPath>
+      <linearGradient id="access-fade" x2="0" y2="1">
+        <stop stop-color="#fff" stop-opacity="0"/>
+        <stop offset=".12" stop-color="#fff"/>
+        <stop offset=".88" stop-color="#fff"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="access-gym"><rect y="323" width="1000" height="1206" fill="url(#access-fade)"/></mask>
+      <radialGradient id="access-shadow">
+        <stop stop-color="#1b0f28" stop-opacity=".45"/>
+        <stop offset="1" stop-color="#1b0f28" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1000" height="1730" fill="#efe7f2"/>
+    <g clip-path="url(#access-bands)">
+      <rect width="1000" height="1730" fill="#65407f"/>
+      <path d="M494.4 0h330L340 1730H10z" fill="#35204a"/>
+      {# Mesma posição e escala da personagem, para ela não aparecer repetida. #}
+      <image href="{% static 'img/access-gym.webp' %}" x="17" y="323" width="965" height="1206" opacity=".38" mask="url(#access-gym)"/>
+    </g>
+    <g fill="#c9a45c">
+      <path d="M1204.4 0h26L746 1730h-26z"/>
+      <path d="M442.4 0h14L-28 1730h-14z"/>
+    </g>
+    <path d="M1083 300h8L783 1400h-8z" fill="#65407f" opacity=".5"/>
+    <ellipse cx="500" cy="1500" rx="480" ry="55" fill="url(#access-shadow)"/>
+    <image href="{% static 'img/access-athlete.webp' %}" x="17" width="965" height="1529"/>
+  </svg>
+</div>
