@@ -18,20 +18,21 @@
       <legend><i class="bi bi-person" aria-hidden="true"></i>Seus dados</legend>
       {% bootstrap_field form.name %}
       {% bootstrap_field form.email placeholder='nome@exemplo.com' %}
-    </fieldset>
-    <fieldset>
-      <legend><i class="bi bi-patch-check" aria-hidden="true"></i>Registro e página</legend>
       <div class="row gx-3">
         <div class="col-lg-6">{% bootstrap_field form.phone %}</div>
-        <div class="col-lg-6">{% bootstrap_field form.cref placeholder='012345-G/SP' %}</div>
+        <div class="col-lg-6">{% bootstrap_field form.cref placeholder='012345-G/RO' %}</div>
       </div>
-      {% bootstrap_field form.subdomain addon_after=domain_suffix placeholder='anasilva' %}
+    </fieldset>
+    <fieldset>
+      <legend><i class="bi bi-globe2" aria-hidden="true"></i>Sua página</legend>
+      {% bootstrap_field form.subdomain addon_after=domain_suffix placeholder='juliasilva' %}
       <p class="small text-body-secondary text-break" data-subdomain-preview="{{ domain_suffix }}" hidden>Sua página será: <strong></strong></p>
     </fieldset>
-    <button class="btn btn-primary w-100" type="submit">Enviar cadastro</button>
+    <div class="row g-2">
+      <div class="col-lg-6"><button class="btn btn-primary w-100" type="submit">Enviar cadastro</button></div>
+      <div class="col-lg-6"><a class="btn btn-outline-primary w-100" href="{% url 'login' %}">Já tenho conta</a></div>
+    </div>
   </form>
-  <p class="mt-3 mb-1">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
-  <p class="mb-0">Já se cadastrou e não confirmou o <span class="text-nowrap">e-mail?</span> <a href="{% url 'teacher_email_resend' %}">Pedir outro link</a></p>
 {% endblock %}
 
 {% block scripts %}
