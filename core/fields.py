@@ -19,7 +19,7 @@ validate_phone = RegexValidator(
 )
 validate_cref = RegexValidator(
     rf'^[0-9]{{6}}[GP]({STATES})\Z',
-    'Informe o CREF completo, como 012345-G/SP.',
+    'Informe o CREF completo, como 012345-G/RO.',
 )
 
 
