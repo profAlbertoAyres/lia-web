@@ -1,0 +1,10 @@
+{% load i18n %}
+{% if item.exercise.video_url or item.exercise.instructions or item.notes %}
+  <div class="col-lg-5">
+    <section class="app-panel h-100">
+      {% if item.notes %}<h2 class="h6 fw-bold">{% if sheet.workout.student_id %}{% translate "Observação" %}{% else %}{% translate "Observação do professor" %}{% endif %}</h2><p class="text-break">{{ item.notes|linebreaksbr }}</p>{% endif %}
+      {% if item.exercise.instructions %}<h2 class="h6 fw-bold">{% translate "Como fazer" %}</h2><p class="text-break">{{ item.exercise.instructions|linebreaksbr }}</p>{% endif %}
+      {% if item.exercise.video_url %}<a class="btn btn-outline-primary" href="{{ item.exercise.video_url }}" target="_blank" rel="noopener"><i class="bi bi-play-circle me-2" aria-hidden="true"></i>{% translate "Ver vídeo" %}</a>{% endif %}
+    </section>
+  </div>
+{% endif %}

@@ -42,6 +42,7 @@ def create_workout(workout, source=None):
                 order=item.order,
                 group=item.group,
                 rest_seconds=item.rest_seconds,
+                transition_seconds=item.transition_seconds,
                 notes=item.notes,
             )
             _create_sets(new_item, item.get_sets())

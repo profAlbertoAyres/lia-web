@@ -1668,6 +1668,86 @@
   align-items: center;
 }
 
+.run-guided {
+  text-align: center;
+}
+
+.run-guided .form-actions {
+  justify-content: center;
+}
+
+.run-set {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.run-dots {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  color: var(--lia-primary);
+}
+
+.run-clock {
+  margin: 0;
+  font-size: 5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--lia-title);
+}
+
+.run-rest + h1:focus {
+  outline: 0;
+}
+
+.run-stages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 12rem));
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+  border: 1px solid var(--lia-field-border);
+  border-radius: var(--bs-border-radius);
+}
+
+.stepper .btn {
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  color: var(--lia-primary);
+}
+
+.stepper .form-control {
+  appearance: textfield;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.stepper .form-control::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+/* O cartão do treino guiado usa a largura toda no celular. */
+@media (max-width: 575.98px) {
+  .run-guided {
+    padding: 1rem 0.5rem;
+  }
+}
+
 .run-sets .form-control {
   font-size: 1.125rem;
   font-weight: 600;

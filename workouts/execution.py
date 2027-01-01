@@ -158,11 +158,12 @@ def compare_session(session):
 
 
 @transaction.atomic
-def record_exercises(sheet, results, user):
+def record_exercises(sheet, results, user, set_number=None):
     """Grava o que foi feito. `results` traz pares de exercício e valores.
 
     Os valores são {(série, etapa): (realizado, carga)}. Anotar de novo
-    substitui o que havia, para o clique repetido não duplicar.
+    substitui o que havia, para o clique repetido não duplicar. Com
+    `set_number`, grava só essa série e mantém as outras.
     """
     workout = sheet.workout
     # Trava o dono do treino, para dois cliques não abrirem duas anotações.
@@ -179,7 +180,7 @@ def record_exercises(sheet, results, user):
         recorded_by=user,
     )
     for item, values in results:
-        _replace_rows(session, item, values)
+        _replace_rows(session, item, values, set_number)
     return session
 
 
@@ -199,13 +200,8 @@ def undo_exercises(session, items):
 def finish_session(session, finished_at=None):
     """Conclui a ficha. O que faltou fica gravado com zero."""
     if session.sheet:
-        done = {
-            (row.exercise_id, row.exercise_order)
-            for row in session.performed_sets.all()
-        }
         for item in session.sheet.sheet_exercises.select_related('exercise'):
-            if (item.exercise_id, item.order) not in done:
-                _replace_rows(session, item, {})
+            _fill_missing(session, item)
     session.finished_at = finished_at or timezone.now()
     session.save()
 
@@ -231,8 +227,38 @@ def _get_rows(session, item):
     return session.performed_sets.filter(exercise_order=item.order)
 
 
-def _replace_rows(session, item, values):
-    _get_rows(session, item).delete()
+def _replace_rows(session, item, values, set_number=None):
+    rows = _get_rows(session, item)
+    planned = item.prescribed_sets.all()
+    if set_number:
+        # Se o exercício desta posição foi trocado, o anterior sai inteiro.
+        rows = rows.filter(
+            Q(set_number=set_number) | ~Q(exercise=item.exercise_id)
+        )
+        planned = [row for row in planned if row.set_number == set_number]
+    rows.delete()
+    _create_rows(session, item, planned, values)
+
+
+def _fill_missing(session, item):
+    """Grava com zero as séries que não foram anotadas."""
+    done = set(
+        _get_rows(session, item)
+        .filter(exercise=item.exercise_id)
+        .values_list('set_number', flat=True)
+    )
+    if not done:
+        _replace_rows(session, item, {})
+        return
+    missing = [
+        row
+        for row in item.prescribed_sets.all()
+        if row.set_number not in done
+    ]
+    _create_rows(session, item, missing, {})
+
+
+def _create_rows(session, item, planned_sets, values):
     PerformedSet.objects.bulk_create(
         PerformedSet(
             session=session,
@@ -246,7 +272,7 @@ def _replace_rows(session, item, values):
             performed=performed,
             load=load,
         )
-        for planned in item.prescribed_sets.all()
+        for planned in planned_sets
         for performed, load in [
             values.get((planned.set_number, planned.stage), (0, None))
         ]

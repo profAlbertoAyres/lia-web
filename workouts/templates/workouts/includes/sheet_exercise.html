@@ -3,7 +3,7 @@
   <a class="sheet-exercise-text" href="{% url view.url_prefix|add:'sheet_exercise_update' item.pk %}">
     <span class="d-block fw-semibold">{{ item.exercise }}</span>
     {% for line in item.describe_sets %}<span class="d-block">{{ line }}</span>{% endfor %}
-    {% if item.rest_seconds is not None %}<span class="d-block text-body-secondary">{% blocktranslate with rest_seconds=item.rest_seconds %}Descanso: {{ rest_seconds }} s{% endblocktranslate %}</span>{% endif %}
+    <span class="d-block text-body-secondary">{% include 'workouts/includes/rest.html' %}</span>
     {% if item.notes %}<span class="d-block text-body-secondary">{{ item.notes|linebreaksbr }}</span>{% endif %}
   </a>
   {# Na ponta da lista, o botão fica desligado: as ações continuam alinhadas. #}

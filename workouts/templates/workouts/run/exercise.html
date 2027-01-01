@@ -17,7 +17,7 @@
             <section class="app-panel h-100">
               <h1 class="h3 fw-bold mb-2 text-break">{{ item.exercise }}</h1>
               {% for line in item.describe_sets %}<p class="mb-0">{{ line }}</p>{% endfor %}
-              {% if item.rest_seconds is not None %}<p class="mb-0">{% blocktranslate with rest_seconds=item.rest_seconds %}Descanso: {{ rest_seconds }} s{% endblocktranslate %}</p>{% endif %}
+              <p class="mb-0">{% include 'workouts/includes/rest.html' %}</p>
               {% if item.last_time %}<p class="mt-2 mb-0 text-body-secondary"><strong>{% blocktranslate with date=item.last_time.date|date:'d/m' %}Última vez, em {{ date }}:{% endblocktranslate %}</strong> {{ item.last_time.lines|join:'; ' }}</p>{% endif %}
               <div class="run-sets mt-3">
                 <span class="fw-semibold">{% translate "Série" %}</span><span class="fw-semibold text-center">{{ item.exercise.get_measure_display }}</span><span class="fw-semibold text-center">{% translate "Carga (kg)" %}</span>
@@ -30,15 +30,7 @@
               <p class="form-text mb-0">{% if student %}{% translate "Mude só o que o aluno fez diferente. Série não feita fica com 0." %}{% else %}{% translate "Mude só o que fez diferente. Se não fez uma série, deixe 0." %}{% endif %}</p>
             </section>
           </div>
-          {% if item.exercise.video_url or item.exercise.instructions or item.notes %}
-            <div class="col-lg-5">
-              <section class="app-panel h-100">
-                {% if item.notes %}<h2 class="h6 fw-bold">{% if sheet.workout.student_id %}{% translate "Observação" %}{% else %}{% translate "Observação do professor" %}{% endif %}</h2><p class="text-break">{{ item.notes|linebreaksbr }}</p>{% endif %}
-                {% if item.exercise.instructions %}<h2 class="h6 fw-bold">{% translate "Como fazer" %}</h2><p class="text-break">{{ item.exercise.instructions|linebreaksbr }}</p>{% endif %}
-                {% if item.exercise.video_url %}<a class="btn btn-outline-primary" href="{{ item.exercise.video_url }}" target="_blank" rel="noopener"><i class="bi bi-play-circle me-2" aria-hidden="true"></i>{% translate "Ver vídeo" %}</a>{% endif %}
-              </section>
-            </div>
-          {% endif %}
+          {% include 'workouts/run/exercise_help.html' %}
         </div>
       {% endwith %}
     {% endfor %}

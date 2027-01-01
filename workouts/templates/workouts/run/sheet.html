@@ -16,12 +16,13 @@
         <h2 class="h5 fw-bold">{% if session.finished_at %}{% translate "Não feitos" %}{% else %}{% translate "A fazer" %}{% endif %}</h2>
         {% if not session.finished_at %}<p class="text-body-secondary">{% translate "Esta é a ordem ideal. Aparelho ocupado? Escolha outro." %}</p>{% endif %}
         {% for block in todo %}
-          <a class="app-panel run-item mb-3" href="{{ block.0.url }}">
+          <a class="app-panel run-item mb-3" href="{{ block.0.url }}"{% if is_guided %} hx-get="{{ block.0.url }}" hx-target=".app-main" hx-select=".app-main" hx-swap="outerHTML show:window:top" hx-replace-url="true"{% endif %}>
             <span class="flex-grow-1 text-break">
               {% if block|length > 1 %}<span class="d-block fw-semibold text-body-secondary"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>{% translate "Feitos em sequência" %}</span>{% endif %}
               {% for item in block %}
                 <span class="d-block fw-bold">{{ item.exercise }}</span>
                 {% for line in item.describe_sets %}<span class="d-block">{{ line }}</span>{% endfor %}
+                {% if item.done_sets %}<span class="d-block fw-semibold text-body-secondary">{% blocktranslate count total=item.set_numbers|length with number=item.done_sets|length %}{{ number }} de {{ total }} série feita{% plural %}{{ number }} de {{ total }} séries feitas{% endblocktranslate %}</span>{% endif %}
               {% endfor %}
             </span>
             <i class="bi bi-chevron-right" aria-hidden="true"></i>
@@ -48,9 +49,13 @@
     {% endif %}
   </div>
 
-  {% if session and not session.finished_at %}
+  {% if is_guided and todo or session and not session.finished_at %}
     <div class="form-actions">
-      {% if todo %}
+      {% if is_guided and todo %}
+        <a class="btn btn-primary" href="{{ todo.0.0.url }}" hx-get="{{ todo.0.0.url }}" hx-target=".app-main" hx-select=".app-main" hx-swap="outerHTML show:window:top" hx-replace-url="true">{% if session %}{% translate "Continuar treino" %}{% else %}{% translate "Iniciar treino" %}{% endif %}</a>
+      {% endif %}
+      {% if not session %}
+      {% elif todo %}
         <a class="btn btn-outline-primary" href="{{ sheet.finish_url }}">{% translate "Concluir treino" %}</a>
       {% else %}
         <form class="flex-fill" method="post" action="{{ sheet.finish_url }}">
@@ -64,3 +69,5 @@
     {% if share_url %}<a class="btn btn-outline-primary" href="{{ share_url }}"><i class="bi bi-share me-2" aria-hidden="true"></i>{% translate "Compartilhar com meu professor" %}</a>{% endif %}
   {% endif %}
 {% endblock %}
+
+{% block scripts %}{% if not student %}{% include 'workouts/run/guided_scripts.html' %}{% endif %}{% endblock %}

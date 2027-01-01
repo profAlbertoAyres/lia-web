@@ -24,7 +24,8 @@ from .execution import (
     record_exercises,
     undo_exercises,
 )
-from .forms import PerformedForm
+from .forms import GuidedSetForm, PerformedForm
+from .guide import get_next_step, get_rest
 from .models import SheetExercise, WorkoutSession, WorkoutSheet
 from .own import can_share
 from .services import get_blocks
@@ -97,13 +98,23 @@ class RunMixin:
             for item in block:
                 item.url = self.get_url('exercise', item.pk)
                 item.rows = performed.get((item.exercise_id, item.order))
+                item.set_numbers = sorted({
+                    planned.set_number
+                    for planned in item.prescribed_sets.all()
+                })
+                item.done_sets = {row.set_number for row in item.rows or []}
+                # Na ficha já concluída, o que faltou está gravado com zero.
+                item.is_done = bool(item.rows) and (
+                    session.finished_at is not None
+                    or item.done_sets.issuperset(item.set_numbers)
+                )
                 if item.rows:
                     item.done_lines = describe_performed(item.rows)
         return blocks
 
 
 def is_done(block):
-    return all(item.rows for item in block)
+    return all(item.is_done for item in block)
 
 
 class StudentRunMixin(StudentRequiredMixin, RunMixin):
@@ -173,7 +184,7 @@ class SheetRunView(TemplateView):
         session = get_today_session(sheet)
         blocks = self.get_blocks(sheet, session)
         items = [item for block in blocks for item in block]
-        done_count = sum(1 for item in items if item.rows)
+        done_count = sum(1 for item in items if item.is_done)
         return super().get_context_data(
             sheet=sheet,
             session=session,
@@ -181,6 +192,8 @@ class SheetRunView(TemplateView):
             done=[block for block in blocks if is_done(block)],
             total=len(items),
             done_count=done_count,
+            is_guided=self.is_student
+            and not (session and session.finished_at),
             percent=round(100 * done_count / len(items)) if items else 0,
             **kwargs,
         )
@@ -193,11 +206,8 @@ class ExerciseRunView(ContextMixin, View):
         item = get_object_or_404(SheetExercise, pk=self.kwargs['pk'])
         self.sheet = self.get_sheet(item.sheet_id)
         self.session = get_today_session(self.sheet)
-        self.block = next(
-            block
-            for block in self.get_blocks(self.sheet, self.session)
-            if item in block
-        )
+        self.blocks = self.get_blocks(self.sheet, self.session)
+        self.block = next(block for block in self.blocks if item in block)
 
     def get(self, request, **kwargs):
         self.load()
@@ -233,6 +243,76 @@ class ExerciseRunView(ContextMixin, View):
         )
 
 
+class GuidedExerciseRunView(ExerciseRunView):
+    """O aluno faz uma série por vez; a tabela fica para as correções."""
+
+    def get(self, request, **kwargs):
+        self.load()
+        step = self.get_step()
+        if step is None:
+            return self.render_form(PerformedForm(items=self.block))
+        return self.render_step(*step)
+
+    def post(self, request, **kwargs):
+        if 'set_number' not in request.POST:
+            return super().post(request, **kwargs)
+        self.load()
+        item = next(
+            item for item in self.block if item.pk == self.kwargs['pk']
+        )
+        number = request.POST['set_number']
+        # O professor pode ter mudado as séries, ou a ficha já foi concluída.
+        if self.get_step() is None or number not in map(
+            str, item.set_numbers
+        ):
+            return redirect(self.sheet.url)
+        number = int(number)
+        form = GuidedSetForm(request.POST, item=item, set_number=number)
+        if not form.is_valid():
+            return self.render_step(number, item, form)
+        record_exercises(
+            self.sheet, form.get_results(), request.user, number
+        )
+        return redirect(self.get_next_url())
+
+    def get_step(self):
+        if self.session and self.session.finished_at:
+            return None
+        return get_next_step(self.block)
+
+    def get_next_url(self):
+        """Mesmo bloco até acabar; depois, o primeiro que falta."""
+        self.load()
+        blocks = [self.block, *self.blocks]
+        step = next(filter(None, map(get_next_step, blocks)), None)
+        return step[1].url if step else self.sheet.url
+
+    def render_step(self, number, item, form=None):
+        item.last_time = get_last_time(
+            self.sheet.workout, item.exercise, self.session
+        )
+        items = [item for block in self.blocks for item in block]
+        others = [
+            block
+            for block in self.blocks
+            if block is not self.block and get_next_step(block)
+        ]
+        return render(
+            self.request,
+            'workouts/run/guided.html',
+            self.get_context_data(
+                sheet=self.sheet,
+                item=item,
+                number=number,
+                form=form or GuidedSetForm(item=item, set_number=number),
+                position=items.index(item) + 1,
+                total=len(items),
+                rest=get_rest(self.block, number, item, bool(others)),
+                is_group=len(self.block) > 1,
+            ),
+        )
+
+
 class SheetFinishView(ContextMixin, View):
     """Conclui a ficha; se faltou exercício, avisa antes."""
 
@@ -249,7 +329,7 @@ class SheetFinishView(ContextMixin, View):
             item
             for block in self.get_blocks(sheet, session)
             for item in block
-            if not item.rows
+            if not item.is_done
         ]
         return render(
             request,
@@ -329,7 +409,7 @@ class MySheetFinishView(StudentRunMixin, SheetFinishView):
     pass
 
 
-class MyExerciseView(StudentRunMixin, ExerciseRunView):
+class MyExerciseView(StudentRunMixin, GuidedExerciseRunView):
     pass
 
 

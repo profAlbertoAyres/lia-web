@@ -84,7 +84,7 @@ class OwnSheetFinishView(OwnRunMixin, run_views.SheetFinishView):
     pass
 
 
-class OwnExerciseView(OwnRunMixin, run_views.ExerciseRunView):
+class OwnExerciseView(OwnRunMixin, run_views.GuidedExerciseRunView):
     pass
 
 

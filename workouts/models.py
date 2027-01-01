@@ -2,6 +2,7 @@ from itertools import groupby
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
@@ -310,9 +311,14 @@ class SheetExercise(models.Model):
     # Mesmo número na mesma ficha: feitos em sequência (bi-set, circuito).
     group = models.PositiveSmallIntegerField(_('grupo'), null=True, blank=True)
     rest_seconds = models.PositiveSmallIntegerField(
-        _('descanso (segundos)'),
-        null=True,
-        blank=True,
+        _('descanso entre as séries (segundos)'),
+        default=60,
+        validators=[MinValueValidator(1)],
+    )
+    transition_seconds = models.PositiveSmallIntegerField(
+        _('descanso até o próximo exercício (segundos)'),
+        default=120,
+        validators=[MinValueValidator(1)],
     )
     notes = models.TextField(_('observação'), blank=True)
 

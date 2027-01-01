@@ -16,7 +16,7 @@
       <div class="exercise-edit">
         <div class="exercise-setup-sets">{% bootstrap_field form.sets placeholder='' %}</div>
         {% include 'workouts/includes/stage_formset.html' with formset=stages %}
-        <div class="exercise-edit-rest">{% bootstrap_field form.rest_seconds placeholder='' %}</div>
+        <div class="exercise-edit-rest">{% bootstrap_field form.rest_seconds placeholder='' %}{% bootstrap_field form.transition_seconds placeholder='' %}</div>
         <div class="exercise-edit-notes">{% bootstrap_field form.notes placeholder='' %}</div>
       </div>
       <div class="form-line">

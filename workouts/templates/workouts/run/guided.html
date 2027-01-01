@@ -1,0 +1,52 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 i18n %}
+
+{% block title %}{{ item.exercise }}{% endblock %}
+
+{# A página não recarrega entre as séries: sem isso, o celular não deixa o bip tocar. #}
+{% block content %}
+  <div hx-target=".app-main" hx-select=".app-main" hx-swap="outerHTML show:window:top" hx-replace-url="true" data-guided="{{ item.pk }}-{{ number }}">
+    <a class="app-link" href="{{ sheet.url }}" hx-get="{{ sheet.url }}">{% translate "Escolher outro exercício" %}</a>
+    <div class="row g-3 justify-content-center">
+      <div class="col-lg-7">
+        <section class="app-panel run-guided">
+          <p class="mb-1 text-body-secondary text-break">{% blocktranslate %}{{ sheet }} · exercício {{ position }} de {{ total }}{% endblocktranslate %}</p>
+          <div class="run-rest" data-rest hidden>
+            <p class="mb-0 fw-semibold">{% translate "Descanso" %}</p>
+            <p class="run-clock" role="timer" data-rest-clock></p>
+            <p class="mb-0 fw-semibold text-body-secondary">{% translate "A seguir" %}</p>
+          </div>
+          <h1 class="h3 fw-bold mb-2 text-break" tabindex="-1">{{ item.exercise }}</h1>
+          <p class="run-set">
+            <span>{% blocktranslate with total=item.set_numbers|length %}Série {{ number }} de {{ total }}{% endblocktranslate %}</span>
+            <span class="run-dots" aria-hidden="true">{% for set_number in item.set_numbers %}<i class="bi bi-{% if set_number in item.done_sets %}check-circle-fill{% elif set_number == number %}record-circle{% else %}circle{% endif %}"></i>{% endfor %}</span>
+          </p>
+          {% if is_group %}<p class="mb-2"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>{% translate "Faça em sequência, um depois do outro." %}</p>{% endif %}
+          {% if item.last_time %}<p class="mb-2 text-body-secondary"><strong>{% blocktranslate with date=item.last_time.date|date:'d/m' %}Última vez, em {{ date }}:{% endblocktranslate %}</strong> {{ item.last_time.lines|join:'; ' }}</p>{% endif %}
+          <form method="post" action="{{ item.url }}" hx-post="{{ item.url }}" hx-disabled-elt="find [type=submit]" data-rest-after="{{ rest }}">
+            {% csrf_token %}
+            <input type="hidden" name="set_number" value="{{ number }}">
+            {% bootstrap_form_errors form type='non_fields' %}
+            <div class="run-stages">
+              <span class="fw-semibold" aria-hidden="true">{{ item.exercise.get_measure_display }}</span><span class="fw-semibold" aria-hidden="true">{% translate "Carga (kg)" %}</span>
+              {% for section in form.get_sections %}{% for row in section.rows %}
+                {% include 'workouts/run/stepper.html' with field=row.performed %}
+                {% include 'workouts/run/stepper.html' with field=row.load %}
+              {% endfor %}{% endfor %}
+            </div>
+            <div class="form-actions" data-rest-hide>
+              <button class="btn btn-primary" type="submit">{% translate "Concluí a série" %}</button>
+            </div>
+          </form>
+          <div class="form-actions" data-rest-actions hidden>
+            <button class="btn btn-primary" type="button" data-rest-skip>{% translate "Pular descanso" %}</button>
+            <button class="btn btn-outline-primary" type="button" data-rest-add>{% translate "+15 s" %}</button>
+          </div>
+        </section>
+      </div>
+      {% include 'workouts/run/exercise_help.html' %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}{% include 'workouts/run/guided_scripts.html' %}{% endblock %}

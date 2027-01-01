@@ -1,0 +1,10 @@
+{% load i18n %}
+<div>
+  <label class="visually-hidden" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="stepper">
+    <button class="btn" type="button" data-step-by="-1" aria-label="{% translate 'Diminuir' %}"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+    {{ field }}
+    <button class="btn" type="button" data-step-by="1" aria-label="{% translate 'Aumentar' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+  </div>
+  {{ field.errors }}
+</div>

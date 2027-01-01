@@ -179,13 +179,19 @@ class SheetExerciseForm(forms.ModelForm):
 
     class Meta:
         model = SheetExercise
-        fields = ['rest_seconds', 'notes']
+        fields = ['rest_seconds', 'transition_seconds', 'notes']
         labels = {
-            'rest_seconds': _('Descanso em segundos (opcional)'),
+            'rest_seconds': _('Descanso entre as séries (segundos)'),
+            'transition_seconds': _(
+                'Descanso até o próximo exercício (segundos)'
+            ),
             'notes': _('Observação (opcional)'),
         }
         widgets = {
             'rest_seconds': forms.NumberInput(attrs={'inputmode': 'numeric'}),
+            'transition_seconds': forms.NumberInput(
+                attrs={'inputmode': 'numeric'}
+            ),
             'notes': forms.Textarea(attrs={'rows': 3}),
         }
 
@@ -354,9 +360,11 @@ class PerformedForm(forms.Form):
                 (row.set_number, row.stage): (row.performed, row.load)
                 for row in item.rows or []
             }
-            for planned in item.prescribed_sets.all():
+            for planned in self.get_planned(item):
                 key = (planned.set_number, planned.stage)
-                performed, load = rows.get(key, (planned.target, planned.load))
+                performed, load = rows.get(key) or self.get_expected(
+                    planned, rows
+                )
                 where = (
                     gettext('%(exercise)s, série %(set_number)s')
                     % {
@@ -393,6 +401,13 @@ class PerformedForm(forms.Form):
                     ),
                 )
 
+    def get_planned(self, item):
+        return item.prescribed_sets.all()
+
+    def get_expected(self, planned, rows):
+        """Repetições e carga que já vêm no campo."""
+        return planned.target, planned.load
+
     @staticmethod
     def get_name(item, set_number, stage):
         return f'_{item.pk}_{set_number}_{stage}'
@@ -419,7 +434,7 @@ class PerformedForm(forms.Form):
                             )
                         ],
                     }
-                    for planned in item.prescribed_sets.all()
+                    for planned in self.get_planned(item)
                 ],
             }
 
@@ -438,7 +453,7 @@ class PerformedForm(forms.Form):
                         ]
                         for field in ['performed', 'load']
                     )
-                    for planned in item.prescribed_sets.all()
+                    for planned in self.get_planned(item)
                 },
             )
             for item in self.items
@@ -455,3 +470,47 @@ class PerformedForm(forms.Form):
                     % {'exercise': item.exercise}
                 )
         return cleaned_data
+
+
+class GuidedSetForm(PerformedForm):
+    """Uma série só, com os botões de mais e menos."""
+
+    # Quanto cada toque muda, conforme a medida do exercício.
+    steps = {Measure.REPS: 1, Measure.TIME: 5, Measure.DISTANCE: 50}
+
+    def __init__(self, *args, item, set_number, **kwargs):
+        self.set_number = set_number
+        super().__init__(*args, items=[item], **kwargs)
+        for name, field in self.fields.items():
+            field.widget.attrs['data-step'] = (
+                1 if name.startswith('load') else self.steps[item.exercise.measure]
+            )
+
+    def get_planned(self, item):
+        return [
+            planned
+            for planned in super().get_planned(item)
+            if planned.set_number == self.set_number
+        ]
+
+    def get_expected(self, planned, rows):
+        """A carga mudada na série anterior vale também para esta."""
+        target, load = super().get_expected(planned, rows)
+        item = self.items[0]
+        previous = next(
+            (
+                row
+                for row in item.rows or []
+                if (row.set_number, row.stage)
+                == (self.set_number - 1, planned.stage)
+            ),
+            None,
+        )
+        if previous and previous.performed and (
+            previous.load != previous.target_load
+        ):
+            load = previous.load
+        # Carga inteira aparece sem as casas decimais.
+        if load is not None and load == int(load):
+            load = int(load)
+        return target, load
