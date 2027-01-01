@@ -1532,21 +1532,109 @@
   text-decoration: none;
 }
 
-.stage + .stage {
-  margin-top: 0.75rem;
-  padding-top: 0.25rem;
-  border-top: 1px solid var(--lia-line);
+/* Séries do exercício: cada linha é uma repetição e carga da mesma série. */
+.stage-formset {
+  --stage-columns: 1rem minmax(0, 7rem) minmax(0, 7rem) 3rem;
 }
 
-.stage-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.stage,
+.stage-labels {
+  display: grid;
+  grid-template-columns: var(--stage-columns);
+  gap: 0.5rem;
 }
 
-/* Com uma etapa só, é uma série comum. */
-.stage:only-child .stage-head {
-  display: none;
+.stage {
+  align-items: start;
+  margin-bottom: 0.5rem;
+}
+
+.stage-labels {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.stage-labels span:first-child {
+  grid-column: 2;
+}
+
+.stage-number {
+  color: var(--lia-muted);
+  font-weight: 600;
+  line-height: 3rem;
+}
+
+.stage .btn {
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  color: var(--lia-title);
+}
+
+.stage-formset [data-add-stage] {
+  margin-left: 1.5rem;
+}
+
+/* A série comum tem uma linha só: sem número e sem remover. */
+.stage:only-child > :is(.stage-number, .btn) {
+  visibility: hidden;
+}
+
+.exercise-setup,
+.exercise-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.exercise-edit,
+.set-list {
+  margin-bottom: 1rem;
+}
+
+.exercise-setup {
+  position: relative;
+  padding: 1rem;
+  border: 1px solid var(--lia-line);
+  border-radius: var(--bs-border-radius);
+}
+
+.exercise-setup-name {
+  padding-right: 3rem;
+}
+
+.exercise-setup-sets,
+.exercise-edit-rest {
+  padding-left: 1.5rem;
+}
+
+.exercise-setup-sets .form-control,
+.exercise-edit-rest .form-control {
+  max-width: 7rem;
+}
+
+.exercise-setup > [data-record-remove] {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  min-width: 3rem;
+  min-height: 3rem;
+  border: 0;
+  color: var(--lia-title);
+}
+
+.record-picker.exercise-picker .record-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Botões de baixo em uma linha; no celular, só os principais ficam presos. */
+.form-line {
+  display: contents;
+}
+
+.form-line > .btn {
+  margin: 0 0.5rem 0.5rem 0;
 }
 
 /* Execução do treino: uma linha por série, com os campos grandes. */
@@ -1594,9 +1682,31 @@
   list-style: none;
 }
 
-.set-fields + .set-fields {
-  padding-top: 1rem;
-  border-top: 1px solid var(--lia-line);
+.set-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}
+
+.set-fields {
+  padding: 1rem;
+  border: 1px solid var(--lia-line);
+  border-radius: var(--bs-border-radius);
+}
+
+.set-fields legend {
+  float: left;
+}
+
+.set-fields legend + * {
+  clear: both;
+}
+
+.sheet-exercise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 
 .app-link {
@@ -1763,8 +1873,92 @@
     gap: 1rem;
   }
 
-  .sheet-exercise > div {
+  /* Colunas fixas, para os botões ficarem alinhados entre os exercícios. */
+  .sheet-exercise-actions {
+    display: grid;
     flex: none;
+    grid-template-columns: auto 2.5rem 2.5rem 10rem;
+    margin: 0;
+  }
+
+  .sheet-exercise + .sheet-exercise {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  /* A ficha inteira em um cartão só, com um exercício por linha. */
+  .sheet-list {
+    margin-bottom: 1rem;
+    overflow: hidden;
+    background-color: var(--lia-surface);
+    border: 1px solid var(--lia-line);
+    border-radius: 0.75rem;
+  }
+
+  .sheet-list > .app-panel {
+    margin: 0 !important;
+    padding: 0.625rem 1rem;
+    border-width: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .sheet-list > .app-panel + .app-panel {
+    border-top: 1px solid var(--lia-line);
+  }
+
+  .sheet-list > .sheet-group {
+    border-left: 4px solid var(--lia-accent);
+  }
+
+  .stage-number {
+    line-height: 2.5rem;
+  }
+
+  .stage .btn {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+
+  .stage-formset {
+    --stage-columns: 1rem 7rem 7rem 2.5rem;
+  }
+
+  /* Nome, séries e cargas do exercício na mesma linha. */
+  .exercise-setup {
+    grid-template-columns: minmax(0, 1fr) 7rem auto 3rem;
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .exercise-setup-name {
+    padding: 0;
+  }
+
+  .exercise-setup-sets,
+  .exercise-edit-rest {
+    padding: 0;
+  }
+
+  .exercise-setup > [data-record-remove] {
+    position: static;
+  }
+
+  .exercise-edit {
+    grid-template-columns: 7rem auto 16rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .form-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .form-line > .btn {
+    margin: 0;
   }
 
   /* O rodapé fica no fim da tela, mesmo com pouco conteúdo. */

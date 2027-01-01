@@ -4,7 +4,7 @@
   {% if options %}
     <div class="list-group">
       {% for option in options %}
-        <button class="list-group-item list-group-item-action record-option" type="button" data-record-choose="{{ option.pk }}" data-name="{{ option.name }}" data-detail="{{ option.detail }}" data-kind="{{ option.kind }}">
+        <button class="list-group-item list-group-item-action record-option" type="button" data-record-choose="{{ option.pk }}" data-name="{{ option.name }}" data-detail="{{ option.detail }}" data-kind="{{ option.kind }}" data-kind-label="{{ option.kind_label }}">
           <span class="flex-grow-1 text-break">
             <span class="d-block fw-semibold">{{ option.name }}</span>
             <span class="d-block small text-body-secondary">{{ option.detail }}</span>

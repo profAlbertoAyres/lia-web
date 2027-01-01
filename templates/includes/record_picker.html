@@ -1,10 +1,10 @@
 {% load i18n %}
 {# Botão e janela de pesquisa do RecordPicker (core/pickers.py). Um só: tocar escolhe e fecha. Vários: marcar e "Adicionar". #}
-<div class="record-picker{% if is_invalid %} is-invalid{% endif %}" data-record-picker{% if multiple %} data-multiple{% endif %}>
-  <div class="record-list" data-record-chosen>{% for option in chosen %}{% include 'includes/record_option.html' %}{% endfor %}</div>
+<div class="record-picker{% if css_class %} {{ css_class }}{% endif %}{% if is_invalid %} is-invalid{% endif %}" data-record-picker{% if multiple %} data-multiple{% endif %}>
+  <div class="record-list" data-record-chosen>{% for option in chosen %}{% include option_template %}{% endfor %}</div>
   <button class="btn btn-outline-primary record-open" type="button" id="{{ id }}" data-record-open aria-label="{{ button }}"{% if described_by %} aria-describedby="{{ described_by }}"{% endif %}{% if chosen and not multiple %} hidden{% endif %}><i class="bi bi-search me-2" aria-hidden="true"></i>{{ button }}</button>
   {% if multiple %}<button class="btn btn-outline-danger" type="button" data-record-clear{% if chosen|length < 2 %} hidden{% endif %}>{% translate "Remover todos" %}</button>{% endif %}
-  <template>{% include 'includes/record_option.html' with option=None %}</template>
+  <template>{% include option_template with option=mold %}</template>
   <div class="modal fade record-modal" id="{{ id }}-modal" tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
       <div class="modal-content">

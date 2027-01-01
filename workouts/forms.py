@@ -174,63 +174,6 @@ def sets_field():
     )
 
 
-class SheetExercisesAddForm(forms.Form):
-    """Vários exercícios de uma vez, com as mesmas séries e a mesma meta.
-
-    Há uma meta para cada medida: só vale a dos exercícios escolhidos.
-    """
-
-    exercises = forms.ModelMultipleChoiceField(
-        label=_('Exercícios'),
-        queryset=Exercise.objects.none(),
-        widget=RecordPicker(
-            'exercise_search',
-            _('Escolher exercícios'),
-            _('Nome ou grupo muscular'),
-            multiple=True,
-        ),
-    )
-    sets = sets_field()
-
-    def __init__(self, *args, teacher, search_url=None, **kwargs):
-        """Sem professor, só a biblioteca comum."""
-        super().__init__(*args, **kwargs)
-        if search_url:
-            self.fields['exercises'].widget.url_name = search_url
-        self.fields['exercises'].queryset = Exercise.objects.available_to(
-            teacher
-        ).select_related('muscle_group')
-        for measure in Measure:
-            self.fields[measure.value] = forms.IntegerField(
-                label=measure.label,
-                min_value=1,
-                max_value=99999,
-                required=False,
-                widget=forms.NumberInput(attrs={'inputmode': 'numeric'}),
-            )
-
-    @property
-    def targets(self):
-        return [(measure.value, self[measure.value]) for measure in Measure]
-
-    def clean(self):
-        data = super().clean()
-        for measure in {item.measure for item in data.get('exercises', [])}:
-            if measure not in self.errors and data.get(measure) is None:
-                self.add_error(
-                    measure, self.fields[measure].error_messages['required']
-                )
-        return data
-
-    def get_exercises(self):
-        """Na ordem em que foram escolhidos."""
-        by_key = {str(item.pk): item for item in self.cleaned_data['exercises']}
-        return [
-            by_key[key]
-            for key in dict.fromkeys(self.data.getlist('exercises'))
-        ]
-
-
 class SheetExerciseForm(forms.ModelForm):
     sets = sets_field()
 
@@ -291,13 +234,110 @@ StageFormSet = forms.formset_factory(
 )
 
 
-def build_stage_formset(exercise, stages, prefix, data=None):
+def build_stage_formset(measure_label, stages, prefix, data=None):
     return StageFormSet(
         data,
         prefix=prefix,
         initial=[{'target': target, 'load': load} for target, load in stages],
-        form_kwargs={'measure_label': exercise.get_measure_display()},
+        form_kwargs={'measure_label': measure_label},
     )
+
+
+class SetCountForm(forms.Form):
+    sets = sets_field()
+
+
+class ExerciseSetup:
+    """Séries e etapas de um exercício que está entrando na ficha."""
+
+    def __init__(self, key, measure_label, data=None):
+        prefix = f'exercise{key}'
+        self.form = SetCountForm(data, prefix=prefix)
+        self.stages = build_stage_formset(
+            measure_label, [], f'{prefix}-stages', data
+        )
+
+    def is_valid(self):
+        # Valida os dois para mostrar todos os erros de uma vez.
+        return all([self.form.is_valid(), self.stages.is_valid()])
+
+
+class ExercisePicker(RecordPicker):
+    """Cada exercício escolhido já pede as séries, as repetições e a carga."""
+
+    option_template = 'workouts/includes/exercise_setup.html'
+    css_class = 'exercise-picker'
+    # O formulário troca pelos dados enviados.
+    get_setup = ExerciseSetup
+
+    def get_mold(self):
+        # O record-picker.js troca pelo número e pela medida do exercício.
+        return {'setup': ExerciseSetup('__record__', '__kind__')}
+
+    def get_chosen(self, value):
+        return [
+            {**option, 'setup': self.get_setup(option['pk'], option['kind_label'])}
+            for option in super().get_chosen(value)
+        ]
+
+
+class SheetExercisesAddForm(forms.Form):
+    """Vários exercícios de uma vez, cada um com as suas séries e cargas."""
+
+    exercises = forms.ModelMultipleChoiceField(
+        label=_('Exercícios'),
+        queryset=Exercise.objects.none(),
+        widget=ExercisePicker(
+            'exercise_search',
+            _('Escolher exercícios'),
+            _('Nome ou grupo muscular'),
+            multiple=True,
+        ),
+    )
+
+    def __init__(self, *args, teacher, search_url=None, **kwargs):
+        """Sem professor, só a biblioteca comum."""
+        super().__init__(*args, **kwargs)
+        self.setups = {}
+        field = self.fields['exercises']
+        field.queryset = Exercise.objects.available_to(teacher).select_related(
+            'muscle_group'
+        )
+        field.widget.get_setup = self.get_setup
+        if search_url:
+            field.widget.url_name = search_url
+
+    def get_setup(self, key, measure_label):
+        if key not in self.setups:
+            self.setups[key] = ExerciseSetup(
+                key, measure_label, self.data if self.is_bound else None
+            )
+        return self.setups[key]
+
+    def clean(self):
+        data = super().clean()
+        setups = [
+            self.get_setup(item.pk, item.get_measure_display())
+            for item in data.get('exercises', [])
+        ]
+        if not all([setup.is_valid() for setup in setups]):
+            raise forms.ValidationError(
+                gettext('Confira as séries e as cargas dos exercícios.')
+            )
+        return data
+
+    def get_items(self):
+        """Exercício, quantidade de séries e etapas, na ordem da escolha."""
+        by_key = {item.pk: item for item in self.cleaned_data['exercises']}
+        keys = dict.fromkeys(map(int, self.data.getlist('exercises')))
+        return [
+            (
+                by_key[key],
+                self.setups[key].form.cleaned_data['sets'],
+                self.setups[key].stages.get_stages(),
+            )
+            for key in keys
+        ]
 
 
 class PerformedForm(forms.Form):

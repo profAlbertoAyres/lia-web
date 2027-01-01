@@ -14,10 +14,15 @@
       <p class="mb-0"><a class="text-break" href="{% url 'student_detail' workout.link_id %}">{{ workout.link.student }}</a></p>
       <p class="mb-0 text-body-secondary">{{ workout.start_date|date:'d/m/Y' }} a {{ workout.end_date|date:'d/m/Y' }}</p>
     {% endif %}
-    <a class="btn btn-outline-primary mt-3" href="{% url view.url_prefix|add:'workout_update' workout.pk %}">{% if workout.is_template or view.is_own %}{% translate "Mudar nome" %}{% else %}{% translate "Mudar nome ou datas" %}{% endif %}</a>
   </div>
 
-  <h2 class="h5 fw-bold mb-3">{% translate "Fichas" %}</h2>
+  <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h5 fw-bold mb-0">{% translate "Fichas" %}</h2>
+    <form method="post" action="{% url view.url_prefix|add:'sheet_create' workout.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{% translate "Nova ficha" %}</button>
+    </form>
+  </div>
   {% if sheets %}
     <div class="list-group mb-3">
       {% for sheet in sheets %}
@@ -33,12 +38,8 @@
   {% else %}
     <p>{% translate "Nenhuma ficha." %}</p>
   {% endif %}
-  <form class="mb-4" method="post" action="{% url view.url_prefix|add:'sheet_create' workout.pk %}">
-    {% csrf_token %}
-    <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{% translate "Nova ficha" %}</button>
-  </form>
-
   <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{% url view.url_prefix|add:'workout_update' workout.pk %}">{% if workout.is_template or view.is_own %}{% translate "Mudar nome" %}{% else %}{% translate "Mudar nome ou datas" %}{% endif %}</a>
     {% if view.is_own %}
       {# O treino próprio não é copiado de nem para outro treino. #}
     {% elif workout.is_template %}
@@ -47,6 +48,6 @@
       <a class="btn btn-outline-primary" href="{% url 'workout_create' %}?source={{ workout.pk }}">{% translate "Copiar para outro treino" %}</a>
       <a class="btn btn-outline-primary" href="{% url 'workout_template_create' %}?source={{ workout.pk }}">{% translate "Salvar como modelo" %}</a>
     {% endif %}
-    <a class="btn btn-outline-danger" href="{% url view.url_prefix|add:'workout_delete' workout.pk %}">{% translate "Excluir treino" %}</a>
+    <a class="btn btn-outline-danger ms-lg-auto" href="{% url view.url_prefix|add:'workout_delete' workout.pk %}">{% translate "Excluir treino" %}</a>
   </div>
 {% endblock %}

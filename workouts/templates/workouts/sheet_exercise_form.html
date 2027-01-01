@@ -13,20 +13,22 @@
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
-      <div class="row gx-4">
-        <div class="col-lg-3">{% bootstrap_field form.sets placeholder='' %}</div>
-        <div class="col-lg-9">{% include 'workouts/includes/stage_formset.html' with formset=stages %}</div>
-        <div class="col-lg-3">{% bootstrap_field form.rest_seconds placeholder='' %}</div>
-        <div class="col-lg-9">{% bootstrap_field form.notes placeholder='' %}</div>
+      <div class="exercise-edit">
+        <div class="exercise-setup-sets">{% bootstrap_field form.sets placeholder='' %}</div>
+        {% include 'workouts/includes/stage_formset.html' with formset=stages %}
+        <div class="exercise-edit-rest">{% bootstrap_field form.rest_seconds placeholder='' %}</div>
+        <div class="exercise-edit-notes">{% bootstrap_field form.notes placeholder='' %}</div>
       </div>
-      <div class="form-actions">
-        <button class="btn btn-primary" type="submit">{% translate "Salvar exercício" %}</button>
-        <a class="btn btn-outline-danger" href="{% url view.url_prefix|add:'sheet_detail' item.sheet_id %}">{% translate "Cancelar" %}</a>
+      <div class="form-line">
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">{% translate "Salvar exercício" %}</button>
+          <a class="btn btn-outline-danger" href="{% url view.url_prefix|add:'sheet_detail' item.sheet_id %}">{% translate "Cancelar" %}</a>
+        </div>
+        {# Depois do principal: a tecla Enter usa o primeiro botão. #}
+        <button class="btn btn-outline-primary" type="submit" name="adjust" value="1">{% translate "Salvar e ajustar cada série" %}</button>
+        <a class="btn btn-outline-danger ms-lg-auto" href="{% url view.url_prefix|add:'sheet_exercise_delete' item.pk %}">{% translate "Tirar da ficha" %}</a>
       </div>
-      {# Depois do principal: a tecla Enter usa o primeiro botão. #}
-      <button class="btn btn-outline-primary my-2" type="submit" name="adjust" value="1">{% translate "Salvar e ajustar cada série" %}</button>
     </form>
-    <a class="app-link link-danger" href="{% url view.url_prefix|add:'sheet_exercise_delete' item.pk %}">{% translate "Tirar da ficha" %}</a>
   </div>
 {% endblock %}
 

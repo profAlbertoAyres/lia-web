@@ -26,8 +26,12 @@
       box.dispatchEvent(new CustomEvent('record:change', { bubbles: true }));
     };
 
-    const add = ({ recordChoose: id, name, detail, kind }) => {
+    const add = ({ recordChoose: id, name, detail, kind, kindLabel }) => {
       const item = template.content.firstElementChild.cloneNode(true);
+      // O molde com campos próprios usa o número e a medida do registro.
+      if (item.innerHTML.includes('__record__')) {
+        item.innerHTML = item.innerHTML.replaceAll('__record__', id).replaceAll('__kind__', kindLabel);
+      }
       item.dataset.record = id;
       item.dataset.kind = kind;
       item.querySelector('input').value = id;

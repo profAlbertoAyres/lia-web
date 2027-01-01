@@ -9,12 +9,14 @@
     <h1 class="h3 fw-bold mb-3">{% translate "Ajustar cada série" %}</h1>
     <form method="post">
       {% csrf_token %}
+      <div class="set-list">
       {% for formset in formsets %}
         <fieldset class="set-fields">
           <legend class="h6 fw-bold">{% blocktranslate with counter=forloop.counter %}Série {{ counter }}{% endblocktranslate %}</legend>
           {% include 'workouts/includes/stage_formset.html' %}
         </fieldset>
       {% endfor %}
+      </div>
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% translate "Salvar séries" %}</button>
         <a class="btn btn-outline-danger" href="{% url view.url_prefix|add:'sheet_detail' item.sheet_id %}">{% translate "Cancelar" %}</a>

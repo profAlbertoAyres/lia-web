@@ -1,10 +1,11 @@
 {% load i18n %}
-{# Uma etapa é a série comum; mais de uma, drop-set. Usa static/js/stage-formset.js. #}
-<div class="stage-formset mb-3" data-prefix="{{ formset.prefix }}" data-max="{{ formset.max_num }}">
+{# Uma linha é a série comum; mais de uma, a sequência sem descanso. Usa static/js/stage-formset.js. #}
+<div class="stage-formset" data-prefix="{{ formset.prefix }}" data-max="{{ formset.max_num }}">
   {{ formset.management_form }}
+  <div class="stage-labels" aria-hidden="true"><span>{{ formset.empty_form.target.label }}</span><span>{% translate "Carga (kg)" %}</span></div>
   <div class="stages">
     {% for form in formset %}{% include 'workouts/includes/stage.html' with number=forloop.counter %}{% endfor %}
   </div>
   <template>{% include 'workouts/includes/stage.html' with form=formset.empty_form number='' %}</template>
-  <button class="btn btn-outline-primary mt-2" type="button" data-add-stage><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{% translate "Etapa sem descanso (drop-set)" %}</button>
+  <button class="btn btn-outline-primary" type="button" data-add-stage title="{% translate 'Outra repetição e carga na mesma série, sem descanso' %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{% translate "Sequência" %}</button>
 </div>

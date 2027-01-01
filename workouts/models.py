@@ -124,6 +124,7 @@ class Exercise(models.Model):
             'name': self.name,
             'detail': detail,
             'kind': self.measure,
+            'kind_label': self.get_measure_display(),
         }
 
     def clean(self):

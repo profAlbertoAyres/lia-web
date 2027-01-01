@@ -12,12 +12,13 @@
       {% bootstrap_form_errors form type='non_fields' %}
       <div class="row gx-3">
         {% if form.link %}<div class="col-lg-6">{% bootstrap_field form.link placeholder='' %}</div>{% endif %}
+        {% if form.link and form.source %}<div class="col-lg-6">{% bootstrap_field form.source placeholder='' %}</div>{% endif %}
         <div class="col-lg-6">{% bootstrap_field form.name placeholder='' %}</div>
         {% if form.start_date %}
           <div class="col-lg-3">{% bootstrap_field form.start_date placeholder='' %}</div>
           <div class="col-lg-3">{% bootstrap_field form.end_date placeholder='' %}</div>
         {% endif %}
-        {% if form.source %}<div class="col-lg-6">{% bootstrap_field form.source placeholder='' %}</div>{% endif %}
+        {% if form.source and not form.link %}<div class="col-lg-6">{% bootstrap_field form.source placeholder='' %}</div>{% endif %}
       </div>
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% if object %}{% translate "Salvar treino" %}{% else %}{% translate "Criar e montar" %}{% endif %}</button>

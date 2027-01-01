@@ -10,22 +10,24 @@
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
-      {% bootstrap_field form.exercises %}
-      <p>{% translate "Todos entram com as mesmas séries. Depois, ajuste a carga, o descanso e o que mudar em cada um." %}</p>
-      <div class="row gx-3">
-        <div class="col-sm-6 col-lg-3">{% bootstrap_field form.sets placeholder='' %}</div>
-        {% for measure, field in form.targets %}<div class="col-sm-6 col-lg-3" data-measure="{{ measure }}">{% bootstrap_field field placeholder='' %}</div>{% endfor %}
+      <div data-setup-help hidden>
+        <p class="form-text">{% translate "A carga é opcional. Em “Sequência”, ponha outra repetição e carga na mesma série, sem descanso. Exemplo: 10 com 20 kg, 8 com 24 kg e 6 com 30 kg." %}</p>
+        <button class="btn btn-outline-primary mb-3" type="button" data-setup-repeat hidden><i class="bi bi-copy me-2" aria-hidden="true"></i>{% translate "Repetir o primeiro em todos" %}</button>
       </div>
-      <div class="form-actions">
-        <button class="btn btn-primary" type="submit">{% translate "Adicionar à ficha" %}</button>
-        <a class="btn btn-outline-danger" href="{% url view.url_prefix|add:'sheet_detail' sheet.pk %}">{% translate "Cancelar" %}</a>
+      {% bootstrap_field form.exercises %}
+      <div class="form-line">
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">{% translate "Adicionar à ficha" %}</button>
+          <a class="btn btn-outline-danger" href="{% url view.url_prefix|add:'sheet_detail' sheet.pk %}">{% translate "Cancelar" %}</a>
+        </div>
+        {% if not view.is_own %}<a class="btn btn-outline-primary ms-lg-auto" href="{% url 'exercise_create' %}">{% translate "Cadastrar um exercício novo" %}</a>{% endif %}
       </div>
     </form>
-    {% if not view.is_own %}<a class="app-link" href="{% url 'exercise_create' %}">{% translate "Cadastrar um exercício novo" %}</a>{% endif %}
   </div>
 {% endblock %}
 
 {% block scripts %}
   {% include 'includes/record_picker_scripts.html' %}
-  <script src="{% static 'js/exercise-measures.js' %}"></script>
+  <script src="{% static 'js/stage-formset.js' %}"></script>
+  <script src="{% static 'js/exercise-setup.js' %}"></script>
 {% endblock %}

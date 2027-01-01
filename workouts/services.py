@@ -68,17 +68,14 @@ def save_sheet_exercise(item, set_count, stages):
 
 
 @transaction.atomic
-def add_exercises(sheet, exercises, set_count, targets):
-    """Põe os exercícios no fim da ficha, todos com as mesmas séries.
+def add_exercises(sheet, items):
+    """Põe os exercícios no fim da ficha.
 
-    `targets` traz a meta de cada medida. A carga e o descanso de cada um
-    são ajustados depois.
+    `items` traz, de cada um, o exercício, a quantidade de séries e as etapas.
     """
-    for exercise in exercises:
+    for exercise, set_count, stages in items:
         save_sheet_exercise(
-            SheetExercise(sheet=sheet, exercise=exercise),
-            set_count,
-            [(targets[exercise.measure], None)],
+            SheetExercise(sheet=sheet, exercise=exercise), set_count, stages
         )
 
 

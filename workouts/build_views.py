@@ -171,10 +171,9 @@ class SheetExercisesAddView(BuildMixin, FormView):
         return super().get_context_data(sheet=self.sheet, **kwargs)
 
     def form_valid(self, form):
-        exercises = form.get_exercises()
-        data = form.cleaned_data
-        add_exercises(self.sheet, exercises, data['sets'], data)
-        count = len(exercises)
+        items = form.get_items()
+        add_exercises(self.sheet, items)
+        count = len(items)
         messages.success(
             self.request,
             ngettext(
@@ -219,7 +218,9 @@ class SheetExerciseUpdateView(BuildMixin, View):
         return redirect(self.get_url('sheet_detail', item.sheet_id))
 
     def build_stages(self, item, stages, data=None):
-        return build_stage_formset(item.exercise, stages, 'stages', data)
+        return build_stage_formset(
+            item.exercise.get_measure_display(), stages, 'stages', data
+        )
 
     def render_forms(self, form, stages):
         item = form.instance
@@ -258,7 +259,10 @@ class SheetExerciseSetsView(BuildMixin, View):
     def build_formsets(self, item, data=None):
         return [
             build_stage_formset(
-                item.exercise, [] if data else stages, f'set{number}', data
+                item.exercise.get_measure_display(),
+                [] if data else stages,
+                f'set{number}',
+                data,
             )
             for number, stages in enumerate(item.get_sets(), 1)
         ]

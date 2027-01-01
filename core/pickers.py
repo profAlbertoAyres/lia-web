@@ -14,6 +14,9 @@ class RecordPicker(forms.Widget):
     """
 
     template_name = 'includes/record_picker.html'
+    # Como cada escolhido aparece; a subclasse pode pedir mais dados nele.
+    option_template = 'includes/record_option.html'
+    css_class = ''
 
     def __init__(
         self, url_name, button, placeholder, multiple=False, attrs=None
@@ -43,6 +46,10 @@ class RecordPicker(forms.Widget):
         }
         return [records[key].as_option() for key in keys if key in records]
 
+    def get_mold(self):
+        """Opção vazia, que o record-picker.js preenche na tela."""
+        return None
+
     def render(self, name, value, attrs=None, renderer=None):
         attrs = self.build_attrs(self.attrs, attrs)
         context = {
@@ -51,6 +58,9 @@ class RecordPicker(forms.Widget):
             'is_invalid': 'is-invalid' in attrs.get('class', ''),
             'described_by': attrs.get('aria-describedby'),
             'chosen': self.get_chosen(value),
+            'mold': self.get_mold(),
+            'option_template': self.option_template,
+            'css_class': self.css_class,
             'url_name': self.url_name,
             'button': self.button,
             'placeholder': self.placeholder,
