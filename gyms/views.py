@@ -1,58 +1,43 @@
-from urllib.parse import urlencode
-
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
-from django.utils.translation import gettext
+from django.utils.translation import gettext, ngettext
 from django.views import View
 from django.views.generic import CreateView, ListView
 
-from accounts.models import ApprovalStatus
 from core.mixins import TeacherRequiredMixin
-from core.text import fold_text, matches
+from core.views import RecordSearchView
 
-from .forms import GymForm
+from .forms import GymForm, GymJoinForm
 from .geocoding import GeocodingError, search_places
 from .models import Gym
 from .services import leave_gym, request_gym
 
 
 class MyGymListView(TeacherRequiredMixin, ListView):
-    """Academias do professor e, abaixo, as aprovadas que ele pode incluir."""
+    """Academias do professor e o botão para incluir outras."""
 
     template_name = 'gyms/my_gym_list.html'
-    context_object_name = 'gyms'
-    paginate_by = 20
+    context_object_name = 'my_gyms'
 
     def get_queryset(self):
-        self.query = self.request.GET.get('q', '').strip()
-        gyms = Gym.objects.filter(status=ApprovalStatus.APPROVED).exclude(
-            teachers=self.teacher
-        )
-        city = fold_text(self.teacher.city_display)
-        return sorted(
-            (
-                gym
-                for gym in gyms
-                if matches(self.query, gym.name, gym.address_display)
-            ),
-            # As da cidade do professor vêm primeiro.
-            key=lambda gym: (
-                fold_text(gym.city_display) != city,
-                fold_text(gym.name),
-            ),
-        )
+        return self.teacher.gyms.all()
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            query=self.query,
-            page_extra=urlencode({'q': self.query}),
             teacher=self.teacher,
-            my_gyms=self.teacher.gyms.all(),
+            form=GymJoinForm(teacher=self.teacher),
             **kwargs,
         )
+
+
+class GymSearchView(TeacherRequiredMixin, RecordSearchView):
+    """Academias que o professor pode incluir, para a janela de pesquisa."""
+
+    def get_records(self):
+        return Gym.objects.joinable_by(self.teacher)
 
 
 class GymRequestView(TeacherRequiredMixin, CreateView):
@@ -75,10 +60,23 @@ class GymRequestView(TeacherRequiredMixin, CreateView):
 class GymJoinView(TeacherRequiredMixin, View):
     http_method_names = ['post']
 
-    def post(self, request, pk):
-        gym = get_object_or_404(Gym, pk=pk, status=ApprovalStatus.APPROVED)
-        gym.teachers.add(self.teacher)
-        messages.success(request, gettext('%(gym)s incluída.') % {'gym': gym})
+    def post(self, request):
+        form = GymJoinForm(request.POST, teacher=self.teacher)
+        if form.is_valid():
+            gyms = form.cleaned_data['gyms']
+            count = len(gyms)
+            self.teacher.gyms.add(*gyms)
+            messages.success(
+                request,
+                ngettext(
+                    '%(count)s academia incluída.',
+                    '%(count)s academias incluídas.',
+                    count,
+                )
+                % {'count': count},
+            )
+        else:
+            messages.error(request, gettext('Escolha as academias na lista.'))
         return redirect('my_gyms')
 
 
