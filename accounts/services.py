@@ -20,6 +20,7 @@ from django.utils.translation import gettext
 
 from billing.services import update_per_lesson_charges
 from core.enums import Role
+from core.limits import add_hit, get_count, get_ip
 from core.subdomains import RESERVED_SUBDOMAINS
 from notifications.services import notify
 from scheduling.services import cancel_link_schedule
@@ -34,6 +35,35 @@ from .models import (
 
 EMAIL_CHANGE_SALT = 'accounts.email_change'
 UNCONFIRMED_SIGNUP_DAYS = 7
+HOURLY_LIMIT_PER_EMAIL = 5
+HOURLY_LIMIT_PER_IP = 100
+
+
+def _get_login_limits(email, request):
+    return [
+        ('login-email', email.strip().lower(), HOURLY_LIMIT_PER_EMAIL),
+        ('login-ip', get_ip(request), HOURLY_LIMIT_PER_IP),
+    ]
+
+
+def is_login_blocked(email, request):
+    """Senhas erradas demais na última hora, no site e no aplicativo."""
+    return any(
+        get_count(scope, who) >= limit
+        for scope, who, limit in _get_login_limits(email, request)
+    )
+
+
+def count_wrong_password(email, request):
+    for scope, who, _limit in _get_login_limits(email, request):
+        add_hit(scope, who)
+
+
+def count_password_reset(email, request):
+    """Conta o pedido e diz se ele ainda cabe no limite."""
+    by_ip = add_hit('password-reset-ip', get_ip(request))
+    by_email = add_hit('password-reset-email', email.strip().lower())
+    return by_ip <= HOURLY_LIMIT_PER_IP and by_email <= HOURLY_LIMIT_PER_EMAIL
 
 
 class EmailConfirmationTokenGenerator(PasswordResetTokenGenerator):

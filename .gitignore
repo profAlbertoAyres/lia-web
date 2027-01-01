@@ -63,6 +63,9 @@ Desktop.ini
 # Anexos das visitas
 /private_media/
 
+# Limites por hora e mapas
+/cache/
+
 # Bibliotecas do PDF copiadas na publicação
 /pdf_libraries/
 

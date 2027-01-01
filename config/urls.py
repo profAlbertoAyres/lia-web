@@ -16,12 +16,9 @@ Including another URLconf
 """
 from django.conf import settings
 from django.conf.urls.static import static
-from django.contrib import admin
-from django.contrib.auth.views import LoginView
 from django.urls import include, path
 from django.views.i18n import JavaScriptCatalog
 
-from accounts.forms import LoginForm
 from backoffice.payment_views import MySubscriptionView
 
 urlpatterns = [
@@ -35,14 +32,6 @@ urlpatterns = [
     path('', include('showcase.urls')),
     path('', include('assessments.urls')),
     path('', include('notifications.urls')),
-    path(
-        'accounts/login/',
-        LoginView.as_view(
-            authentication_form=LoginForm,
-            extra_context={'google_enabled': bool(settings.GOOGLE_CLIENT_ID)},
-        ),
-        name='login',
-    ),
     path('accounts/', include('django.contrib.auth.urls')),
     path(
         'subscription/',
@@ -50,7 +39,7 @@ urlpatterns = [
         name='my_subscription',
     ),
     path('backoffice/', include('backoffice.urls')),
-    path('admin/', admin.site.urls),
+    # O /admin/ do Django fica desligado: o login dele não tem limite de senhas.
     # Textos do JavaScript, no idioma da tela.
     path(
         'jsi18n/',

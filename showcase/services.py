@@ -2,7 +2,6 @@ import logging
 from smtplib import SMTPException
 
 from django.conf import settings
-from django.core.cache import cache
 from django.core.mail import EmailMessage
 from django.db import transaction
 from django.template.loader import render_to_string
@@ -10,6 +9,7 @@ from django.urls import reverse
 from django.utils.translation import gettext
 
 from core.images import clean_image, clean_logo
+from core.limits import add_hit, get_ip
 from core.subdomains import build_site_url
 from notifications.services import notify
 
@@ -65,9 +65,7 @@ def _delete_file_on_commit(file):
 
 def count_message(request):
     """Conta o envio e diz se ele ainda cabe no limite."""
-    key = f'contact:{request.META["REMOTE_ADDR"]}'
-    cache.add(key, 0, 60 * 60)
-    return cache.incr(key) <= MESSAGES_PER_HOUR
+    return add_hit('contact', get_ip(request)) <= MESSAGES_PER_HOUR
 
 
 def receive_message(message, request):

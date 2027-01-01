@@ -104,6 +104,18 @@ DATABASES = {
 }
 
 
+# Cache em arquivo, comum a todos os processos: limites por hora e mapas.
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': env('CACHE_DIR', default=str(BASE_DIR / 'cache')),
+        # O padrão é 300: ao encher, apagaria contagens ainda válidas.
+        'OPTIONS': {'MAX_ENTRIES': 10_000},
+    },
+}
+
+
 # Identifica o site na busca de endereços do OpenStreetMap, que exige isso.
 GEOCODING_USER_AGENT = env('GEOCODING_USER_AGENT', default='django-site/1.0')
 

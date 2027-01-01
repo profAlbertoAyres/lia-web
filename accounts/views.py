@@ -6,10 +6,13 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import (
+    LoginView,
     PasswordChangeView,
     PasswordResetConfirmView,
+    PasswordResetView,
 )
 from django.contrib.messages.views import SuccessMessageMixin
+from django.core.exceptions import NON_FIELD_ERRORS
 from django.db import transaction
 from django.db.models import Prefetch
 from django.http import Http404
@@ -48,6 +51,8 @@ from .forms import (
     EmailChangeForm,
     EmailConfirmationResendForm,
     InviteRejectionForm,
+    LoginForm,
+    PasswordRecoveryForm,
     PersonForm,
     RejectionForm,
     SignupEmailForm,
@@ -77,11 +82,14 @@ from .services import (
     confirm_student,
     confirm_teacher_email,
     confirm_with_google,
+    count_password_reset,
+    count_wrong_password,
     delete_unconfirmed_signups,
     end_link,
     get_teacher_to_confirm,
     get_unconfirmed_students,
     invite_student,
+    is_login_blocked,
     is_signup_only,
     notify_request,
     read_email_change_token,
@@ -168,6 +176,46 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             .filter(status__in=[LessonStatus.CONFIRMED, LessonStatus.MISSED])
             .select_related('link__teacher__user', 'link__student__user')
         )
+
+
+class AccountLoginView(LoginView):
+    """Login com limite de senhas erradas por hora."""
+
+    authentication_form = LoginForm
+    extra_context = {'google_enabled': bool(settings.GOOGLE_CLIENT_ID)}
+
+    def post(self, request, *args, **kwargs):
+        if is_login_blocked(request.POST.get('username', ''), request):
+            messages.warning(
+                request,
+                gettext(
+                    'Houve muitas senhas erradas em pouco tempo. '
+                    'Tente de novo daqui a uma hora.'
+                ),
+            )
+            return redirect(request.get_full_path())
+        return super().post(request, *args, **kwargs)
+
+    def form_invalid(self, form):
+        if form.has_error(NON_FIELD_ERRORS, 'invalid_login'):
+            count_wrong_password(form.cleaned_data['username'], self.request)
+        return super().form_invalid(form)
+
+
+class PasswordRecoveryView(PasswordResetView):
+    form_class = PasswordRecoveryForm
+
+    def form_valid(self, form):
+        if not count_password_reset(form.cleaned_data['email'], self.request):
+            form.add_error(
+                None,
+                gettext(
+                    'Houve muitos pedidos em pouco tempo. '
+                    'Tente de novo daqui a uma hora.'
+                ),
+            )
+            return self.form_invalid(form)
+        return super().form_valid(form)
 
 
 class SignupCleanupMixin:
