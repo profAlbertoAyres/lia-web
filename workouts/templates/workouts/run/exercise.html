@@ -4,7 +4,8 @@
 {% block title %}{{ form.items.0.exercise }}{% endblock %}
 
 {% block content %}
-  <a class="app-link text-break" href="{% url 'my_sheet' sheet.pk %}">Voltar para {{ sheet }}</a>
+  <a class="app-link text-break" href="{{ sheet.url }}">Voltar para {{ sheet }}</a>
+  {% if student %}<p class="mb-2 text-body-secondary">Anotando por {{ student }}</p>{% endif %}
   <form method="post">
     {% csrf_token %}
     {% bootstrap_form_errors form type='non_fields' %}
@@ -26,7 +27,7 @@
                   <div><label class="visually-hidden" for="{{ row.load.id_for_label }}">{{ row.load.label }}</label>{{ row.load }}{{ row.load.errors }}</div>
                 {% endfor %}
               </div>
-              <p class="form-text mb-0">Mude só o que fez diferente. Se não fez uma série, deixe 0.</p>
+              <p class="form-text mb-0">{% if student %}Mude só o que o aluno fez diferente. Série não feita fica com 0.{% else %}Mude só o que fez diferente. Se não fez uma série, deixe 0.{% endif %}</p>
             </section>
           </div>
           {% if item.exercise.video_url or item.exercise.instructions or item.notes %}
@@ -43,7 +44,7 @@
     {% endfor %}
     <div class="form-actions">
       <button class="btn btn-primary" type="submit">{% if is_done %}Salvar correção{% else %}Concluir exercício{% endif %}</button>
-      {% if is_done %}<button class="btn btn-outline-danger" type="submit" name="undo" value="1" formnovalidate>Não fiz</button>{% endif %}
+      {% if is_done %}<button class="btn btn-outline-danger" type="submit" name="undo" value="1" formnovalidate>{% if student %}Não fez{% else %}Não fiz{% endif %}</button>{% endif %}
     </div>
   </form>
 {% endblock %}

@@ -53,5 +53,13 @@
       </div>
       {% include 'workouts/includes/workout_rows.html' %}
     </section>
+    <section class="mt-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0">Treinos feitos</h2>
+        <a class="btn btn-outline-primary" href="{% url 'student_workout' link.pk %}">Anotar treino</a>
+      </div>
+      {% include 'workouts/run/session_rows.html' %}
+      {% if sessions %}<a class="app-link" href="{% url 'student_sessions' link.pk %}">Ver todos</a>{% endif %}
+    </section>
   {% endif %}
 {% endblock %}

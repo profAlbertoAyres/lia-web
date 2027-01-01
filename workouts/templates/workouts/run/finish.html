@@ -8,13 +8,13 @@
     {% if missing %}
       <p>Falt{{ missing|length|pluralize:'a,am' }} {{ missing|length }} exercício{{ missing|length|pluralize }}:</p>
       <ul>{% for item in missing %}<li class="text-break">{{ item.exercise }}</li>{% endfor %}</ul>
-      <p>Seu professor verá o que ficou sem fazer.</p>
+      {% if not student %}<p>Seu professor verá o que ficou sem fazer.</p>{% endif %}
     {% endif %}
     <form method="post">
       {% csrf_token %}
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">Concluir treino</button>
-        <a class="btn btn-outline-primary" href="{% url 'my_sheet' sheet.pk %}">Voltar</a>
+        <a class="btn btn-outline-primary" href="{{ sheet.url }}">Voltar</a>
       </div>
     </form>
   </div>

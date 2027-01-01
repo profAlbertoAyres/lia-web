@@ -25,6 +25,8 @@ from core.mixins import StudentRequiredMixin, TeacherRequiredMixin
 from core.navigation import build_navigation, get_current_area
 from core.subdomains import build_site_url, build_tenant_url
 from core.text import fold_text, matches, only_digits
+from workouts.models import WorkoutSession
+from workouts.reminders import get_expiring_workouts, notify_workout_ends
 
 from .forms import (
     AccountForm,
@@ -86,6 +88,10 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 .select_related('student__user', 'modality')
                 .order_by('pk')
             )
+            notify_workout_ends(self.request.user.teacher_profile)
+            context['expiring_workouts'] = get_expiring_workouts(
+                self.request.user.teacher_profile
+            )[:5]
             context['requests_count'] = requests.count()
             context['requests'] = requests[:5]
             context['teacher_summary'] = build_teacher_summary(
@@ -526,8 +532,17 @@ class StudentDetailView(StudentLinkMixin, DetailView):
         )
 
     def get_context_data(self, **kwargs):
+        sessions = WorkoutSession.objects.for_teacher(self.teacher).filter(
+            link=self.object
+        )[:3]
+        for session in sessions:
+            session.url = reverse(
+                'student_session', args=[self.object.pk, session.pk]
+            )
         return super().get_context_data(
-            workouts=self.object.workouts.order_by('-start_date'), **kwargs
+            workouts=self.object.workouts.order_by('-start_date'),
+            sessions=sessions,
+            **kwargs,
         )
 
 

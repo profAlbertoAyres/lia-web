@@ -37,7 +37,15 @@
       <section class="col-md-6">
         <div class="app-panel h-100">
           <h2 class="h5 fw-bold"><i class="bi bi-clipboard2-check me-2" aria-hidden="true"></i>Treinos perto de vencer</h2>
-          <p class="mb-0">Nenhum treino perto de vencer.</p>
+          {% if expiring_workouts %}
+            <ul class="app-list list-unstyled mb-0">
+              {% for workout in expiring_workouts %}
+                <li><a class="fw-semibold" href="{% url 'workout_detail' workout.pk %}">{{ workout.link.student }}</a><span class="text-body-secondary">{{ workout.end_date|date:'d/m' }}</span></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="mb-0">Nenhum treino perto de vencer.</p>
+          {% endif %}
         </div>
       </section>
       <section class="col-md-6">

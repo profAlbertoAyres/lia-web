@@ -1,5 +1,6 @@
-"""Execução do treino pelo aluno."""
+"""Execução do treino."""
 import datetime
+from itertools import groupby
 
 from django.db import transaction
 from django.db.models import Count, Max
@@ -7,14 +8,19 @@ from django.utils import timezone
 
 from accounts.models import LinkStatus, TeacherStudent
 
-from .models import PerformedSet, Workout, WorkoutSession, describe_sets
+from .models import (
+    PerformedSet,
+    Workout,
+    WorkoutSession,
+    describe_sets,
+    describe_stage,
+)
 
 
-def get_current_workouts(student):
+def get_current_workouts(links):
     """O treino em uso com cada professor: o ativo ou, sem ele, o vencido."""
     links = (
-        TeacherStudent.objects.for_student(student)
-        .filter(status=LinkStatus.APPROVED)
+        links.filter(status=LinkStatus.APPROVED)
         .select_related('teacher__user')
         .order_by('teacher__user__name', 'pk')
     )
@@ -110,6 +116,36 @@ def get_last_time(link, exercise, session=None):
         'date': last.session.started_at,
         'lines': describe_performed(list(same)),
     }
+
+
+def compare_session(session):
+    """Planejado e feito, série por série, na ordem da ficha."""
+    rows = session.performed_sets.select_related('exercise')
+    exercises = []
+    for _, group in groupby(rows, key=lambda row: row.exercise_order):
+        group = list(group)
+        exercises.append({
+            'exercise': group[0].exercise,
+            'done': any(row.performed for row in group),
+            'sets': [
+                {
+                    'number': row.set_number,
+                    'stage': row.stage,
+                    'planned': describe_stage(
+                        row.measure, row.target, row.target_load
+                    ),
+                    'performed': describe_stage(
+                        row.measure, row.performed, row.load
+                    )
+                    if row.performed
+                    else 'Não fez',
+                    'is_different': (row.performed, row.load)
+                    != (row.target, row.target_load),
+                }
+                for row in group
+            ],
+        })
+    return exercises
 
 
 @transaction.atomic

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import student_views, views
+from . import run_views, views
 
 urlpatterns = [
     path('exercises/', views.ExerciseListView.as_view(), name='exercises'),
@@ -101,22 +101,62 @@ urlpatterns = [
     ),
     path(
         'my-workout/',
-        student_views.MyWorkoutView.as_view(),
+        run_views.MyWorkoutView.as_view(),
         name='my_workout',
     ),
     path(
-        'my-workout/<int:pk>/',
-        student_views.SheetRunView.as_view(),
+        'my-workout/sheets/<int:pk>/',
+        run_views.MySheetView.as_view(),
         name='my_sheet',
     ),
     path(
-        'my-workout/<int:pk>/finish/',
-        student_views.SheetFinishView.as_view(),
+        'my-workout/sheets/<int:pk>/finish/',
+        run_views.MySheetFinishView.as_view(),
         name='my_sheet_finish',
     ),
     path(
         'my-workout/exercises/<int:pk>/',
-        student_views.ExerciseRunView.as_view(),
+        run_views.MyExerciseView.as_view(),
         name='my_exercise',
+    ),
+    path(
+        'my-workout/history/',
+        run_views.MySessionListView.as_view(),
+        name='my_sessions',
+    ),
+    path(
+        'my-workout/history/<int:pk>/',
+        run_views.MySessionView.as_view(),
+        name='my_session',
+    ),
+    path(
+        'students/<int:link_pk>/workout/',
+        run_views.StudentWorkoutView.as_view(),
+        name='student_workout',
+    ),
+    path(
+        'students/<int:link_pk>/workout/sheets/<int:pk>/',
+        run_views.StudentSheetView.as_view(),
+        name='student_sheet',
+    ),
+    path(
+        'students/<int:link_pk>/workout/sheets/<int:pk>/finish/',
+        run_views.StudentSheetFinishView.as_view(),
+        name='student_sheet_finish',
+    ),
+    path(
+        'students/<int:link_pk>/workout/exercises/<int:pk>/',
+        run_views.StudentExerciseView.as_view(),
+        name='student_exercise',
+    ),
+    path(
+        'students/<int:link_pk>/workout/history/',
+        run_views.StudentSessionListView.as_view(),
+        name='student_sessions',
+    ),
+    path(
+        'students/<int:link_pk>/workout/history/<int:pk>/',
+        run_views.StudentSessionView.as_view(),
+        name='student_session',
     ),
 ]

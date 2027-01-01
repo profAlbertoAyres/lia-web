@@ -42,7 +42,7 @@ def describe_sets(measure, sets):
     (quantidade, carga).
     """
     texts = {
-        number: ' + '.join(_describe_stage(measure, *stage) for stage in stages)
+        number: ' + '.join(describe_stage(measure, *stage) for stage in stages)
         for number, stages in sets.items()
     }
     if len(texts) > 1 and len(set(texts.values())) == 1:
@@ -50,7 +50,7 @@ def describe_sets(measure, sets):
     return [f'Série {number}: {text}' for number, text in texts.items()]
 
 
-def _describe_stage(measure, amount, load):
+def describe_stage(measure, amount, load):
     units = {
         Measure.REPS: 'repetição' if amount == 1 else 'repetições',
         Measure.TIME: 's',
