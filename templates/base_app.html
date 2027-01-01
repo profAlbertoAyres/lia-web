@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load django_bootstrap5 i18n navigation static %}
+{% load i18n navigation static %}
 
 {# Telas internas. Celular: barra embaixo e painel "Mais". Computador: menu lateral e barra de título. #}
 {% block page %}
@@ -22,7 +22,7 @@
       </header>
       {% include 'includes/app_header.html' %}
       <main class="app-main">
-        {% bootstrap_messages %}
+        {% include 'includes/toasts.html' %}
         {% if nav.is_read_only %}<div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" role="note"><span>{% translate "Sua assinatura está em atraso. Você pode consultar tudo, mas não criar nem alterar." %}</span><a class="btn btn-primary" href="{% url 'my_subscription' %}">{% translate "Ver assinatura" %}</a></div>{% endif %}
         {% block content %}{% endblock %}
       </main>
@@ -47,3 +47,5 @@
     </div>
   </div>
 {% endblock %}
+
+{% block app_scripts %}<script src="{% static 'js/toasts.js' %}"></script>{% endblock %}

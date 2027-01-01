@@ -79,9 +79,9 @@
     </div>
   {% else %}
     {% if user.teacher_profile.status == 'pending' %}
-      <div class="alert alert-light" role="note">{% translate "Seu pedido para ser professor está em análise." %}</div>
+      <div class="alert alert-info" role="note">{% translate "Seu pedido para ser professor está em análise." %}</div>
     {% elif user.teacher_profile.status == 'rejected' %}
-      <div class="alert alert-light" role="note">{% blocktranslate with rejection_reason=user.teacher_profile.rejection_reason %}Seu pedido para ser professor foi recusado. Motivo: {{ rejection_reason }}{% endblocktranslate %}</div>
+      <div class="alert alert-info" role="note">{% blocktranslate with rejection_reason=user.teacher_profile.rejection_reason %}Seu pedido para ser professor foi recusado. Motivo: {{ rejection_reason }}{% endblocktranslate %}</div>
     {% endif %}
     {% if needs_teacher and not invites %}
       <section class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">

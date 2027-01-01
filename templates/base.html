@@ -15,6 +15,7 @@
 <body{% if page_theme %} class="page-theme"{% endif %}>
 {% block page %}{% endblock %}
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+{% block app_scripts %}{% endblock %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

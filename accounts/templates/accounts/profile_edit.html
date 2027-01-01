@@ -6,7 +6,7 @@
 {% block content %}
   <h1 class="app-page-title h3 fw-bold mb-3">{% translate "Editar perfil" %}</h1>
   {% if not accepts_students %}
-    <div class="alert alert-warning" role="note"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>{% translate "Você ainda não recebe alunos: falta marcar a modalidade e o atendimento em" %} <a class="alert-link" href="{% url 'my_page' %}">{% translate "Minha página" %}</a>.</div>
+    <div class="alert alert-warning" role="note">{% translate "Você ainda não recebe alunos: falta marcar a modalidade e o atendimento em" %} <a class="alert-link" href="{% url 'my_page' %}">{% translate "Minha página" %}</a>.</div>
   {% endif %}
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}

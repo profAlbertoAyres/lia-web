@@ -8,7 +8,7 @@
     <p class="mb-1 text-body-secondary text-break">{{ item.sheet.workout }} · {{ item.sheet }}</p>
     <h1 class="h3 fw-bold mb-3 text-break">{{ item.exercise }}</h1>
     {% if has_different_sets %}
-      <div class="alert alert-light" role="note">{% translate "As séries deste exercício são diferentes entre si. Mudar a meta ou a carga aqui deixa todas iguais." %}</div>
+      <div class="alert alert-info" role="note">{% translate "As séries deste exercício são diferentes entre si. Mudar a meta ou a carga aqui deixa todas iguais." %}</div>
     {% endif %}
     <form method="post">
       {% csrf_token %}

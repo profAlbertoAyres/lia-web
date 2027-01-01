@@ -9,7 +9,7 @@
   {% if access and not access.can_schedule %}
     <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" role="note"><span>{% translate "Aluno bloqueado por atraso:" %} {% if access.can_train %}{% translate "não marca aula." %}{% else %}{% translate "não marca aula nem treina." %}{% endif %}</span><a class="btn btn-primary" href="{% url 'billing_release' link.pk %}">{% translate "Liberar até uma data" %}</a></div>
   {% elif release %}
-    <div class="alert alert-light d-flex flex-wrap align-items-center justify-content-between gap-2" role="note"><span>{% blocktranslate with until=release.until|date:'d/m/Y' %}Liberado até {{ until }}.{% endblocktranslate %}</span><a class="btn btn-outline-primary" href="{% url 'billing_release' link.pk %}">{% translate "Mudar" %}</a></div>
+    <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2" role="note"><span>{% blocktranslate with until=release.until|date:'d/m/Y' %}Liberado até {{ until }}.{% endblocktranslate %}</span><a class="btn btn-outline-primary" href="{% url 'billing_release' link.pk %}">{% translate "Mudar" %}</a></div>
   {% endif %}
 
   {% if is_active %}

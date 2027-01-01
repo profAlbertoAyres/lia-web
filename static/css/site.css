@@ -94,6 +94,96 @@
   color: #1877f2;
 }
 
+/* Mensagens: alertas na página e avisos no canto da tela. O ícone vem daqui. */
+.alert-success,
+.toast-success {
+  --msg-color: #2f6b2a;
+  --msg-bg: #e6f0e0;
+  --msg-border: #a9c79e;
+  --msg-icon: "\f26a";
+}
+
+.alert-info,
+.toast-info {
+  --msg-color: #2b5d7d;
+  --msg-bg: #e6eff5;
+  --msg-border: #a8c4d6;
+  --msg-icon: "\f430";
+}
+
+.alert-warning,
+.toast-warning {
+  --msg-color: #8a5a00;
+  --msg-bg: #fdf0cf;
+  --msg-border: #e2c37a;
+  --msg-icon: "\f33a";
+}
+
+.alert-danger,
+.toast-error {
+  --msg-color: #a12622;
+  --msg-bg: #fbe6e3;
+  --msg-border: #e3aaa4;
+  --msg-icon: "\f622";
+}
+
+.alert::before,
+.toast-body::before {
+  position: absolute;
+  left: 1rem;
+  color: var(--msg-color);
+  font-family: "bootstrap-icons";
+  line-height: 1.5;
+  content: var(--msg-icon);
+}
+
+.alert {
+  --bs-alert-bg: var(--msg-bg);
+  --bs-alert-border-color: var(--msg-border);
+  --bs-alert-color: #2b2433;
+  --bs-alert-link-color: var(--msg-color);
+  padding-left: 2.75rem;
+}
+
+/* Abaixo da barra de título no computador; no alto da tela no celular. */
+.app-toasts {
+  position: fixed;
+  top: calc(0.75rem + env(safe-area-inset-top));
+  right: 0.75rem;
+  left: 0.75rem;
+  z-index: 1090;
+  width: auto;
+}
+
+.app-toasts .toast {
+  --bs-toast-bg: #fff;
+  --bs-toast-color: #2b2433;
+  --bs-toast-border-color: var(--msg-border);
+  width: 100%;
+  max-width: 26rem;
+  margin-left: auto;
+  border-bottom: 3px solid var(--msg-color);
+}
+
+.app-toasts .toast-body {
+  position: relative;
+  padding: 0.85rem 0.5rem 0.85rem 2.75rem;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+/* O aviso é sempre claro, também no painel escuro do professor. */
+.app-toasts .btn-close {
+  filter: none;
+}
+
+@media (min-width: 992px) {
+  .app-toasts {
+    top: 5rem;
+    right: 1.5rem;
+  }
+}
+
 /* A verificação contra robôs trabalha escondida. */
 altcha-widget {
   display: none;
