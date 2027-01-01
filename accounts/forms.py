@@ -275,13 +275,6 @@ class UserPhotoForm(forms.ModelForm):
         model = User
         fields = ['photo']
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Lido por static/js/photo-resize.js.
-        self.fields['photo'].widget.attrs['data-max-bytes'] = (
-            self.MAX_PHOTO_BYTES
-        )
-
     def clean_photo(self):
         photo = self.cleaned_data['photo']
         if (
@@ -306,7 +299,10 @@ class TeacherProfileForm(forms.ModelForm):
         ]
         widgets = {
             'bio': forms.Textarea(attrs={'rows': 4}),
-            'modalities': forms.CheckboxSelectMultiple,
+            # Classe do Bootstrap que esconde a caixa e deixa só o botão.
+            'modalities': forms.CheckboxSelectMultiple(
+                attrs={'class': 'btn-check'}
+            ),
         }
 
     def __init__(self, *args, **kwargs):
@@ -315,6 +311,11 @@ class TeacherProfileForm(forms.ModelForm):
         self.fields['modalities'].queryset = Modality.objects.filter(
             Q(is_active=True) | Q(teachers=self.instance)
         ).distinct()
+
+    def longest_modality(self):
+        """Letras do maior nome, que define a largura dos botões."""
+        names = self.fields['modalities'].queryset
+        return max((len(str(name)) for name in names), default=0)
 
 
 class AccountForm(UserPhotoForm):

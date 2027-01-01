@@ -5,11 +5,30 @@
 
 {% block content %}
   <h1 class="app-page-title h3 fw-bold mb-3">Editar perfil</h1>
-  <p class="text-break mb-1">Sua página: <a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a></p>
-  <p>Todos os campos são opcionais.</p>
-  {% if not has_modalities %}<div class="alert alert-warning" role="note">Marque pelo menos uma modalidade. Sem isso, você não aparece na lista para novos alunos.</div>{% endif %}
-  {% include 'accounts/includes/email_line.html' %}
-  {% if not user.student_profile %}<p><a href="{% url 'teacher_link_choice' %}">Quero ser aluno de outro professor</a></p>{% endif %}
+  <section class="page-card mb-3">
+    <div class="d-flex align-items-center gap-3">
+      {% if photo_form.photo.initial %}
+        <img class="page-card-photo" src="{{ photo_form.photo.initial.url }}" alt="">
+      {% else %}
+        <span class="page-card-photo"><i class="bi bi-person" aria-hidden="true"></i></span>
+      {% endif %}
+      <div>
+        <h2 class="page-card-label">Sua página</h2>
+        <p class="page-card-address">{{ teacher.subdomain }}<wbr>{{ domain_suffix }}</p>
+        <p class="small mb-0">Divulgue este link para receber alunos.</p>
+      </div>
+    </div>
+    <div class="page-card-actions">
+      <button class="btn page-card-copy" type="button" data-copy-link="{{ page_url }}" hidden><i class="bi bi-copy me-2" aria-hidden="true"></i><span aria-live="polite">Copiar link</span></button>
+      <button class="btn btn-outline-light d-lg-none" type="button" data-share-link="{{ page_url }}" data-share-title="{{ user.name }}" hidden><i class="bi bi-share me-2" aria-hidden="true"></i>Compartilhar</button>
+      <a class="btn btn-outline-light" href="{{ page_url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Ver página</a>
+    </div>
+  </section>
+  {% if has_modalities %}
+    <p>Só a modalidade é necessária para receber alunos. O resto é opcional.</p>
+  {% else %}
+    <div class="alert alert-warning" role="note"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Marque pelo menos uma modalidade. Sem isso, você não aparece na lista e sua página não recebe cadastros. O resto é opcional.</div>
+  {% endif %}
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     <div class="row g-3">
@@ -17,7 +36,15 @@
         <div class="app-panel h-100">
           {% include 'accounts/includes/photo_field.html' %}
           {% bootstrap_field profile_form.bio %}
-          {% bootstrap_field profile_form.modalities %}
+          <fieldset>
+            <legend class="form-label fs-6">Modalidades</legend>
+            <div class="choice-grid" style="--choice-length: {{ profile_form.longest_modality }}">
+              {% for option in profile_form.modalities %}
+                {{ option.tag }}<label class="btn btn-outline-primary" for="{{ option.id_for_label }}">{{ option.choice_label }}</label>
+              {% endfor %}
+            </div>
+            {% for error in profile_form.modalities.errors %}<p class="text-danger small mt-2 mb-0" role="alert">{{ error }}</p>{% endfor %}
+          </fieldset>
         </div>
       </div>
       <div class="col-lg-6">
@@ -35,6 +62,26 @@
       <a class="btn btn-outline-danger" href="{% url 'dashboard' %}">Cancelar</a>
     </div>
   </form>
+  <section class="app-panel mt-3">
+    <h2 class="h5 fw-bold mb-3">Sua conta</h2>
+    <div class="account-rows">
+      <div class="account-row">
+        <i class="bi bi-envelope" aria-hidden="true"></i>
+        <div><h3>E-mail</h3><p class="text-break">{{ user.email }}</p></div>
+        <a class="btn btn-outline-primary" href="{% url 'email_change' %}">Trocar e-mail</a>
+      </div>
+      {% if not user.student_profile %}
+        <div class="account-row">
+          <i class="bi bi-person-arms-up" aria-hidden="true"></i>
+          <div><h3>Área de aluno</h3><p>Você usa esta mesma conta.</p></div>
+          <a class="btn btn-outline-primary" href="{% url 'teacher_link_choice' %}">Quero ser aluno de um professor</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'js/photo-resize.js' %}"></script>{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/photo-field.js' %}"></script>
+  <script src="{% static 'js/share-link.js' %}"></script>
+{% endblock %}

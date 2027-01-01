@@ -1,14 +1,33 @@
-{% load django_bootstrap5 %}{# Exige static/js/photo-resize.js na tela. #}
-{% if user.photo %}
-  <img class="rounded mb-3" src="{{ user.photo.url }}" alt="Sua foto atual" width="120">
-{% endif %}
-{% bootstrap_field photo_form.photo %}
-<div class="alert alert-warning" id="photo-warning" role="alert" hidden>
-  <p id="photo-warning-text"></p>
-  <button class="btn btn-primary" type="button" id="photo-reduce">Reduzir e usar</button>
-  <button class="btn btn-outline-secondary" type="button" id="photo-choose">Escolher outra</button>
-</div>
-<div class="mb-3" id="photo-preview" hidden>
-  <img class="rounded" alt="Prévia da foto reduzida" width="120">
-  <p class="form-text mb-0">Foto reduzida. Salve o perfil para enviar.</p>
-</div>
+{# Exige static/js/photo-field.js na tela. #}
+{% with field=photo_form.photo photo=photo_form.photo.initial %}
+  <div class="photo-field mb-3">
+    <p class="form-label">Foto</p>
+    <div class="d-flex align-items-center gap-3">
+      <div class="photo-frame">
+        <i class="bi bi-person" aria-hidden="true"></i>
+        <img id="photo-image" {% if photo %}src="{{ photo.url }}"{% else %}hidden{% endif %} alt="Sua foto">
+      </div>
+      <div class="d-flex flex-column gap-2">
+        <input class="visually-hidden" type="file" name="{{ field.html_name }}" id="{{ field.id_for_label }}" accept="image/*" data-max-bytes="{{ photo_form.MAX_PHOTO_BYTES|stringformat:'d' }}">
+        <label class="btn btn-outline-primary photo-button" for="{{ field.id_for_label }}" id="photo-pick" title="{% if photo %}Trocar foto{% else %}Adicionar foto{% endif %}">
+          <i class="bi bi-{% if photo %}arrow-repeat{% else %}camera{% endif %}" aria-hidden="true"></i><span class="visually-hidden">{% if photo %}Trocar foto{% else %}Adicionar foto{% endif %}</span>
+        </label>
+        {# Campo de remoção do próprio Django. #}
+        <input class="btn-check" type="checkbox" name="{{ field.html_name }}-clear" id="photo-clear"{% if not photo %} disabled{% endif %}>
+        <label class="btn btn-outline-danger photo-button" for="photo-clear" id="photo-remove" title="Remover foto"{% if not photo %} hidden{% endif %}>
+          <i class="bi bi-trash3" aria-hidden="true"></i><span class="visually-hidden">Remover foto</span>
+        </label>
+      </div>
+    </div>
+    {% for error in field.errors %}<p class="text-danger small mt-2 mb-0" role="alert">{{ error }}</p>{% endfor %}
+    <div role="status">
+      <p class="form-text mb-0" id="photo-note" hidden></p>
+      <p class="form-text mb-0" id="photo-removed" hidden>A foto será removida ao salvar. <button class="btn btn-link btn-sm p-0 align-baseline" type="button" id="photo-undo">Desfazer</button></p>
+    </div>
+    <div class="alert alert-warning mt-3 mb-0" id="photo-warning" role="alert" hidden>
+      <p id="photo-warning-text"></p>
+      <button class="btn btn-primary" type="button" id="photo-reduce">Reduzir e usar</button>
+      <button class="btn btn-outline-secondary" type="button" id="photo-choose">Escolher outra</button>
+    </div>
+  </div>
+{% endwith %}

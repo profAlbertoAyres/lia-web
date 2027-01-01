@@ -1,4 +1,5 @@
-// Avisa quando a foto passa do limite e oferece reduzi-la antes do envio.
+// Foto do perfil: mostra a escolhida, remove e reduz a que passa do limite.
+// Nada muda no servidor antes de salvar.
 (() => {
   const MAX_SIDE = 1600;
   const JPEG_QUALITY = 0.85;
@@ -11,18 +12,41 @@
   const text = document.getElementById('photo-warning-text');
   const reduceButton = document.getElementById('photo-reduce');
   const chooseButton = document.getElementById('photo-choose');
-  const preview = document.getElementById('photo-preview');
-  const previewImage = preview.querySelector('img');
+  const image = document.getElementById('photo-image');
+  const pick = document.getElementById('photo-pick');
+  const clear = document.getElementById('photo-clear');
+  const removeButton = document.getElementById('photo-remove');
+  const note = document.getElementById('photo-note');
+  const removed = document.getElementById('photo-removed');
+  const undoButton = document.getElementById('photo-undo');
+  const savedPhoto = image.getAttribute('src');
 
   // Arredonda para cima: 5,04 MB aparece como 5,1 MB, nunca como 5 MB.
   const toMB = (bytes) =>
     (Math.ceil((bytes / 1024 / 1024) * 10) / 10).toLocaleString('pt-BR');
 
+  // Mostra no quadro a foto escolhida, a salva ou nenhuma.
+  function render(noteText = '') {
+    const file = input.files[0];
+    if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src);
+    const source = file ? URL.createObjectURL(file) : !clear.checked && savedPhoto;
+    if (source) image.src = source;
+    else image.removeAttribute('src');
+    image.hidden = !source;
+
+    const action = source ? 'Trocar foto' : 'Adicionar foto';
+    pick.title = action;
+    pick.querySelector('span').textContent = action;
+    pick.querySelector('i').className = `bi bi-${source ? 'arrow-repeat' : 'camera'}`;
+    removeButton.hidden = !source;
+    clear.disabled = !source && !clear.checked;
+    note.textContent = noteText;
+    note.hidden = !noteText;
+    removed.hidden = !clear.checked;
+  }
+
   function reset() {
     warning.hidden = true;
-    preview.hidden = true;
-    URL.revokeObjectURL(previewImage.src);
-    previewImage.removeAttribute('src');
     input.setCustomValidity('');
   }
 
@@ -57,6 +81,9 @@
   input.addEventListener('change', () => {
     reset();
     const file = input.files[0];
+    // Uma foto nova dispensa a remoção da anterior.
+    if (file) clear.checked = false;
+    render(file && 'Salve o perfil para enviar.');
     if (file && file.size > maxBytes) {
       warn(
         `Esta foto tem ${toMB(file.size)} MB, e o limite é ${toMB(maxBytes)} MB. ` +
@@ -77,8 +104,7 @@
       transfer.items.add(reduced);
       input.files = transfer.files;
       reset();
-      previewImage.src = URL.createObjectURL(reduced);
-      preview.hidden = false;
+      render('Foto reduzida. Salve o perfil para enviar.');
     } catch {
       if (input.files[0] !== original) return;
       warn('Não foi possível reduzir esta foto. Escolha outra.', false);
@@ -90,6 +116,22 @@
   chooseButton.addEventListener('click', () => {
     input.value = '';
     reset();
+    render();
     input.click();
+  });
+
+  // Marcada, remove também a foto recém-escolhida.
+  clear.addEventListener('change', () => {
+    input.value = '';
+    clear.checked = Boolean(savedPhoto);
+    reset();
+    render();
+    (clear.checked ? undoButton : input).focus();
+  });
+
+  undoButton.addEventListener('click', () => {
+    clear.checked = false;
+    render();
+    input.focus();
   });
 })();

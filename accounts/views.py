@@ -410,6 +410,8 @@ class ProfileEditView(TeacherRequiredMixin, View):
                 'photo_form': photo_form,
                 'has_modalities': self.teacher.has_modalities,
                 'profile_form': profile_form,
+                'teacher': self.teacher,
+                'domain_suffix': f'.{settings.SITE_DOMAIN}',
                 'page_url': build_tenant_url(
                     self.request, self.teacher.subdomain
                 ),
