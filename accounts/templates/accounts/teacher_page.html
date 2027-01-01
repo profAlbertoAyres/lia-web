@@ -16,8 +16,8 @@
           <div class="text-center text-md-start">
             <h1 class="fw-bold mb-1">{{ teacher.user.name }}</h1>
             <p class="text-body-secondary">CREF {{ teacher.cref_display }}{% if teacher.city_display %}<span class="d-block"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ teacher.city_display }}</span>{% endif %}</p>
-            {{ teacher.bio|linebreaks }}
-            <a class="btn btn-primary" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a>
+            {% if teacher.headline %}<p class="lead text-break">{{ teacher.headline }}</p>{% endif %}
+            <a class="btn btn-primary d-none d-md-inline-block" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a>
           </div>
         </div>
       </section>
@@ -57,23 +57,83 @@
           </div>
         </div>
       {% endif %}
-      {% if gyms %}
+      {% if teacher.bio or teacher.since_year or educations or teacher.extra_info %}
         <section class="col-12">
-          <div class="teacher-card">
-            <h2 class="h5 fw-bold mb-3">Onde atendo</h2>
-            <ul class="row g-3 list-unstyled mb-0">
-              {% for gym in gyms %}
-                <li class="col-md-6">
-                  <h3 class="h6 fw-bold text-break mb-1">{{ gym.name }}</h3>
-                  <p class="text-break mb-2">{{ gym.address_display }}</p>
-                  <a class="btn btn-outline-primary" href="{{ gym.directions_url }}" target="_blank" rel="noopener" aria-label="Como chegar: {{ gym.name }}"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Como chegar</a>
-                </li>
+          <div class="teacher-card teacher-section text-break">
+            <h2 class="h4 fw-bold mb-3">Sobre</h2>
+            {{ teacher.bio|linebreaks }}
+            {% if teacher.since_year %}<p><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Atende desde {{ teacher.since_year|stringformat:'d' }}</p>{% endif %}
+            {% if educations %}
+              <h3 class="h6 fw-bold">Formação</h3>
+              <ul class="list-unstyled">
+                {% for item in educations %}<li class="mb-2"><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>{{ item.course }}<span class="d-block text-body-secondary">{{ item.institution }}, {{ item.year|stringformat:'d' }}</span></li>{% endfor %}
+              </ul>
+            {% endif %}
+            {{ teacher.extra_info|linebreaks }}
+          </div>
+        </section>
+      {% endif %}
+      {% if described_modalities %}
+        <section class="col-12">
+          <div class="teacher-card teacher-section text-break">
+            <h2 class="h4 fw-bold mb-3">O que eu ensino</h2>
+            <div class="row g-4">
+              {% for item in described_modalities %}
+                <div class="col-md-6">
+                  <h3 class="h5 fw-bold">{{ item.modality }}</h3>
+                  {{ item.description|linebreaks }}
+                  {% if item.differential %}<div class="teacher-differential"><strong>Diferencial</strong>{{ item.differential|linebreaks }}</div>{% endif %}
+                </div>
               {% endfor %}
-            </ul>
+            </div>
+          </div>
+        </section>
+      {% endif %}
+      {% if work_steps %}
+        <section class="col-12">
+          <div class="teacher-card teacher-section text-break">
+            <h2 class="h4 fw-bold mb-3">Como trabalho</h2>
+            <ol class="form-steps teacher-steps">
+              {% for step in work_steps %}<li><strong>{{ step.title }}</strong>{{ step.text|linebreaksbr }}</li>{% endfor %}
+            </ol>
+          </div>
+        </section>
+      {% endif %}
+      {% if gyms or teacher.other_locations or schedule %}
+        <section class="col-12">
+          <div class="teacher-card teacher-section text-break">
+            <div class="row g-4">
+              {% if gyms or teacher.other_locations %}
+                <div class="col-md">
+                  <h2 class="h4 fw-bold mb-3">Onde atendo</h2>
+                  <ul class="list-unstyled mb-0">
+                    {% for gym in gyms %}
+                      <li class="mb-4">
+                        <h3 class="h6 fw-bold mb-1">{{ gym.name }}</h3>
+                        <p class="mb-2">{{ gym.address_display }}</p>
+                        <a class="btn btn-outline-primary" href="{{ gym.directions_url }}" target="_blank" rel="noopener" aria-label="Como chegar: {{ gym.name }}"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Como chegar</a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                  {% if teacher.other_locations %}<h3 class="h6 fw-bold mb-1">Outros locais</h3>{{ teacher.other_locations|linebreaks }}{% endif %}
+                </div>
+              {% endif %}
+              {% if schedule %}
+                <div class="col-md">
+                  <h2 class="h4 fw-bold mb-3">Horários</h2>
+                  <dl class="teacher-hours mb-0">
+                    {% for day, periods in schedule %}<div><dt>{{ day }}</dt><dd>{% for period in periods %}<span class="d-block">{{ period.start_time|time:'H:i' }} às {{ period.end_time|time:'H:i' }}</span>{% endfor %}</dd></div>{% endfor %}
+                  </dl>
+                </div>
+              {% endif %}
+            </div>
           </div>
         </section>
       {% endif %}
     </div>
+    <p class="text-center mt-4 mb-0 d-none d-md-block"><a class="btn btn-primary btn-lg" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a></p>
   </main>
   <footer class="teacher-footer d-md-none p-3 text-white"><div class="d-flex align-items-center justify-content-center gap-2">{% include 'includes/brand.html' %}</div></footer>
+  {# No celular, o botão principal fica sempre à vista. #}
+  <div class="teacher-action d-md-none"><a class="btn btn-primary w-100" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a></div>
 {% endblock %}

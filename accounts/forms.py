@@ -1,7 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
-from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
@@ -303,45 +302,12 @@ class UserPhotoForm(forms.ModelForm):
         return photo
 
 
-class ChoiceButtons(forms.CheckboxSelectMultiple):
-    """Opções como botões só com o texto (includes/choice_grid.html)."""
-
-    def __init__(self, attrs=None, choices=()):
-        # Classe do Bootstrap que esconde a caixa e deixa só o botão.
-        super().__init__({'class': 'btn-check', **(attrs or {})}, choices)
-
-    def longest_label(self):
-        """Letras do maior nome, que define a largura dos botões."""
-        return max((len(str(label)) for _, label in self.choices), default=0)
-
-
 class TeacherProfileForm(forms.ModelForm):
+    """Endereço do professor. O conteúdo da página fica em page_forms.py."""
+
     class Meta:
         model = TeacherProfile
-        fields = [
-            'bio',
-            'modalities',
-            'service_modes',
-            *ADDRESS_FIELDS,
-            'instagram',
-            'youtube',
-            'tiktok',
-            'facebook',
-        ]
-        widgets = {
-            'bio': forms.Textarea(attrs={'rows': 4}),
-            'modalities': ChoiceButtons,
-            'service_modes': ChoiceButtons,
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # O item desativado só aparece para quem já o atende.
-        for name in ['modalities', 'service_modes']:
-            field = self.fields[name]
-            field.queryset = field.queryset.filter(
-                Q(is_active=True) | Q(teachers=self.instance)
-            ).distinct()
+        fields = ADDRESS_FIELDS
 
 
 class AccountForm(UserPhotoForm):

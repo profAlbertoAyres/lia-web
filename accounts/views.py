@@ -1,3 +1,4 @@
+from itertools import groupby
 from urllib.parse import urlencode
 
 from django.conf import settings
@@ -833,6 +834,20 @@ class TeacherPageView(TenantPageMixin, DetailView):
             modalities=self.object.modalities.filter(is_active=True),
             service_modes=self.object.service_modes.filter(is_active=True),
             gyms=self.object.gyms.filter(status=ApprovalStatus.APPROVED),
+            described_modalities=self.object.teacher_modalities.filter(
+                modality__is_active=True
+            )
+            .exclude(description='', differential='')
+            .select_related('modality'),
+            educations=self.object.educations.all(),
+            work_steps=self.object.work_steps.all(),
+            schedule=[
+                (day, list(periods))
+                for day, periods in groupby(
+                    self.object.working_hours.all(),
+                    key=lambda period: period.get_weekday_display(),
+                )
+            ],
             social_links=links,
             **kwargs,
         )

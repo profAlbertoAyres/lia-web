@@ -1,55 +1,22 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load static %}
 
 {% block title %}Editar perfil{% endblock %}
 
 {% block content %}
   <h1 class="app-page-title h3 fw-bold mb-3">Editar perfil</h1>
-  <section class="page-card mb-3">
-    <div class="d-flex align-items-center gap-3">
-      {% if photo_form.photo.initial %}
-        <img class="page-card-photo" src="{{ photo_form.photo.initial.url }}" alt="">
-      {% else %}
-        <span class="page-card-photo"><i class="bi bi-person" aria-hidden="true"></i></span>
-      {% endif %}
-      <div>
-        <h2 class="page-card-label">Sua página</h2>
-        <p class="page-card-address">{{ teacher.subdomain }}<wbr>{{ domain_suffix }}</p>
-        <p class="small mb-0">Divulgue este link para receber alunos.</p>
-      </div>
-    </div>
-    <div class="page-card-actions">
-      <button class="btn page-card-copy" type="button" data-copy-link="{{ page_url }}" hidden><i class="bi bi-copy me-2" aria-hidden="true"></i><span aria-live="polite">Copiar link</span></button>
-      <button class="btn btn-outline-light d-lg-none" type="button" data-share-link="{{ page_url }}" data-share-title="{{ user.name }}" hidden><i class="bi bi-share me-2" aria-hidden="true"></i>Compartilhar</button>
-      <a class="btn btn-outline-light" href="{{ page_url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Ver página</a>
-    </div>
-  </section>
-  {% if accepts_students %}
-    <p>Só a modalidade e o atendimento são necessários para receber alunos. O resto é opcional.</p>
-  {% else %}
-    <div class="alert alert-warning" role="note"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Marque pelo menos uma modalidade e uma forma de atendimento. Sem isso, você não aparece na lista e sua página não recebe cadastros. O resto é opcional.</div>
+  {% if not accepts_students %}
+    <div class="alert alert-warning" role="note"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Você ainda não recebe alunos: falta marcar a modalidade e o atendimento em <a class="alert-link" href="{% url 'my_page' %}">Minha página</a>.</div>
   {% endif %}
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     <div class="row g-3">
-      <div class="col-lg-6">
+      <div class="col-lg-4">
         <div class="app-panel h-100">
           {% include 'accounts/includes/photo_field.html' %}
-          {% bootstrap_field profile_form.bio %}
-          {% include 'includes/choice_grid.html' with field=profile_form.modalities %}
-          {% include 'includes/choice_grid.html' with field=profile_form.service_modes %}
         </div>
       </div>
-      <div class="col-lg-6">
-        <div class="app-panel h-100">
-          <h2 class="h5 fw-bold mb-3">Redes sociais</h2>
-          {% bootstrap_field profile_form.instagram %}
-          {% bootstrap_field profile_form.youtube %}
-          {% bootstrap_field profile_form.tiktok %}
-          {% bootstrap_field profile_form.facebook %}
-        </div>
-      </div>
-      <div class="col-12">
+      <div class="col-lg-8">
         <div class="app-panel">
           <h2 class="h5 fw-bold mb-1">Seu endereço</h2>
           <p class="small text-body-secondary">Na sua página aparece só a cidade.</p>
@@ -87,7 +54,6 @@
 
 {% block scripts %}
   <script src="{% static 'js/photo-field.js' %}"></script>
-  <script src="{% static 'js/share-link.js' %}"></script>
   <script src="{% static 'js/input-mask.js' %}"></script>
   <script src="{% static 'js/zip-lookup.js' %}"></script>
 {% endblock %}

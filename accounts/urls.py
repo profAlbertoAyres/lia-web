@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic import TemplateView
 
-from . import views
+from . import page_views, views
 
 urlpatterns = [
     path('dashboard/', views.DashboardView.as_view(), name='dashboard'),
@@ -124,6 +124,29 @@ urlpatterns = [
         'students/<int:pk>/end/',
         views.StudentEndView.as_view(),
         name='student_end',
+    ),
+    path('my-page/', page_views.MyPageView.as_view(), name='my_page'),
+    path('my-page/services/', page_views.ServicesView.as_view(), name='my_page_services'),
+    path('my-page/about/', page_views.AboutView.as_view(), name='my_page_about'),
+    path(
+        'my-page/experience/',
+        page_views.ExperienceView.as_view(),
+        name='my_page_experience',
+    ),
+    path(
+        'my-page/steps/',
+        page_views.WorkStepsView.as_view(),
+        name='my_page_steps',
+    ),
+    path(
+        'my-page/locations/',
+        page_views.LocationsView.as_view(),
+        name='my_page_locations',
+    ),
+    path(
+        'my-page/social/',
+        page_views.SocialView.as_view(),
+        name='my_page_social',
     ),
     path('profile/', views.ProfileEditView.as_view(), name='profile_edit'),
 ]

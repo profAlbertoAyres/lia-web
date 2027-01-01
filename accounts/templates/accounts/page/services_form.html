@@ -1,0 +1,29 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}Modalidades e atendimento{% endblock %}
+
+{% block content %}
+  <div class="app-panel page-form">
+    <h1 class="h3 fw-bold mb-3">Modalidades e atendimento</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      {% include 'includes/choice_grid.html' with field=form.modalities %}
+      {% include 'includes/choice_grid.html' with field=form.service_modes %}
+      {# modality-texts.js mostra só os textos das modalidades marcadas. #}
+      {% for modality, fields in form.text_groups %}
+        <section data-modality="{{ modality.pk }}">
+          <h2 class="row-title">{{ modality.name }}</h2>
+          <div class="row gx-3">{% for field in fields %}<div class="col-lg-6">{% bootstrap_field field placeholder='' %}</div>{% endfor %}</div>
+        </section>
+      {% endfor %}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/modality-texts.js' %}"></script>{% endblock %}

@@ -155,7 +155,13 @@ class TeacherProfile(AddressModel):
             'unique': 'Este endereço já está em uso. Escolha outro.',
         },
     )
+    headline = models.CharField('frase curta', max_length=120, blank=True)
     bio = models.TextField('apresentação', blank=True)
+    since_year = models.PositiveSmallIntegerField(
+        'atende desde (ano)', null=True, blank=True
+    )
+    extra_info = models.TextField('outras informações', blank=True)
+    other_locations = models.TextField('outros locais', blank=True)
     instagram = models.URLField('Instagram', blank=True)
     youtube = models.URLField('YouTube', blank=True)
     tiktok = models.URLField('TikTok', blank=True)
@@ -271,6 +277,49 @@ class TeacherModality(models.Model):
 
     def __str__(self):
         return f'{self.teacher} / {self.modality}'
+
+
+class Education(models.Model):
+    teacher = models.ForeignKey(
+        TeacherProfile,
+        on_delete=models.CASCADE,
+        related_name='educations',
+        verbose_name='professor',
+    )
+    course = models.CharField('curso', max_length=150)
+    institution = models.CharField('instituição', max_length=150)
+    year = models.PositiveSmallIntegerField('ano')
+
+    class Meta:
+        verbose_name = 'formação'
+        verbose_name_plural = 'formações'
+        ordering = ['-year', 'pk']
+
+    def __str__(self):
+        return self.course
+
+
+class WorkStep(models.Model):
+    """Passo de “Como trabalho”, na ordem em que foi escrito."""
+
+    MAX_STEPS = 4
+
+    teacher = models.ForeignKey(
+        TeacherProfile,
+        on_delete=models.CASCADE,
+        related_name='work_steps',
+        verbose_name='professor',
+    )
+    title = models.CharField('título', max_length=60)
+    text = models.TextField('texto', max_length=300)
+
+    class Meta:
+        verbose_name = 'passo do trabalho'
+        verbose_name_plural = 'passos do trabalho'
+        ordering = ['pk']
+
+    def __str__(self):
+        return self.title
 
 
 class StudentProfile(models.Model):

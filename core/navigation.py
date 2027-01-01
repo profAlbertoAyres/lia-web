@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from django.urls import reverse
 
 from .enums import Role
-from .subdomains import build_tenant_url
 
 AREA_SESSION_KEY = 'area'
 
@@ -46,7 +45,7 @@ MORE_MENU = {
     Role.TEACHER: [
         MenuItem('Mensalidades', 'cash-coin', 'payments'),
         MenuItem('Exercícios', 'collection-play', 'exercises'),
-        MenuItem('Academias', 'building', 'my_gyms'),
+        MenuItem('Minha página', 'window', 'my_page'),
         MenuItem('Editar perfil', 'person-gear', 'profile_edit'),
         MenuItem('Minha assinatura', 'receipt', 'my_subscription'),
     ],
@@ -131,13 +130,9 @@ def build_navigation(request):
     account = [entry(item) for item in ACCOUNT_MENU.get(area, [PASSWORD])]
     # No computador, as notificações ficam no sino.
     account_urls = {item['url'] for item in [*account, more[0]]}
-    teacher_page_url = ''
-    is_read_only = False
-    if area == Role.TEACHER:
-        teacher_page_url = build_tenant_url(
-            request, request.user.teacher_profile.subdomain
-        )
-        is_read_only = request.user.teacher_profile.is_read_only
+    is_read_only = (
+        area == Role.TEACHER and request.user.teacher_profile.is_read_only
+    )
     return {
         'area': area,
         'main': main,
@@ -151,5 +146,4 @@ def build_navigation(request):
         ),
         'more_active': any(item['active'] for item in more),
         'other_areas': [a for a in get_areas(request.user) if a != area],
-        'teacher_page_url': teacher_page_url,
     }

@@ -1,0 +1,29 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}Como trabalho{% endblock %}
+
+{% block content %}
+  <div class="app-panel page-form">
+    <h1 class="h3 fw-bold mb-3">Como trabalho</h1>
+    <form method="post">
+      {% csrf_token %}
+      <p>Explique o seu método em até 4 passos. Deixe em branco os que não usar.</p>
+      {{ formset.management_form }}
+      {{ formset.non_form_errors }}
+      <div class="row gx-4">
+        {% for row in formset %}
+          <div class="col-lg-6">
+            <h2 class="row-title">Passo {{ forloop.counter }}</h2>
+            {% bootstrap_field row.title placeholder='' %}
+            {% bootstrap_field row.text placeholder='' %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

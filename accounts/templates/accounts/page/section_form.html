@@ -1,0 +1,18 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <div class="app-panel page-form">
+    <h1 class="h3 fw-bold mb-3">{{ title }}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form form %}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar</button>
+        <a class="btn btn-outline-danger" href="{% if cancel_url %}{{ cancel_url }}{% else %}{% url 'my_page' %}{% endif %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

@@ -5,10 +5,11 @@
 
 {% block content %}
   <div class="list-head mb-3">
-    <h1 class="app-page-title h3 fw-bold mb-0">Academias</h1>
+    <h1 class="h3 fw-bold mb-0">Onde atendo</h1>
   </div>
+  <a class="app-link" href="{% url 'my_page' %}">Voltar para Minha página</a>
   <section class="mb-4">
-    <h2 class="h5 fw-bold mb-3">Onde você atende</h2>
+    <h2 class="h5 fw-bold mb-3">Suas academias</h2>
     <div class="row g-3">
       {% for gym in my_gyms %}
         <div class="col-md-6 col-xxl-4">
@@ -28,6 +29,14 @@
       {% empty %}
         <div class="col-12"><div class="app-panel"><p class="mb-0">Nenhuma academia incluída. É opcional: inclua só se você atende em alguma.</p></div></div>
       {% endfor %}
+    </div>
+  </section>
+
+  <section class="mb-4">
+    <h2 class="h5 fw-bold mb-3">Outros locais</h2>
+    <div class="app-panel d-lg-flex align-items-center justify-content-between gap-3">
+      <p class="text-break mb-3 mb-lg-0">{{ teacher.other_locations|linebreaksbr|default:'Atende na casa do aluno, em parque ou em outro lugar? Escreva aqui.' }}</p>
+      <a class="btn btn-outline-primary flex-shrink-0" href="{% url 'my_page_locations' %}">{% if teacher.other_locations %}Editar{% else %}Escrever{% endif %}</a>
     </div>
   </section>
 

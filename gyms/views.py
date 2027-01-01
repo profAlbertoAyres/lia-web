@@ -48,6 +48,7 @@ class MyGymListView(TeacherRequiredMixin, ListView):
         return super().get_context_data(
             query=self.query,
             page_extra=urlencode({'q': self.query}),
+            teacher=self.teacher,
             my_gyms=self.teacher.gyms.all(),
             **kwargs,
         )
