@@ -1,6 +1,7 @@
 {% extends 'base_access.html' %}
 
 {% block title %}Confirmar e-mail{% endblock %}
+{% block before_heading %}{% if not email %}<div class="access-icon"><i class="bi bi-link-45deg" aria-hidden="true"></i></div>{% endif %}{% endblock %}
 {% block heading %}{% if email %}Confirmar e-mail{% else %}Link inválido{% endif %}{% endblock %}
 
 {% block content %}
@@ -12,6 +13,6 @@
     </form>
   {% else %}
     <p>Este link venceu, já foi usado ou o e-mail passou a ser de outra conta. Peça a troca de novo.</p>
-    <p class="mb-0"><a href="{% url 'login' %}">Ir para o login</a></p>
+    <a class="btn btn-outline-primary w-100" href="{% url 'login' %}">Ir para o login</a>
   {% endif %}
 {% endblock %}

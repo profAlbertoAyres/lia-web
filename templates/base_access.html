@@ -14,6 +14,7 @@
             <p class="mb-0">Gestão de treinos para personal trainers</p>
           </div>
           {% bootstrap_messages %}
+          {% block before_heading %}{% endblock %}
           <h1 class="{% block heading_class %}h3 fw-bold mb-3{% endblock %}">{% block heading %}{% endblock %}</h1>
           {% block content %}{% endblock %}
         </div>

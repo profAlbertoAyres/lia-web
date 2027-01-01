@@ -1,6 +1,10 @@
 {% extends 'base_access.html' %}
 
 {% block title %}E-mail confirmado{% endblock %}
+{% block before_heading %}
+  {% include 'accounts/includes/signup_steps.html' with current=2 %}
+  <div class="access-icon"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+{% endblock %}
 {% block heading %}E-mail confirmado{% endblock %}
 
 {% block content %}

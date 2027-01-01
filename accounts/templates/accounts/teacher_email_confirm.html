@@ -1,11 +1,16 @@
 {% extends 'base_access.html' %}
 
 {% block title %}{% if teacher %}Confirmar e-mail{% else %}Link inválido{% endif %}{% endblock %}
+{% block before_heading %}
+  {% if teacher %}{% include 'accounts/includes/signup_steps.html' with current=1 %}{% endif %}
+  <div class="access-icon"><i class="bi bi-{% if teacher %}envelope-check{% else %}link-45deg{% endif %}" aria-hidden="true"></i></div>
+{% endblock %}
 {% block heading %}{% if teacher %}Confirmar e-mail{% else %}Link inválido{% endif %}{% endblock %}
 
 {% block content %}
   {% if teacher %}
-    <p>Confirme que <strong class="text-break">{{ teacher.user.email }}</strong> é o seu e-mail.</p>
+    <p class="mb-2">Confirme que este é o seu e-mail:</p>
+    <p><span class="access-email">{{ teacher.user.email }}</span></p>
     <form method="post">
       {% csrf_token %}
       <button class="btn btn-primary w-100" type="submit">Confirmar e-mail</button>

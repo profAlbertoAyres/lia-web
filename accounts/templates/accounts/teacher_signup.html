@@ -6,11 +6,7 @@
 
 {% block content %}
   <p>Envie seus dados. Depois, são três passos:</p>
-  <ol class="signup-steps">
-    <li>Confirme seu <span class="text-nowrap">e-mail</span></li>
-    <li>Aguarde a aprovação</li>
-    <li>Crie sua senha</li>
-  </ol>
+  {% include 'accounts/includes/signup_steps.html' %}
   <form class="signup-form" method="post">
     {% csrf_token %}
     {% bootstrap_form_errors form type='non_fields' %}

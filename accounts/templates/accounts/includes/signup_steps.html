@@ -1,0 +1,6 @@
+{# Passos do cadastro de professor. Com `current`, destaca o passo em andamento. #}
+<ol class="signup-steps">
+  <li{% if current == 1 %} aria-current="step"{% elif current == 2 %} class="is-done"{% endif %}>Confirme seu <span class="text-nowrap">e-mail</span></li>
+  <li{% if current == 2 %} aria-current="step"{% endif %}>Aguarde a aprovação</li>
+  <li>Crie sua senha</li>
+</ol>
