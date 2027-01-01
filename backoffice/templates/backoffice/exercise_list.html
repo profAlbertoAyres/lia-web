@@ -1,13 +1,13 @@
 {% extends 'backoffice/base.html' %}
-{% load static %}
+{% load i18n static %}
 
-{% block title %}Exercícios{% endblock %}
+{% block title %}{% translate "Exercícios" %}{% endblock %}
 
 {% block backoffice_content %}
   {% if perms.workouts.add_exercise %}{% url 'backoffice:exercise_create' as create_url %}{% endif %}
   <div class="list-head mb-3">
-    <h1 class="app-page-title h3 fw-bold mb-0">Exercícios</h1>
-    {% if create_url %}<a class="btn btn-primary" href="{{ create_url }}"><i class="bi bi-plus-lg me-1 d-none d-lg-inline" aria-hidden="true"></i>Novo exercício</a>{% endif %}
+    <h1 class="app-page-title h3 fw-bold mb-0">{% translate "Exercícios" %}</h1>
+    {% if create_url %}<a class="btn btn-primary" href="{{ create_url }}"><i class="bi bi-plus-lg me-1 d-none d-lg-inline" aria-hidden="true"></i>{% translate "Novo exercício" %}</a>{% endif %}
     {% include 'workouts/includes/exercise_filter.html' %}
   </div>
   {% include 'workouts/includes/exercise_results.html' with edit_url='backoffice:exercise_update' %}
@@ -15,5 +15,6 @@
 
 {% block scripts %}
   <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% url 'javascript-catalog' %}"></script>
   <script src="{% static 'js/htmx-setup.js' %}"></script>
 {% endblock %}

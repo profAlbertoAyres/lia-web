@@ -1,5 +1,5 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
 {% block title %}WhatsApp{% endblock %}
 
@@ -8,11 +8,11 @@
     <h1 class="h3 fw-bold mb-3">WhatsApp</h1>
     <form method="post">
       {% csrf_token %}
-      <p>O botão abre uma conversa com o telefone da sua conta: <strong>{{ teacher.user.phone_display }}</strong>.</p>
+      <p>{% blocktranslate with phone=teacher.user.phone_display %}O botão abre uma conversa com o telefone da sua conta: <strong>{{ phone }}</strong>.{% endblocktranslate %}</p>
       {% bootstrap_form form %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Salvar</button>
-        <a class="btn btn-outline-danger" href="{% url 'my_page' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Salvar" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

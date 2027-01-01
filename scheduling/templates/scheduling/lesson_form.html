@@ -1,12 +1,12 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Marcar aula{% endblock %}
+{% block title %}{% translate "Marcar aula" %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">Marcar aula</h1>
-    <p>A aula já fica confirmada, e o aluno é avisado.</p>
+    <h1 class="h3 fw-bold mb-3">{% translate "Marcar aula" %}</h1>
+    <p>{% translate "A aula já fica confirmada, e o aluno é avisado." %}</p>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
@@ -16,8 +16,8 @@
         <div class="col-lg-3">{% bootstrap_field form.time %}</div>
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Marcar aula</button>
-        <a class="btn btn-outline-danger" href="{% url 'schedule' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Marcar aula" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'schedule' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

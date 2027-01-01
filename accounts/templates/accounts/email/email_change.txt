@@ -1,10 +1,10 @@
-{% autoescape off %}Olá, {{ user.name }}.
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.name %}Olá, {{ name }}.{% endblocktranslate %}
 
-Você pediu para trocar o e-mail da sua conta no Lia Movimento. Para confirmar, abra o link:
+{% translate "Você pediu para trocar o e-mail da sua conta no Lia Movimento. Para confirmar, abra o link:" %}
 
 {{ url }}
 
-O link vale por 3 dias. Se não foi você, ignore esta mensagem.
+{% translate "O link vale por 3 dias. Se não foi você, ignore esta mensagem." %}
 
 Lia Movimento
 {% endautoescape %}

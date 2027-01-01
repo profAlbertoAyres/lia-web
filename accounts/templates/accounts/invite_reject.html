@@ -1,17 +1,17 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Recusar convite{% endblock %}
+{% block title %}{% translate "Recusar convite" %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3 text-break">Recusar o convite de {{ link.teacher }}</h1>
+    <h1 class="h3 fw-bold mb-3 text-break">{% blocktranslate with teacher=link.teacher %}Recusar o convite de {{ teacher }}{% endblocktranslate %}</h1>
     <form method="post" action="{% url 'invite_answer' link.pk %}">
       {% csrf_token %}
       {% bootstrap_form form %}
       <div class="form-actions">
-        <button class="btn btn-danger" type="submit" name="answer" value="reject">Recusar convite</button>
-        <a class="btn btn-outline-primary" href="{% url 'dashboard' %}">Cancelar</a>
+        <button class="btn btn-danger" type="submit" name="answer" value="reject">{% translate "Recusar convite" %}</button>
+        <a class="btn btn-outline-primary" href="{% url 'dashboard' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

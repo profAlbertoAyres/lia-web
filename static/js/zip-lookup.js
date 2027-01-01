@@ -18,7 +18,7 @@
     show('');
     if (digits.length !== 8) return;
 
-    show('Buscando o endereço…');
+    show(gettext('Buscando o endereço…'));
     let data;
     try {
       const response = await fetch(`https://viacep.com.br/ws/${digits}/json/`, {
@@ -27,13 +27,13 @@
       if (!response.ok) throw new Error(response.status);
       data = await response.json();
     } catch {
-      if (digits === lastZip) show('Não foi possível buscar o CEP. Preencha o endereço.');
+      if (digits === lastZip) show(gettext('Não foi possível buscar o CEP. Preencha o endereço.'));
       return;
     }
     // A pessoa pode ter trocado o CEP durante a busca.
     if (digits !== lastZip) return;
     if (data.erro) {
-      show('CEP não encontrado. Confira ou preencha o endereço.');
+      show(gettext('CEP não encontrado. Confira ou preencha o endereço.'));
       return;
     }
     show('');

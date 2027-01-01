@@ -1,17 +1,17 @@
 {% extends 'website/base.html' %}
-{% load static %}
+{% load i18n static %}
 
-{% block title %}Início{% endblock %}
+{% block title %}{% translate "Início" %}{% endblock %}
 
 {% block content %}
   <div class="container">
     <section class="public-hero row g-0 mt-2 mb-5">
       <div class="col-md-6 col-xl-5 public-hero-text d-flex flex-column justify-content-center">
-        <h1 class="fw-bold">Encontre o professor certo para o seu treino</h1>
-        <p class="mb-4">Conheça os professores que usam o Lia Movimento e peça para treinar com quem combina com a sua rotina.</p>
+        <h1 class="fw-bold">{% translate "Encontre o professor certo para o seu treino" %}</h1>
+        <p class="mb-4">{% translate "Conheça os professores que usam o Lia Movimento e peça para treinar com quem combina com a sua rotina." %}</p>
         <div class="d-flex flex-wrap gap-2">
-          <a class="btn btn-accent px-4" href="#teachers">Ver professores</a>
-          <a class="btn btn-outline-light px-4" href="{% url 'website:about' %}">Sou professor</a>
+          <a class="btn btn-accent px-4" href="#teachers">{% translate "Ver professores" %}</a>
+          <a class="btn btn-outline-light px-4" href="{% url 'website:about' %}">{% translate "Sou professor" %}</a>
         </div>
       </div>
       <div class="col-md-6 col-xl-7 public-hero-photo">
@@ -25,8 +25,8 @@
 
     <section class="public-section" id="teachers">
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
-        <h2 class="fw-bold mb-0">Professores</h2>
-        {% if teachers %}<a href="{% url 'teacher_choice' %}">Ver todos</a>{% endif %}
+        <h2 class="fw-bold mb-0">{% translate "Professores" %}</h2>
+        {% if teachers %}<a href="{% url 'teacher_choice' %}">{% translate "Ver todos" %}</a>{% endif %}
       </div>
       {% if teachers %}
         <ul class="row g-4 list-unstyled mb-0">
@@ -34,7 +34,7 @@
             <li class="col-sm-6 col-lg-4">
               <article class="teacher-tile position-relative">
                 {% if teacher.user.photo %}
-                  <img class="teacher-tile-photo w-100 object-fit-cover" src="{{ teacher.user.photo.url }}" alt="Foto de {{ teacher.user.name }}">
+                  <img class="teacher-tile-photo w-100 object-fit-cover" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}">
                 {% else %}
                   <div class="teacher-tile-photo d-flex align-items-center justify-content-center" aria-hidden="true"><i class="bi bi-person"></i></div>
                 {% endif %}
@@ -46,7 +46,7 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p class="mb-0">Nenhum professor disponível no momento.</p>
+        <p class="mb-0">{% translate "Nenhum professor disponível no momento." %}</p>
       {% endif %}
     </section>
   </div>
@@ -56,17 +56,17 @@
     <div class="container">
       <div class="row g-4 g-lg-5">
         <div class="col-lg-4">
-          <h2 class="fw-bold">Serviços</h2>
-          <p class="mb-0">O que você encontra com os professores do Lia Movimento.</p>
+          <h2 class="fw-bold">{% translate "Serviços" %}</h2>
+          <p class="mb-0">{% translate "O que você encontra com os professores do Lia Movimento." %}</p>
         </div>
         <div class="col-lg-8">
           <ul class="row list-unstyled mb-0 gx-lg-5">
-            <li class="col-md-6"><div class="public-service"><i class="bi bi-person-arms-up" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Musculação</h3><p class="mb-0">Treino montado para o seu objetivo.</p></div></div></li>
-            <li class="col-md-6"><div class="public-service"><i class="bi bi-laptop" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Consultoria online</h3><p class="mb-0">Acompanhamento de onde você estiver.</p></div></div></li>
-            <li class="col-md-6"><div class="public-service"><i class="bi bi-stopwatch" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Treino funcional</h3><p class="mb-0">Força, equilíbrio e resistência.</p></div></div></li>
-            <li class="col-md-6"><div class="public-service"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Avaliação física</h3><p class="mb-0">Medidas e evolução registradas.</p></div></div></li>
-            <li class="col-md-6"><div class="public-service"><i class="bi bi-house-door" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Treino em casa</h3><p class="mb-0">Com o espaço e o material que você tem.</p></div></div></li>
-            <li class="col-md-6"><div class="public-service"><i class="bi bi-signpost-split" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">Corrida</h3><p class="mb-0">Do primeiro treino à próxima prova.</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-person-arms-up" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">{% translate "Musculação" %}</h3><p class="mb-0">{% translate "Treino montado para o seu objetivo." %}</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-laptop" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">{% translate "Consultoria online" %}</h3><p class="mb-0">{% translate "Acompanhamento de onde você estiver." %}</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-stopwatch" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">{% translate "Treino funcional" %}</h3><p class="mb-0">{% translate "Força, equilíbrio e resistência." %}</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">{% translate "Avaliação física" %}</h3><p class="mb-0">{% translate "Medidas e evolução registradas." %}</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-house-door" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">{% translate "Treino em casa" %}</h3><p class="mb-0">{% translate "Com o espaço e o material que você tem." %}</p></div></div></li>
+            <li class="col-md-6"><div class="public-service"><i class="bi bi-signpost-split" aria-hidden="true"></i><div><h3 class="h6 fw-bold mb-1">{% translate "Corrida" %}</h3><p class="mb-0">{% translate "Do primeiro treino à próxima prova." %}</p></div></div></li>
           </ul>
         </div>
       </div>
@@ -77,11 +77,11 @@
     <div class="row align-items-center g-4">
       <div class="col-md-5 text-center"><img class="public-logo" src="{% static 'img/logo.webp' %}" alt="" width="720" height="544"></div>
       <div class="col-md-7">
-        <h2 class="fw-bold">Você é professor?</h2>
-        <p>Organize alunos, treinos, agenda e mensalidades em um só lugar e tenha a sua página nesta vitrine.</p>
+        <h2 class="fw-bold">{% translate "Você é professor?" %}</h2>
+        <p>{% translate "Organize alunos, treinos, agenda e mensalidades em um só lugar e tenha a sua página nesta vitrine." %}</p>
         <div class="d-flex flex-wrap gap-2">
-          <a class="btn btn-primary px-4" href="{% url 'teacher_signup' %}">Solicitar cadastro</a>
-          <a class="btn btn-outline-primary px-4" href="{% url 'website:about' %}">Conheça o Lia</a>
+          <a class="btn btn-primary px-4" href="{% url 'teacher_signup' %}">{% translate "Solicitar cadastro" %}</a>
+          <a class="btn btn-outline-primary px-4" href="{% url 'website:about' %}">{% translate "Conheça o Lia" %}</a>
         </div>
       </div>
     </div>

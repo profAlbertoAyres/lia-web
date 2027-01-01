@@ -1,25 +1,26 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Mensalidades{% endblock %}
+{% block title %}{% translate "Mensalidades" %}{% endblock %}
 
 {% block content %}
-  <h1 class="app-page-title h3 fw-bold mb-3">Mensalidades</h1>
-  <p>O pagamento é combinado direto com o professor. Aqui você só acompanha.</p>
+  <h1 class="app-page-title h3 fw-bold mb-3">{% translate "Mensalidades" %}</h1>
+  <p>{% translate "O pagamento é combinado direto com o professor. Aqui você só acompanha." %}</p>
   {% for link in links %}
     <section class="app-panel mb-3">
       <h2 class="h5 fw-bold text-break">{{ link.teacher }}</h2>
       {% if link.access.reason %}<div class="alert alert-warning" role="note">{{ link.access.reason }}</div>{% endif %}
-      {% if link.balance is not None %}<p>Saldo do pacote: <strong>{{ link.balance }} aula{{ link.balance|pluralize }}</strong></p>{% endif %}
+      {% if link.balance is not None %}<p>{% translate "Saldo do pacote:" %} <strong>{% blocktranslate count number=link.balance %}{{ number }} aula{% plural %}{{ number }} aulas{% endblocktranslate %}</strong></p>{% endif %}
       {% if link.unpaid or link.paid %}
         <ul class="app-list list-unstyled mb-0">
-          {% for charge in link.unpaid %}<li><span class="text-break"><strong>{{ charge.description }}</strong><span class="d-block text-body-secondary">R$ {{ charge.amount }} · vence em {{ charge.due_date|date:'d/m/Y' }}</span></span>{% include 'billing/status.html' %}</li>{% endfor %}
-          {% for charge in link.paid %}<li><span class="text-break">{{ charge.description }}<span class="d-block text-body-secondary">R$ {{ charge.amount }} · paga em {{ charge.paid_on|date:'d/m/Y' }}</span></span>{% include 'billing/status.html' %}</li>{% endfor %}
+          {% for charge in link.unpaid %}<li><span class="text-break"><strong>{{ charge.description }}</strong><span class="d-block text-body-secondary">{% blocktranslate with amount=charge.amount due_date=charge.due_date|date:'d/m/Y' %}R$ {{ amount }} · vence em {{ due_date }}{% endblocktranslate %}</span></span>{% include 'billing/status.html' %}</li>{% endfor %}
+          {% for charge in link.paid %}<li><span class="text-break">{{ charge.description }}<span class="d-block text-body-secondary">{% blocktranslate with amount=charge.amount paid_on=charge.paid_on|date:'d/m/Y' %}R$ {{ amount }} · paga em {{ paid_on }}{% endblocktranslate %}</span></span>{% include 'billing/status.html' %}</li>{% endfor %}
         </ul>
       {% else %}
-        <p class="mb-0">Nenhuma cobrança.</p>
+        <p class="mb-0">{% translate "Nenhuma cobrança." %}</p>
       {% endif %}
     </section>
   {% empty %}
-    <div class="app-panel"><div class="dash-empty"><i class="bi bi-cash-coin" aria-hidden="true"></i><p>Nenhuma cobrança.</p></div></div>
+    <div class="app-panel"><div class="dash-empty"><i class="bi bi-cash-coin" aria-hidden="true"></i><p>{% translate "Nenhuma cobrança." %}</p></div></div>
   {% endfor %}
 {% endblock %}

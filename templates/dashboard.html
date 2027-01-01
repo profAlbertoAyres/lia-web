@@ -1,9 +1,10 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Início{% endblock %}
+{% block title %}{% translate "Início" %}{% endblock %}
 
 {% block content %}
-  <h1 class="app-page-title h3 fw-bold mb-1">Olá, {{ user.name }}</h1>
+  <h1 class="app-page-title h3 fw-bold mb-1">{% blocktranslate with name=user.name %}Olá, {{ name }}{% endblocktranslate %}</h1>
   {% now 'l, j \d\e F' as today %}
   <p class="app-date mb-4">{{ today|lower|capfirst }}</p>
 
@@ -14,34 +15,34 @@
     <div class="row g-3 d-lg-none">
       <section class="col-lg-7">
         <div class="app-panel app-panel-dark h-100">
-          <h2 class="h5 fw-bold"><i class="bi bi-calendar-week me-2" aria-hidden="true"></i>Aulas de hoje</h2>
+          <h2 class="h5 fw-bold"><i class="bi bi-calendar-week me-2" aria-hidden="true"></i>{% translate "Aulas de hoje" %}</h2>
           {% if lessons_today %}
             <ul class="app-list list-unstyled mb-0">
               {% for lesson in lessons_today %}<li><a class="fw-semibold text-reset" href="{% url 'lesson_detail' lesson.pk %}">{{ lesson.link.student }}</a><span>{{ lesson.starts_at|date:'H:i' }}</span></li>{% endfor %}
             </ul>
           {% else %}
-            <p class="mb-0">Nenhuma aula marcada para hoje.</p>
+            <p class="mb-0">{% translate "Nenhuma aula marcada para hoje." %}</p>
           {% endif %}
         </div>
       </section>
       <section class="col-lg-5">
         <div class="app-panel h-100">
-          <h2 class="h5 fw-bold"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Pedidos de alunos{% if requests_count %} <span class="badge text-bg-primary">{{ requests_count }}</span>{% endif %}</h2>
+          <h2 class="h5 fw-bold"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>{% translate "Pedidos de alunos" %}{% if requests_count %} <span class="badge text-bg-primary">{{ requests_count }}</span>{% endif %}</h2>
           {% if requests %}
             <ul class="app-list list-unstyled mb-0">
               {% for link in requests %}
                 <li><a class="fw-semibold" href="{% url 'student_detail' link.pk %}">{{ link.student.user.name }}</a><span class="text-body-secondary">{{ link.service_display }}</span></li>
               {% endfor %}
             </ul>
-            <a class="btn btn-primary mt-3" href="{% url 'students' %}">Responder pedidos</a>
+            <a class="btn btn-primary mt-3" href="{% url 'students' %}">{% translate "Responder pedidos" %}</a>
           {% else %}
-            <p class="mb-0">Nenhum pedido aguardando resposta.</p>
+            <p class="mb-0">{% translate "Nenhum pedido aguardando resposta." %}</p>
           {% endif %}
         </div>
       </section>
       <section class="col-md-6">
         <div class="app-panel h-100">
-          <h2 class="h5 fw-bold"><i class="bi bi-clipboard2-check me-2" aria-hidden="true"></i>Treinos perto de vencer</h2>
+          <h2 class="h5 fw-bold"><i class="bi bi-clipboard2-check me-2" aria-hidden="true"></i>{% translate "Treinos perto de vencer" %}</h2>
           {% if expiring_workouts %}
             <ul class="app-list list-unstyled mb-0">
               {% for workout in expiring_workouts %}
@@ -49,28 +50,28 @@
               {% endfor %}
             </ul>
           {% else %}
-            <p class="mb-0">Nenhum treino perto de vencer.</p>
+            <p class="mb-0">{% translate "Nenhum treino perto de vencer." %}</p>
           {% endif %}
         </div>
       </section>
       <section class="col-md-6">
         <div class="app-panel h-100">
-          <h2 class="h5 fw-bold"><i class="bi bi-cash-coin me-2" aria-hidden="true"></i>Mensalidades em atraso</h2>
+          <h2 class="h5 fw-bold"><i class="bi bi-cash-coin me-2" aria-hidden="true"></i>{% translate "Mensalidades em atraso" %}</h2>
           {% if overdue_charges %}
             <ul class="app-list list-unstyled mb-0">
               {% for charge in overdue_charges %}<li><a class="fw-semibold" href="{% url 'student_billing' charge.link_id %}">{{ charge.link.student }}</a><span class="text-body-secondary text-nowrap">R$ {{ charge.amount }}</span></li>{% endfor %}
             </ul>
           {% else %}
-            <p class="mb-0">Nenhuma mensalidade em atraso.</p>
+            <p class="mb-0">{% translate "Nenhuma mensalidade em atraso." %}</p>
           {% endif %}
         </div>
       </section>
     </div>
   {% else %}
     {% if user.teacher_profile.status == 'pending' %}
-      <div class="alert alert-light" role="note">Seu pedido para ser professor está em análise.</div>
+      <div class="alert alert-light" role="note">{% translate "Seu pedido para ser professor está em análise." %}</div>
     {% elif user.teacher_profile.status == 'rejected' %}
-      <div class="alert alert-light" role="note">Seu pedido para ser professor foi recusado. Motivo: {{ user.teacher_profile.rejection_reason }}</div>
+      <div class="alert alert-light" role="note">{% blocktranslate with rejection_reason=user.teacher_profile.rejection_reason %}Seu pedido para ser professor foi recusado. Motivo: {{ rejection_reason }}{% endblocktranslate %}</div>
     {% endif %}
     {% if summary %}
       <div class="d-none d-lg-block">{% include 'backoffice/includes/summary.html' %}</div>
@@ -84,7 +85,7 @@
       {% endfor %}
     </div>
     {% if not user.teacher_profile %}
-      <p class="mt-4 mb-0{% if summary %} d-lg-none{% endif %}"><a href="{% url 'teacher_request' %}">Quero ser professor</a></p>
+      <p class="mt-4 mb-0{% if summary %} d-lg-none{% endif %}"><a href="{% url 'teacher_request' %}">{% translate "Quero ser professor" %}</a></p>
     {% endif %}
   {% endif %}
 {% endblock %}

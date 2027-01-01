@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load i18n static %}
 
 {% block title %}{{ teacher.user.name }}{% endblock %}
 
@@ -15,13 +15,13 @@
       <section class="col-md">
         <div class="teacher-card teacher-intro d-flex flex-column flex-lg-row align-items-center align-items-md-start gap-3 gap-lg-4">
           {% if teacher.user.photo %}
-            <img class="teacher-photo object-fit-cover flex-shrink-0" src="{{ teacher.user.photo.url }}" alt="Foto de {{ teacher.user.name }}">
+            <img class="teacher-photo object-fit-cover flex-shrink-0" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}">
           {% endif %}
           <div class="text-center text-md-start">
             <h1 class="fw-bold mb-1">{{ teacher.user.name }}</h1>
-            <p class="text-body-secondary">CREF {{ teacher.cref_display }}{% if teacher.city_display %}<span class="d-block"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ teacher.city_display }}</span>{% endif %}</p>
+            <p class="text-body-secondary">{% blocktranslate with cref=teacher.cref_display %}CREF {{ cref }}{% endblocktranslate %}{% if teacher.city_display %}<span class="d-block"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ teacher.city_display }}</span>{% endif %}</p>
             {% if teacher.headline %}<p class="lead text-break">{{ teacher.headline }}</p>{% endif %}
-            <a class="btn btn-primary d-none d-md-inline-block" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a>
+            <a class="btn btn-primary d-none d-md-inline-block" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>{% translate "Quero treinar" %}</a>
           </div>
         </div>
       </section>
@@ -30,7 +30,7 @@
           <div class="teacher-card teacher-details text-center text-md-start">
             {% if modalities %}
               <section class="mb-4">
-                <h2 class="h5 fw-bold">Modalidades</h2>
+                <h2 class="h5 fw-bold">{% translate "Modalidades" %}</h2>
                 <ul class="list-unstyled d-flex flex-wrap justify-content-center justify-content-md-start gap-2 mb-0">
                   {% for modality in modalities %}
                     <li class="teacher-modality"><i class="bi bi-check2 me-2" aria-hidden="true"></i>{{ modality.name }}</li>
@@ -40,7 +40,7 @@
             {% endif %}
             {% if service_modes %}
               <section class="mb-4">
-                <h2 class="h5 fw-bold">Atendimento</h2>
+                <h2 class="h5 fw-bold">{% translate "Atendimento" %}</h2>
                 <ul class="list-unstyled d-flex flex-wrap justify-content-center justify-content-md-start gap-2 mb-0">
                   {% for mode in service_modes %}
                     <li class="teacher-modality"><i class="bi bi-check2 me-2" aria-hidden="true"></i>{{ mode.name }}</li>
@@ -50,7 +50,7 @@
             {% endif %}
             {% if social_links %}
               <section>
-                <h2 class="h5 fw-bold">Redes sociais</h2>
+                <h2 class="h5 fw-bold">{% translate "Redes sociais" %}</h2>
                 <ul class="list-unstyled d-flex flex-wrap justify-content-center justify-content-md-start column-gap-4 mb-0">
                   {% for label, url in social_links %}
                     <li><a class="teacher-social" href="{{ url }}" target="_blank" rel="noopener"><i class="bi bi-{{ label|lower }} me-2" aria-hidden="true"></i>{{ label }}</a></li>
@@ -64,11 +64,11 @@
       {% if teacher.bio or teacher.since_year or educations or teacher.extra_info %}
         <section class="col-12">
           <div class="teacher-card teacher-section text-break">
-            <h2 class="h4 fw-bold mb-3">Sobre</h2>
+            <h2 class="h4 fw-bold mb-3">{% translate "Sobre" %}</h2>
             {{ teacher.bio|linebreaks }}
-            {% if teacher.since_year %}<p><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Atende desde {{ teacher.since_year|stringformat:'d' }}</p>{% endif %}
+            {% if teacher.since_year %}<p><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>{% blocktranslate with since_year=teacher.since_year|stringformat:'d' %}Atende desde {{ since_year }}{% endblocktranslate %}</p>{% endif %}
             {% if educations %}
-              <h3 class="h6 fw-bold">Formação</h3>
+              <h3 class="h6 fw-bold">{% translate "Formação" %}</h3>
               <ul class="list-unstyled">
                 {% for item in educations %}<li class="mb-2"><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>{{ item.course }}<span class="d-block text-body-secondary">{{ item.institution }}, {{ item.year|stringformat:'d' }}</span></li>{% endfor %}
               </ul>
@@ -80,13 +80,13 @@
       {% if described_modalities %}
         <section class="col-12">
           <div class="teacher-card teacher-section text-break">
-            <h2 class="h4 fw-bold mb-3">O que eu ensino</h2>
+            <h2 class="h4 fw-bold mb-3">{% translate "O que eu ensino" %}</h2>
             <div class="row g-4">
               {% for item in described_modalities %}
                 <div class="col-md-6">
                   <h3 class="h5 fw-bold">{{ item.modality }}</h3>
                   {{ item.description|linebreaks }}
-                  {% if item.differential %}<div class="teacher-differential"><strong>Diferencial</strong>{{ item.differential|linebreaks }}</div>{% endif %}
+                  {% if item.differential %}<div class="teacher-differential"><strong>{% translate "Diferencial" %}</strong>{{ item.differential|linebreaks }}</div>{% endif %}
                 </div>
               {% endfor %}
             </div>
@@ -96,7 +96,7 @@
       {% if work_steps %}
         <section class="col-12">
           <div class="teacher-card teacher-section text-break">
-            <h2 class="h4 fw-bold mb-3">Como trabalho</h2>
+            <h2 class="h4 fw-bold mb-3">{% translate "Como trabalho" %}</h2>
             <ol class="form-steps teacher-steps">
               {% for step in work_steps %}<li><strong>{{ step.title }}</strong>{{ step.text|linebreaksbr }}</li>{% endfor %}
             </ol>
@@ -106,10 +106,10 @@
       {% if photos or videos %}
         <section class="col-12">
           <div class="teacher-card teacher-section">
-            <h2 class="h4 fw-bold mb-3">Fotos e vídeos</h2>
+            <h2 class="h4 fw-bold mb-3">{% translate "Fotos e vídeos" %}</h2>
             {% if photos %}
               <ul class="teacher-gallery list-unstyled">
-                {% for item in photos %}<li><a href="{{ item.photo.url }}" target="_blank" rel="noopener"><img src="{{ item.photo.url }}" alt="Foto {{ forloop.counter }} de {{ teacher.user.name }}" loading="lazy"></a></li>{% endfor %}
+                {% for item in photos %}<li><a href="{{ item.photo.url }}" target="_blank" rel="noopener"><img src="{{ item.photo.url }}" alt="{% blocktranslate with counter=forloop.counter name=teacher.user.name %}Foto {{ counter }} de {{ name }}{% endblocktranslate %}" loading="lazy"></a></li>{% endfor %}
               </ul>
             {% endif %}
             <div class="row g-3">
@@ -130,24 +130,24 @@
             <div class="row g-4">
               {% if gyms or teacher.other_locations %}
                 <div class="col-md">
-                  <h2 class="h4 fw-bold mb-3">Onde atendo</h2>
+                  <h2 class="h4 fw-bold mb-3">{% translate "Onde atendo" %}</h2>
                   <ul class="list-unstyled mb-0">
                     {% for gym in gyms %}
                       <li class="mb-4">
                         <h3 class="h6 fw-bold mb-1">{{ gym.name }}</h3>
                         <p class="mb-2">{{ gym.address_display }}</p>
-                        <a class="btn btn-outline-primary" href="{{ gym.directions_url }}" target="_blank" rel="noopener" aria-label="Como chegar: {{ gym.name }}"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Como chegar</a>
+                        <a class="btn btn-outline-primary" href="{{ gym.directions_url }}" target="_blank" rel="noopener" aria-label="{% blocktranslate with name=gym.name %}Como chegar: {{ name }}{% endblocktranslate %}"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{% translate "Como chegar" %}</a>
                       </li>
                     {% endfor %}
                   </ul>
-                  {% if teacher.other_locations %}<h3 class="h6 fw-bold mb-1">Outros locais</h3>{{ teacher.other_locations|linebreaks }}{% endif %}
+                  {% if teacher.other_locations %}<h3 class="h6 fw-bold mb-1">{% translate "Outros locais" %}</h3>{{ teacher.other_locations|linebreaks }}{% endif %}
                 </div>
               {% endif %}
               {% if schedule %}
                 <div class="col-md">
-                  <h2 class="h4 fw-bold mb-3">Horários</h2>
+                  <h2 class="h4 fw-bold mb-3">{% translate "Horários" %}</h2>
                   <dl class="teacher-hours mb-0">
-                    {% for day, periods in schedule %}<div><dt>{{ day }}</dt><dd>{% for period in periods %}<span class="d-block">{{ period.start_time|time:'H:i' }} às {{ period.end_time|time:'H:i' }}</span>{% endfor %}</dd></div>{% endfor %}
+                    {% for day, periods in schedule %}<div><dt>{{ day }}</dt><dd>{% for period in periods %}<span class="d-block">{% blocktranslate with start_time=period.start_time|time:'H:i' end_time=period.end_time|time:'H:i' %}{{ start_time }} às {{ end_time }}{% endblocktranslate %}</span>{% endfor %}</dd></div>{% endfor %}
                   </dl>
                 </div>
               {% endif %}
@@ -158,7 +158,7 @@
       {% if plans %}
         <section class="col-12">
           <div class="teacher-card teacher-section text-break">
-            <h2 class="h4 fw-bold mb-3">Planos</h2>
+            <h2 class="h4 fw-bold mb-3">{% translate "Planos" %}</h2>
             <div class="row g-3">
               {% for plan in plans %}<div class="col-md-6">{% include 'showcase/plan_card.html' %}</div>{% endfor %}
             </div>
@@ -167,18 +167,18 @@
       {% endif %}
       <section class="col-12">
         <div class="teacher-card teacher-section">
-          <h2 class="h4 fw-bold mb-3">Fale comigo</h2>
+          <h2 class="h4 fw-bold mb-3">{% translate "Fale comigo" %}</h2>
           <div class="d-grid d-sm-flex gap-2">
             {% if teacher.show_whatsapp %}<a class="btn btn-outline-primary" href="https://wa.me/55{{ teacher.user.phone }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>WhatsApp</a>{% endif %}
-            <a class="btn btn-outline-primary" href="{% url 'contact' %}"><i class="bi bi-chat-left-text me-2" aria-hidden="true"></i>Enviar mensagem</a>
+            <a class="btn btn-outline-primary" href="{% url 'contact' %}"><i class="bi bi-chat-left-text me-2" aria-hidden="true"></i>{% translate "Enviar mensagem" %}</a>
           </div>
         </div>
       </section>
     </div>
-    <p class="text-center mt-4 mb-0 d-none d-md-block"><a class="btn btn-primary btn-lg" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a></p>
+    <p class="text-center mt-4 mb-0 d-none d-md-block"><a class="btn btn-primary btn-lg" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>{% translate "Quero treinar" %}</a></p>
   </main>
   {# Com a logo do professor, a marca do Lia fica só aqui. #}
   <footer class="teacher-footer{% if not page_theme.logo %} d-md-none{% endif %} p-3"><div class="d-flex align-items-center justify-content-center gap-2">{% include 'includes/brand.html' %}</div></footer>
   {# No celular, o botão principal fica sempre à vista. #}
-  <div class="teacher-action d-md-none"><a class="btn btn-primary w-100" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a></div>
+  <div class="teacher-action d-md-none"><a class="btn btn-primary w-100" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>{% translate "Quero treinar" %}</a></div>
 {% endblock %}

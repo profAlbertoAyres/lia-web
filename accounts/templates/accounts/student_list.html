@@ -1,15 +1,15 @@
 {% extends 'base_app.html' %}
-{% load static %}
+{% load i18n static %}
 
-{% block title %}Alunos{% endblock %}
+{% block title %}{% translate "Alunos" %}{% endblock %}
 
 {# Os envios devolvem a tela inteira; o htmx troca só a parte indicada em hx-select. #}
 {% block content %}
-  <h1 class="app-page-title h3 fw-bold mb-3">Alunos</h1>
+  <h1 class="app-page-title h3 fw-bold mb-3">{% translate "Alunos" %}</h1>
 
   {% if requests %}
     <section class="mb-4">
-      <h2 class="h5 fw-bold mb-3">Pedidos <span class="badge text-bg-primary">{{ requests|length }}</span></h2>
+      <h2 class="h5 fw-bold mb-3">{% translate "Pedidos" %} <span class="badge text-bg-primary">{{ requests|length }}</span></h2>
       <div class="row g-3">
         {% for link in requests %}
           <div class="col-md-6 col-xxl-4">
@@ -18,15 +18,15 @@
                 {% include 'accounts/includes/student_avatar.html' %}
                 <div class="text-break">
                   <a class="fw-semibold" href="{% url 'student_detail' link.pk %}">{{ link.student }}</a>
-                  <span class="d-block text-body-secondary">{{ link.service_display }} · {{ link.student.age }} ano{{ link.student.age|pluralize }}</span>
+                  <span class="d-block text-body-secondary">{{ link.service_display }} · {% blocktranslate count age=link.student.age %}{{ age }} ano{% plural %}{{ age }} anos{% endblocktranslate %}</span>
                 </div>
               </div>
               <div class="student-answer d-flex gap-2">
                 <form class="flex-fill" method="post" action="{% url 'student_approve' link.pk %}" hx-post="{% url 'student_approve' link.pk %}" hx-target=".app-main" hx-select=".app-main" hx-swap="outerHTML show:window:top" hx-disabled-elt="find button">
                   {% csrf_token %}
-                  <button class="btn btn-primary w-100" type="submit">Aprovar</button>
+                  <button class="btn btn-primary w-100" type="submit">{% translate "Aprovar" %}</button>
                 </form>
-                <a class="btn btn-outline-danger flex-fill" href="{% url 'student_reject' link.pk %}" hx-get="{% url 'student_reject' link.pk %}" hx-target="closest .student-answer" hx-select=".student-reject" hx-swap="outerHTML">Recusar</a>
+                <a class="btn btn-outline-danger flex-fill" href="{% url 'student_reject' link.pk %}" hx-get="{% url 'student_reject' link.pk %}" hx-target="closest .student-answer" hx-select=".student-reject" hx-swap="outerHTML">{% translate "Recusar" %}</a>
               </div>
             </div>
           </div>
@@ -37,44 +37,45 @@
 
   {% url 'student_create' as create_url %}
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="h5 fw-bold mb-0">Alunos ativos</h2>
-    <a class="btn btn-primary" href="{{ create_url }}"><i class="bi bi-plus-lg me-1 d-none d-lg-inline" aria-hidden="true"></i>Cadastrar aluno</a>
+    <h2 class="h5 fw-bold mb-0">{% translate "Alunos ativos" %}</h2>
+    <a class="btn btn-primary" href="{{ create_url }}"><i class="bi bi-plus-lg me-1 d-none d-lg-inline" aria-hidden="true"></i>{% translate "Cadastrar aluno" %}</a>
   </div>
   {% if links or query %}
     <form class="list-filter mb-3" method="get" role="search" hx-get="{% url 'students' %}" hx-trigger="input delay:300ms, submit" hx-target="#active-students" hx-select="#active-students" hx-swap="outerHTML" hx-replace-url="true" hx-sync="this:replace">
-      <label class="form-label" for="student-search">Buscar aluno</label>
+      <label class="form-label" for="student-search">{% translate "Buscar aluno" %}</label>
       <div class="input-group">
         <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-        <input class="form-control" type="search" name="q" id="student-search" placeholder="Nome, e-mail, telefone ou modalidade" value="{{ query }}" autocomplete="off" enterkeyhint="search">
+        <input class="form-control" type="search" name="q" id="student-search" placeholder="{% translate 'Nome, e-mail, telefone ou modalidade' %}" value="{{ query }}" autocomplete="off" enterkeyhint="search">
       </div>
     </form>
   {% endif %}
   <div id="active-students" aria-live="polite">
-    {% include 'accounts/includes/student_rows.html' with empty_title='Nenhum aluno ativo' empty_text='Cadastre um aluno ou aprove um pedido para começar.' url=create_url label='Cadastrar aluno' %}
+    {% include 'accounts/includes/student_rows.html' with empty_title=_('Nenhum aluno ativo') empty_text=_('Cadastre um aluno ou aprove um pedido para começar.') url=create_url label=_('Cadastrar aluno') %}
     {% include 'includes/list_foot.html' %}
   </div>
 
   {% if invites %}
     <section class="app-panel mb-3">
-      <h2 class="h6 fw-bold">Convites sem aceite</h2>
+      <h2 class="h6 fw-bold">{% translate "Convites sem aceite" %}</h2>
       {# Até o aceite, o professor só vê o e-mail que ele mesmo digitou. #}
       <ul class="app-list list-unstyled mb-0">
         {% for link in invites %}
-          <li><span>{{ link.student.user.email }}</span><span class="text-body-secondary">{% if link.status == 'rejected' %}Recusado pelo aluno{% if link.rejection_reason %}: {{ link.rejection_reason }}{% endif %}{% if link.can_be_invited_again %} · você pode convidar mais uma vez{% endif %}{% else %}Aguardando resposta{% endif %}</span></li>
+          <li><span>{{ link.student.user.email }}</span><span class="text-body-secondary">{% if link.status == 'rejected' %}{% translate "Recusado pelo aluno" %}{% if link.rejection_reason %}: {{ link.rejection_reason }}{% endif %}{% if link.can_be_invited_again %} · {% translate "você pode convidar mais uma vez" %}{% endif %}{% else %}{% translate "Aguardando resposta" %}{% endif %}</span></li>
         {% endfor %}
       </ul>
     </section>
   {% endif %}
 
   {% if rejected_count %}
-    <a class="app-link" href="{% url 'student_rejected_list' %}">Ver pedidos recusados ({{ rejected_count }})</a>
+    <a class="app-link" href="{% url 'student_rejected_list' %}">{% blocktranslate %}Ver pedidos recusados ({{ rejected_count }}){% endblocktranslate %}</a>
   {% endif %}
   {% if ended_count %}
-    <a class="app-link" href="{% url 'student_ended_list' %}">Ver vínculos encerrados ({{ ended_count }})</a>
+    <a class="app-link" href="{% url 'student_ended_list' %}">{% blocktranslate %}Ver vínculos encerrados ({{ ended_count }}){% endblocktranslate %}</a>
   {% endif %}
 {% endblock %}
 
 {% block scripts %}
   <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% url 'javascript-catalog' %}"></script>
   <script src="{% static 'js/htmx-setup.js' %}"></script>
 {% endblock %}

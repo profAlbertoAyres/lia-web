@@ -1,16 +1,17 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Excluir avaliação{% endblock %}
+{% block title %}{% translate "Excluir avaliação" %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">Excluir avaliação</h1>
-    <p>{{ assessment }}, com as medidas e as fotos. O aluno também deixa de ver. Esta ação não pode ser desfeita.</p>
+    <h1 class="h3 fw-bold mb-3">{% translate "Excluir avaliação" %}</h1>
+    <p>{% blocktranslate %}{{ assessment }}, com as medidas e as fotos. O aluno também deixa de ver. Esta ação não pode ser desfeita.{% endblocktranslate %}</p>
     <form method="post">
       {% csrf_token %}
       <div class="form-actions">
-        <button class="btn btn-danger" type="submit">Excluir</button>
-        <a class="btn btn-outline-primary" href="{% url 'assessment_detail' link.pk assessment.pk %}">Cancelar</a>
+        <button class="btn btn-danger" type="submit">{% translate "Excluir" %}</button>
+        <a class="btn btn-outline-primary" href="{% url 'assessment_detail' link.pk assessment.pk %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

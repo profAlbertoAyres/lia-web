@@ -1,8 +1,8 @@
-{% autoescape off %}Olá, {{ user.name }}.
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.name %}Olá, {{ name }}.{% endblocktranslate %}
 
-O e-mail da sua conta no Lia Movimento foi trocado para {{ new_email }}.
+{% blocktranslate %}O e-mail da sua conta no Lia Movimento foi trocado para {{ new_email }}.{% endblocktranslate %}
 
-Se não foi você, fale com a gente.
+{% translate "Se não foi você, fale com a gente." %}
 
 Lia Movimento
 {% endautoescape %}

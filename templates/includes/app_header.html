@@ -1,8 +1,9 @@
+{% load i18n %}
 {# Barra de título do computador. No celular, a conta fica no painel "Mais". #}
 <header class="app-header d-none d-lg-flex">
-  <button class="app-header-button app-sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true" aria-label="Menu lateral" title="Esconder ou mostrar o menu"><i class="bi bi-list" aria-hidden="true"></i></button>
+  <button class="app-header-button app-sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true" aria-label="{% translate 'Menu lateral' %}" title="{% translate 'Esconder ou mostrar o menu' %}"><i class="bi bi-list" aria-hidden="true"></i></button>
   <p class="h5 fw-bold mb-0 me-auto text-truncate">{{ nav.title }}</p>
-  <a class="app-header-button" href="{% url 'notifications' %}" aria-label="Notificações{% if nav.unread_count %}: {{ nav.unread_count }} não lida{{ nav.unread_count|pluralize }}{% endif %}" title="Notificações"><i class="bi bi-bell{% if nav.unread_count %}-fill{% endif %}" aria-hidden="true"></i>{% if nav.unread_count %}<span class="app-bell-count" aria-hidden="true">{{ nav.unread_count }}</span>{% endif %}</a>
+  <a class="app-header-button" href="{% url 'notifications' %}" aria-label="{% translate 'Notificações' %}{% if nav.unread_count %}: {% blocktranslate count number=nav.unread_count %}{{ number }} não lida{% plural %}{{ number }} não lidas{% endblocktranslate %}{% endif %}" title="{% translate 'Notificações' %}"><i class="bi bi-bell{% if nav.unread_count %}-fill{% endif %}" aria-hidden="true"></i>{% if nav.unread_count %}<span class="app-bell-count" aria-hidden="true">{{ nav.unread_count }}</span>{% endif %}</a>
   <div class="dropdown">
     <button class="app-account" type="button" data-bs-toggle="dropdown" aria-expanded="false">
       {% include 'includes/avatar.html' with person=user %}
@@ -17,7 +18,7 @@
       <li>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
-          <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair</button>
+          <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>{% translate "Sair" %}</button>
         </form>
       </li>
     </ul>

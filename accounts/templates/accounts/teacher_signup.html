@@ -1,38 +1,38 @@
 {% extends 'base_access.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}Cadastro de professor{% endblock %}
-{% block heading %}Cadastro de professor{% endblock %}
+{% block title %}{% translate "Cadastro de professor" %}{% endblock %}
+{% block heading %}{% translate "Cadastro de professor" %}{% endblock %}
 
 {% block content %}
-  <p>Envie seus dados. Depois, são três passos:</p>
+  <p>{% translate "Envie seus dados. Depois, são três passos:" %}</p>
   {% include 'accounts/includes/signup_steps.html' %}
   <form class="signup-form" method="post">
     {% csrf_token %}
     {% bootstrap_form_errors form type='non_fields' %}
     <fieldset>
-      <legend><i class="bi bi-person" aria-hidden="true"></i>Seus dados</legend>
+      <legend><i class="bi bi-person" aria-hidden="true"></i>{% translate "Seus dados" %}</legend>
       {% bootstrap_field form.name %}
-      {% include 'includes/checked_field.html' with field=form.email placeholder='nome@exemplo.com' %}
+      {% include 'includes/checked_field.html' with field=form.email placeholder=_('nome@exemplo.com') %}
       <div class="row gx-3">
         <div class="col-lg-6">{% bootstrap_field form.phone %}</div>
-        <div class="col-lg-6">{% bootstrap_field form.cref placeholder='012345-G/RO' %}</div>
+        <div class="col-lg-6">{% bootstrap_field form.cref placeholder=_('012345-G/RO') %}</div>
       </div>
     </fieldset>
     <fieldset>
-      <legend><i class="bi bi-geo-alt" aria-hidden="true"></i>Seu endereço</legend>
-      <p class="small text-body-secondary">Na sua página aparece só a cidade.</p>
+      <legend><i class="bi bi-geo-alt" aria-hidden="true"></i>{% translate "Seu endereço" %}</legend>
+      <p class="small text-body-secondary">{% translate "Na sua página aparece só a cidade." %}</p>
       {% include 'includes/address_fields.html' %}
     </fieldset>
     <fieldset>
-      <legend><i class="bi bi-globe2" aria-hidden="true"></i>Sua página</legend>
+      <legend><i class="bi bi-globe2" aria-hidden="true"></i>{% translate "Sua página" %}</legend>
       {# O nome preenche o endereço sozinho: confere também quando ele muda. #}
-      {% include 'includes/checked_field.html' with field=form.subdomain addon_after=domain_suffix placeholder='juliasilva' also='change[!!target.form.subdomain.value] from:#id_name' %}
-      <p class="small text-body-secondary text-break" data-subdomain-preview="{{ domain_suffix }}" hidden>Sua página será: <strong></strong></p>
+      {% include 'includes/checked_field.html' with field=form.subdomain addon_after=domain_suffix placeholder=_('juliasilva') also='change[!!target.form.subdomain.value] from:#id_name' %}
+      <p class="small text-body-secondary text-break" data-subdomain-preview="{{ domain_suffix }}" hidden>{% blocktranslate %}Sua página será: <strong></strong>{% endblocktranslate %}</p>
     </fieldset>
     <div class="row g-2">
-      <div class="col-lg-6"><button class="btn btn-primary w-100" type="submit">Enviar cadastro</button></div>
-      <div class="col-lg-6"><a class="btn btn-outline-primary w-100" href="{% url 'login' %}">Já tenho conta</a></div>
+      <div class="col-lg-6"><button class="btn btn-primary w-100" type="submit">{% translate "Enviar cadastro" %}</button></div>
+      <div class="col-lg-6"><a class="btn btn-outline-primary w-100" href="{% url 'login' %}">{% translate "Já tenho conta" %}</a></div>
     </div>
   </form>
 {% endblock %}
@@ -42,5 +42,6 @@
   <script src="{% static 'js/field-check.js' %}"></script>
   <script src="{% static 'js/subdomain-suggest.js' %}"></script>
   <script src="{% static 'js/input-mask.js' %}"></script>
+  <script src="{% url 'javascript-catalog' %}"></script>
   <script src="{% static 'js/zip-lookup.js' %}"></script>
 {% endblock %}

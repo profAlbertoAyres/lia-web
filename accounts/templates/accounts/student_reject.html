@@ -1,18 +1,18 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}Recusar pedido{% endblock %}
+{% block title %}{% translate "Recusar pedido" %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3 text-break">Recusar pedido de {{ link.student }}</h1>
+    <h1 class="h3 fw-bold mb-3 text-break">{% blocktranslate with student=link.student %}Recusar pedido de {{ student }}{% endblocktranslate %}</h1>
     {# A lista de alunos usa só este formulário, dentro do cartão do pedido. #}
     <form class="student-reject" method="post" action="{% url 'student_reject' link.pk %}" hx-post="{% url 'student_reject' link.pk %}" hx-target=".app-main" hx-select=".app-main" hx-swap="outerHTML show:window:top" hx-disabled-elt="find button">
       {% csrf_token %}
       {% bootstrap_form form %}
       <div class="d-flex gap-2">
-        <button class="btn btn-danger flex-fill" type="submit">Recusar pedido</button>
-        <a class="btn btn-outline-primary" href="{% url 'students' %}">Cancelar</a>
+        <button class="btn btn-danger flex-fill" type="submit">{% translate "Recusar pedido" %}</button>
+        <a class="btn btn-outline-primary" href="{% url 'students' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>
@@ -20,5 +20,6 @@
 
 {% block scripts %}
   <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% url 'javascript-catalog' %}"></script>
   <script src="{% static 'js/htmx-setup.js' %}"></script>
 {% endblock %}

@@ -1,10 +1,11 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Pedir outro professor{% endblock %}
+{% block title %}{% translate "Pedir outro professor" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'dashboard' %}">Voltar para o Início</a>
-  <h1 class="h3 fw-bold mb-3">Escolha o professor</h1>
+  <a class="app-link" href="{% url 'dashboard' %}">{% translate "Voltar para o Início" %}</a>
+  <h1 class="h3 fw-bold mb-3">{% translate "Escolha o professor" %}</h1>
   {% if teachers %}
     <div class="list-group mb-3">
       {% for teacher in teachers %}
@@ -20,6 +21,6 @@
     </div>
     {% include 'includes/list_foot.html' %}
   {% else %}
-    <div class="app-panel"><div class="dash-empty"><i class="bi bi-person-badge" aria-hidden="true"></i><p>Nenhum outro professor disponível no momento.</p></div></div>
+    <div class="app-panel"><div class="dash-empty"><i class="bi bi-person-badge" aria-hidden="true"></i><p>{% translate "Nenhum outro professor disponível no momento." %}</p></div></div>
   {% endif %}
 {% endblock %}

@@ -1,11 +1,11 @@
 {% extends 'backoffice/base.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}{% if object %}Editar grupo muscular{% else %}Novo grupo muscular{% endif %}{% endblock %}
+{% block title %}{% if object %}{% translate "Editar grupo muscular" %}{% else %}{% translate "Novo grupo muscular" %}{% endif %}{% endblock %}
 
 {% block backoffice_content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">{% if object %}Editar grupo muscular{% else %}Novo grupo muscular{% endif %}</h1>
+    <h1 class="h3 fw-bold mb-3">{% if object %}{% translate "Editar grupo muscular" %}{% else %}{% translate "Novo grupo muscular" %}{% endif %}</h1>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
@@ -14,8 +14,8 @@
         <div class="col-12">{% bootstrap_field form.is_active placeholder='' %}</div>
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Salvar grupo muscular</button>
-        <a class="btn btn-outline-danger" href="{% url 'backoffice:muscle_group_list' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Salvar grupo muscular" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'backoffice:muscle_group_list' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

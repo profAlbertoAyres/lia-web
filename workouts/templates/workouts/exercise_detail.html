@@ -1,22 +1,23 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
 {% block title %}{{ exercise.name }}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'exercises' %}">Voltar para exercícios</a>
+  <a class="app-link" href="{% url 'exercises' %}">{% translate "Voltar para exercícios" %}</a>
   <div class="app-panel mb-3">
     <h1 class="h3 fw-bold mb-1 text-break">{{ exercise.name }}</h1>
-    <p class="text-body-secondary">{% if exercise.teacher_id %}Meu exercício{% else %}Biblioteca comum{% endif %}{% if not exercise.is_active %} · Desativado{% endif %}</p>
+    <p class="text-body-secondary">{% if exercise.teacher_id %}{% translate "Meu exercício" %}{% else %}{% translate "Biblioteca comum" %}{% endif %}{% if not exercise.is_active %} · {% translate "Desativado" %}{% endif %}</p>
     <dl class="detail-list mb-0">
-      <div><dt>Grupo muscular</dt><dd>{{ exercise.muscle_group }}</dd></div>
-      <div><dt>Medido por</dt><dd>{{ exercise.get_measure_display }}</dd></div>
+      <div><dt>{% translate "Grupo muscular" %}</dt><dd>{{ exercise.muscle_group }}</dd></div>
+      <div><dt>{% translate "Medido por" %}</dt><dd>{{ exercise.get_measure_display }}</dd></div>
       {% if exercise.instructions %}
-        <div><dt>Instruções</dt><dd>{{ exercise.instructions|linebreaksbr }}</dd></div>
+        <div><dt>{% translate "Instruções" %}</dt><dd>{{ exercise.instructions|linebreaksbr }}</dd></div>
       {% endif %}
     </dl>
   </div>
   <div class="d-flex flex-wrap gap-2">
-    {% if exercise.teacher_id %}<a class="btn btn-primary" href="{% url 'exercise_update' exercise.pk %}">Editar</a>{% endif %}
-    {% if exercise.video_url %}<a class="btn btn-outline-primary" href="{{ exercise.video_url }}" target="_blank" rel="noopener"><i class="bi bi-play-circle me-2" aria-hidden="true"></i>Ver vídeo</a>{% endif %}
+    {% if exercise.teacher_id %}<a class="btn btn-primary" href="{% url 'exercise_update' exercise.pk %}">{% translate "Editar" %}</a>{% endif %}
+    {% if exercise.video_url %}<a class="btn btn-outline-primary" href="{{ exercise.video_url }}" target="_blank" rel="noopener"><i class="bi bi-play-circle me-2" aria-hidden="true"></i>{% translate "Ver vídeo" %}</a>{% endif %}
   </div>
 {% endblock %}

@@ -1,27 +1,27 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}Adicionar vídeo{% endblock %}
+{% block title %}{% translate "Adicionar vídeo" %}{% endblock %}
 
 {% block content %}
   <div class="app-panel page-form">
-    <h1 class="h3 fw-bold mb-3">Adicionar vídeo</h1>
+    <h1 class="h3 fw-bold mb-3">{% translate "Adicionar vídeo" %}</h1>
     <form method="post">
       {% csrf_token %}
-      <p>O vídeo fica hospedado de graça no YouTube:</p>
+      <p>{% translate "O vídeo fica hospedado de graça no YouTube:" %}</p>
       <ol>
-        <li>Envie o vídeo ao YouTube.</li>
-        <li>Em visibilidade, escolha “Não listado”: só quem tem o link assiste.</li>
-        <li>Copie o link do vídeo e cole abaixo.</li>
+        <li>{% translate "Envie o vídeo ao YouTube." %}</li>
+        <li>{% translate "Em visibilidade, escolha “Não listado”: só quem tem o link assiste." %}</li>
+        <li>{% translate "Copie o link do vídeo e cole abaixo." %}</li>
       </ol>
-      <p><a class="btn btn-outline-primary" href="https://www.youtube.com/upload" target="_blank" rel="noopener"><i class="bi bi-youtube me-2" aria-hidden="true"></i>Enviar vídeo ao YouTube</a></p>
+      <p><a class="btn btn-outline-primary" href="https://www.youtube.com/upload" target="_blank" rel="noopener"><i class="bi bi-youtube me-2" aria-hidden="true"></i>{% translate "Enviar vídeo ao YouTube" %}</a></p>
       {% bootstrap_form_errors form type='non_fields' %}
-      {% bootstrap_field form.url placeholder='https://youtu.be/…' %}
+      {% bootstrap_field form.url placeholder=_('https://youtu.be/…') %}
       {% bootstrap_field form.title placeholder='' %}
       {% bootstrap_field form.authorization %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Adicionar vídeo</button>
-        <a class="btn btn-outline-danger" href="{% url 'my_page_media' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Adicionar vídeo" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page_media' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

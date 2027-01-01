@@ -1,6 +1,7 @@
+{% load i18n %}
 <div class="plan-card">
   <h3 class="h5 fw-bold mb-1">{{ plan.name }}</h3>
   <p class="mb-2">{{ plan.description }}</p>
-  <p class="plan-price">{% if plan.amount is None %}Consulte{% else %}R$ {{ plan.amount }}{% endif %} <span>{{ plan.get_period_display }}</span></p>
+  <p class="plan-price">{% if plan.amount is None %}{% translate "Consulte" %}{% else %}R$ {{ plan.amount }}{% endif %} <span>{{ plan.get_period_display }}</span></p>
   {% if plan.included_items %}<ul class="list-unstyled mb-0">{% for item in plan.included_items %}<li><i class="bi bi-check2 me-2" aria-hidden="true"></i>{{ item }}</li>{% endfor %}</ul>{% endif %}
 </div>

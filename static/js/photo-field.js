@@ -34,7 +34,7 @@
     else image.removeAttribute('src');
     image.hidden = !source;
 
-    const action = source ? 'Trocar foto' : 'Adicionar foto';
+    const action = source ? gettext('Trocar foto') : gettext('Adicionar foto');
     pick.title = action;
     pick.querySelector('span').textContent = action;
     pick.querySelector('i').className = `bi bi-${source ? 'arrow-repeat' : 'camera'}`;
@@ -55,7 +55,7 @@
     reduceButton.hidden = !canReduce;
     warning.hidden = false;
     // Impede salvar o perfil enquanto a foto não for resolvida.
-    input.setCustomValidity('Reduza a foto ou escolha outra.');
+    input.setCustomValidity(gettext('Reduza a foto ou escolha outra.'));
   }
 
   async function reduce(file) {
@@ -83,11 +83,13 @@
     const file = input.files[0];
     // Uma foto nova dispensa a remoção da anterior.
     if (file) clear.checked = false;
-    render(file && 'Salve o perfil para enviar.');
+    render(file && gettext('Salve o perfil para enviar.'));
     if (file && file.size > maxBytes) {
       warn(
-        `Esta foto tem ${toMB(file.size)} MB, e o limite é ${toMB(maxBytes)} MB. ` +
-          'Podemos reduzir o tamanho para enviar. Deseja continuar?',
+        interpolate(
+          gettext('Esta foto tem %s MB, e o limite é %s MB. Podemos reduzir o tamanho para enviar. Deseja continuar?'),
+          [toMB(file.size), toMB(maxBytes)],
+        ),
         true,
       );
     }
@@ -104,10 +106,10 @@
       transfer.items.add(reduced);
       input.files = transfer.files;
       reset();
-      render('Foto reduzida. Salve o perfil para enviar.');
+      render(gettext('Foto reduzida. Salve o perfil para enviar.'));
     } catch {
       if (input.files[0] !== original) return;
-      warn('Não foi possível reduzir esta foto. Escolha outra.', false);
+      warn(gettext('Não foi possível reduzir esta foto. Escolha outra.'), false);
     } finally {
       reduceButton.disabled = false;
     }

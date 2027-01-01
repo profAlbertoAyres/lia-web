@@ -1,25 +1,26 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
 {% block title %}{{ session.sheet_name }}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{{ history_url }}">Voltar para treinos feitos</a>
+  <a class="app-link" href="{{ history_url }}">{% translate "Voltar para treinos feitos" %}</a>
   <h1 class="h3 fw-bold mb-1 text-break">{{ session.sheet_name }}</h1>
-  <p class="text-body-secondary text-break">{% if student %}{{ student }} · {% else %}{{ session.link.teacher }} · {% endif %}{{ session.workout_name }} · {{ session.started_at|date:'d/m/Y' }}{% if not session.finished_at %} · em andamento{% endif %} · anotado por {{ session.recorded_by.name }}</p>
+  <p class="text-body-secondary text-break">{% if student %}{{ student }} · {% else %}{{ session.link.teacher }} · {% endif %}{{ session.workout_name }} · {{ session.started_at|date:'d/m/Y' }}{% if not session.finished_at %} · {% translate "em andamento" %}{% endif %} · {% blocktranslate with name=session.recorded_by.name %}anotado por {{ name }}{% endblocktranslate %}</p>
   <div class="row g-3">
     {% for item in exercises %}
       <div class="col-lg-6">
         <section class="app-panel h-100">
           <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
             <h2 class="h5 fw-bold mb-0 text-break">{{ item.exercise }}</h2>
-            {% if not item.done %}<span class="badge text-bg-danger">Não fez</span>{% endif %}
+            {% if not item.done %}<span class="badge text-bg-danger">{% translate "Não fez" %}</span>{% endif %}
           </div>
           <table class="table table-sm mb-0">
-            <thead><tr><th scope="col">Série</th><th scope="col">Planejado</th><th scope="col">Feito</th></tr></thead>
+            <thead><tr><th scope="col">{% translate "Série" %}</th><th scope="col">{% translate "Planejado" %}</th><th scope="col">{% translate "Feito" %}</th></tr></thead>
             <tbody>
               {% for row in item.sets %}
                 <tr>
-                  <td>{% if row.stage == 1 %}{{ row.number }}ª{% else %}<span class="text-body-secondary">sem pausa</span>{% endif %}</td>
+                  <td>{% if row.stage == 1 %}{{ row.number }}ª{% else %}<span class="text-body-secondary">{% translate "sem pausa" %}</span>{% endif %}</td>
                   <td>{{ row.planned }}</td>
                   <td{% if row.is_different %} class="fw-bold"{% endif %}>{{ row.performed }}</td>
                 </tr>

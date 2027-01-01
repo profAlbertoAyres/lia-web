@@ -1,3 +1,4 @@
+{% load i18n %}
 <ul class="app-menu list-unstyled mb-0">
   {% for item in items %}
     <li><a class="app-menu-item{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i>{{ item.label }}{% if item.count %}<span class="badge text-bg-primary ms-auto">{{ item.count }}</span>{% endif %}</a></li>
@@ -7,7 +8,7 @@
       <li>
         <form method="post" action="{% url 'area_switch' %}">
           {% csrf_token %}
-          <button class="app-menu-item" type="submit" name="area" value="{{ area.value }}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Ir para: {{ area.label }}</button>
+          <button class="app-menu-item" type="submit" name="area" value="{{ area.value }}"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>{% blocktranslate with label=area.label %}Ir para: {{ label }}{% endblocktranslate %}</button>
         </form>
       </li>
     {% endfor %}
@@ -16,7 +17,7 @@
     <li>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
-        <button class="app-menu-item" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair</button>
+        <button class="app-menu-item" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>{% translate "Sair" %}</button>
       </form>
     </li>
   {% endif %}

@@ -1,22 +1,23 @@
 {% extends 'base_access.html' %}
+{% load i18n %}
 
-{% block title %}{% if teacher %}Confirmar e-mail{% else %}Link inválido{% endif %}{% endblock %}
+{% block title %}{% if teacher %}{% translate "Confirmar e-mail" %}{% else %}{% translate "Link inválido" %}{% endif %}{% endblock %}
 {% block before_heading %}
   {% if teacher %}{% include 'accounts/includes/signup_steps.html' with current=1 %}{% endif %}
   <div class="access-icon"><i class="bi bi-{% if teacher %}envelope-check{% else %}link-45deg{% endif %}" aria-hidden="true"></i></div>
 {% endblock %}
-{% block heading %}{% if teacher %}Confirmar e-mail{% else %}Link inválido{% endif %}{% endblock %}
+{% block heading %}{% if teacher %}{% translate "Confirmar e-mail" %}{% else %}{% translate "Link inválido" %}{% endif %}{% endblock %}
 
 {% block content %}
   {% if teacher %}
-    <p class="mb-2">Confirme que este é o seu e-mail:</p>
+    <p class="mb-2">{% translate "Confirme que este é o seu e-mail:" %}</p>
     <p><span class="access-email">{{ teacher.user.email }}</span></p>
     <form method="post">
       {% csrf_token %}
-      <button class="btn btn-primary w-100" type="submit">Confirmar e-mail</button>
+      <button class="btn btn-primary w-100" type="submit">{% translate "Confirmar e-mail" %}</button>
     </form>
   {% else %}
-    <p>Este link venceu ou já foi usado. Se você já confirmou, é só aguardar a resposta por e-mail.</p>
-    <a class="btn btn-primary w-100" href="{% url 'teacher_email_resend' %}">Pedir outro link</a>
+    <p>{% translate "Este link venceu ou já foi usado. Se você já confirmou, é só aguardar a resposta por e-mail." %}</p>
+    <a class="btn btn-primary w-100" href="{% url 'teacher_email_resend' %}">{% translate "Pedir outro link" %}</a>
   {% endif %}
 {% endblock %}

@@ -1,18 +1,18 @@
 {% extends 'backoffice/base.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}{% if teacher %}Editar professor{% else %}Cadastrar professor{% endif %}{% endblock %}
+{% block title %}{% if teacher %}{% translate "Editar professor" %}{% else %}{% translate "Cadastrar professor" %}{% endif %}{% endblock %}
 
 {% block backoffice_content %}
   <div class="row g-3">
     <div class="col-xl-8">
       <form class="app-panel" method="post">
         {% csrf_token %}
-        <h1 class="h3 fw-bold mb-3">{% if teacher %}Editar professor{% else %}Cadastrar professor{% endif %}</h1>
-        {% if not teacher %}<p class="d-xl-none">O professor já fica aprovado e recebe por e-mail o link para criar a senha.</p>{% endif %}
+        <h1 class="h3 fw-bold mb-3">{% if teacher %}{% translate "Editar professor" %}{% else %}{% translate "Cadastrar professor" %}{% endif %}</h1>
+        {% if not teacher %}<p class="d-xl-none">{% translate "O professor já fica aprovado e recebe por e-mail o link para criar a senha." %}</p>{% endif %}
         {% bootstrap_form_errors form type='non_fields' %}
 
-        <h2 class="form-section"><i class="bi bi-person" aria-hidden="true"></i>Dados do professor</h2>
+        <h2 class="form-section"><i class="bi bi-person" aria-hidden="true"></i>{% translate "Dados do professor" %}</h2>
         <div class="row gx-3">
           {% if teacher %}
             <div class="col-xxl-6">{% bootstrap_field form.name placeholder='' %}</div>
@@ -27,18 +27,18 @@
         </div>
 
         {% if not teacher %}
-          <h2 class="form-section"><i class="bi bi-patch-check" aria-hidden="true"></i>Registro e página</h2>
+          <h2 class="form-section"><i class="bi bi-patch-check" aria-hidden="true"></i>{% translate "Registro e página" %}</h2>
           <div class="row gx-3">
             <div class="col-lg-4">{% bootstrap_field form.cref placeholder='' %}</div>
             <div class="col-lg-8">{% bootstrap_field form.subdomain addon_after=domain_suffix placeholder='' %}</div>
           </div>
-          <h2 class="form-section"><i class="bi bi-geo-alt" aria-hidden="true"></i>Endereço do professor</h2>
+          <h2 class="form-section"><i class="bi bi-geo-alt" aria-hidden="true"></i>{% translate "Endereço do professor" %}</h2>
           {% include 'includes/address_fields.html' %}
         {% endif %}
 
         <div class="form-actions">
-          <button class="btn btn-primary" type="submit">{% if teacher %}Salvar{% else %}Cadastrar professor{% endif %}</button>
-          <a class="btn btn-outline-danger" href="{% if teacher %}{% url 'backoffice:teacher_detail' teacher.pk %}{% else %}{% url 'backoffice:teacher_list' %}{% endif %}">Cancelar</a>
+          <button class="btn btn-primary" type="submit">{% if teacher %}{% translate "Salvar" %}{% else %}{% translate "Cadastrar professor" %}{% endif %}</button>
+          <a class="btn btn-outline-danger" href="{% if teacher %}{% url 'backoffice:teacher_detail' teacher.pk %}{% else %}{% url 'backoffice:teacher_list' %}{% endif %}">{% translate "Cancelar" %}</a>
         </div>
       </form>
     </div>
@@ -51,17 +51,17 @@
             <div class="text-break"><span class="d-block fw-semibold">{{ teacher.user.name }}</span><span class="d-block dash-muted">{{ teacher.get_status_display }}</span></div>
           </div>
           <dl class="mb-0 text-break">
-            <dt class="dash-muted">E-mail</dt>
+            <dt class="dash-muted">{% translate "E-mail" %}</dt>
             <dd>{{ teacher.user.email }}</dd>
-            <dt class="dash-muted">Endereço da página</dt>
-            <dd class="mb-0">{{ teacher.subdomain }}{{ domain_suffix }} <a class="ms-1" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">Trocar</a></dd>
+            <dt class="dash-muted">{% translate "Endereço da página" %}</dt>
+            <dd class="mb-0">{{ teacher.subdomain }}{{ domain_suffix }} <a class="ms-1" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">{% translate "Trocar" %}</a></dd>
           </dl>
         {% else %}
-          <h2 class="h6 fw-semibold mb-3">O que acontece depois</h2>
+          <h2 class="h6 fw-semibold mb-3">{% translate "O que acontece depois" %}</h2>
           <ol class="form-steps">
-            <li><strong>Já sai aprovado</strong>O professor não passa pela lista de pendentes.</li>
-            <li><strong>Recebe o link por e-mail</strong>É por ele que o professor cria a própria senha.</li>
-            <li><strong>Completa o perfil</strong>Foto, apresentação, modalidades e redes sociais.</li>
+            <li>{% blocktranslate %}<strong>Já sai aprovado</strong>O professor não passa pela lista de pendentes.{% endblocktranslate %}</li>
+            <li>{% blocktranslate %}<strong>Recebe o link por e-mail</strong>É por ele que o professor cria a própria senha.{% endblocktranslate %}</li>
+            <li>{% blocktranslate %}<strong>Completa o perfil</strong>Foto, apresentação, modalidades e redes sociais.{% endblocktranslate %}</li>
           </ol>
         {% endif %}
       </div>
@@ -72,5 +72,5 @@
 {% block scripts %}
   {% if not teacher %}<script src="{% static 'js/subdomain-suggest.js' %}"></script>{% endif %}
   <script src="{% static 'js/input-mask.js' %}"></script>
-  {% if not teacher %}<script src="{% static 'js/zip-lookup.js' %}"></script>{% endif %}
+  {% if not teacher %}<script src="{% url 'javascript-catalog' %}"></script><script src="{% static 'js/zip-lookup.js' %}"></script>{% endif %}
 {% endblock %}

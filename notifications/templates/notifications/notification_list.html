@@ -1,14 +1,15 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Notificações{% endblock %}
+{% block title %}{% translate "Notificações" %}{% endblock %}
 
 {% block content %}
   <div class="list-head mb-3">
-    <h1 class="app-page-title h3 fw-bold mb-0">Notificações</h1>
+    <h1 class="app-page-title h3 fw-bold mb-0">{% translate "Notificações" %}</h1>
     {% if nav.unread_count %}
       <form method="post" action="{% url 'notification_read_all' %}">
         {% csrf_token %}
-        <button class="btn btn-outline-primary" type="submit">Marcar todas como lidas</button>
+        <button class="btn btn-outline-primary" type="submit">{% translate "Marcar todas como lidas" %}</button>
       </form>
     {% endif %}
   </div>
@@ -22,13 +23,13 @@
               <span class="d-block{% if not item.read_at %} fw-semibold{% endif %}">{{ item.text }}</span>
               <span class="d-block text-body-secondary">{{ item.created_at|date:'d/m/Y H:i' }}</span>
             </span>
-            {% if not item.read_at %}<span class="badge text-bg-primary">Nova</span>{% endif %}
+            {% if not item.read_at %}<span class="badge text-bg-primary">{% translate "Nova" %}</span>{% endif %}
           </button>
         </form>
       {% endfor %}
     </div>
     {% include 'includes/list_foot.html' %}
   {% else %}
-    <div class="app-panel"><div class="dash-empty"><i class="bi bi-bell" aria-hidden="true"></i><p>Nenhuma notificação.</p></div></div>
+    <div class="app-panel"><div class="dash-empty"><i class="bi bi-bell" aria-hidden="true"></i><p>{% translate "Nenhuma notificação." %}</p></div></div>
   {% endif %}
 {% endblock %}

@@ -1,15 +1,16 @@
+{% load i18n %}
 {# Gráficos de medidas e de carga. #}
 {% if charts %}
   <div class="row g-3 mb-4">{% for chart in charts %}<div class="col-md-6 col-xl-4">{% include 'assessments/chart.html' %}</div>{% endfor %}</div>
 {% endif %}
 {% if exercise %}
-  <h2 class="h5 fw-bold mb-3">Evolução da carga</h2>
+  <h2 class="h5 fw-bold mb-3">{% translate "Evolução da carga" %}</h2>
   <form class="d-flex flex-wrap align-items-end gap-2 mb-3" method="get">
     <div class="flex-grow-1">
-      <label class="form-label" for="exercise">Exercício</label>
+      <label class="form-label" for="exercise">{% translate "Exercício" %}</label>
       <select class="form-select" name="exercise" id="exercise">{% for item in exercises %}<option value="{{ item.pk }}"{% if item == exercise %} selected{% endif %}>{{ item }}</option>{% endfor %}</select>
     </div>
-    <button class="btn btn-outline-primary" type="submit">Ver</button>
+    <button class="btn btn-outline-primary" type="submit">{% translate "Ver" %}</button>
   </form>
   <div class="row mb-4"><div class="col-xl-6">{% include 'assessments/chart.html' with chart=load_chart %}</div></div>
 {% endif %}

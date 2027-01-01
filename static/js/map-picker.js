@@ -13,7 +13,7 @@
   const results = document.getElementById('map-results');
   const message = document.getElementById('map-message');
   const confirmButton = document.getElementById('map-confirm');
-  const HINT = 'Toque no mapa ou arraste o marcador até a academia.';
+  const HINT = gettext('Toque no mapa ou arraste o marcador até a academia.');
   const BRAZIL = [-14.2, -51.9];
   let map;
   let marker;
@@ -64,14 +64,14 @@
   };
 
   const search = async (query) => {
-    message.textContent = 'Buscando…';
+    message.textContent = gettext('Buscando…');
     results.replaceChildren();
     try {
       const places = await fetchPlaces(query);
-      message.textContent = places.length ? 'Escolha um resultado.' : `Endereço não encontrado. ${HINT}`;
+      message.textContent = places.length ? gettext('Escolha um resultado.') : `${gettext('Endereço não encontrado.')} ${HINT}`;
       showPlaces(places);
     } catch {
-      message.textContent = `Não foi possível buscar agora. ${HINT}`;
+      message.textContent = `${gettext('Não foi possível buscar agora.')} ${HINT}`;
     }
   };
 
@@ -111,19 +111,19 @@
   searchForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const query = searchInput.value.trim();
-    if (query.length < 3) message.textContent = 'Digite pelo menos 3 letras.';
+    if (query.length < 3) message.textContent = gettext('Digite pelo menos 3 letras.');
     else search(query);
   });
 
   document.getElementById('map-gps').addEventListener('click', () => {
     const fail = () => {
-      message.textContent = `Não foi possível usar a sua localização. ${HINT}`;
+      message.textContent = `${gettext('Não foi possível usar a sua localização.')} ${HINT}`;
     };
     if (!navigator.geolocation) {
       fail();
       return;
     }
-    message.textContent = 'Obtendo a sua localização…';
+    message.textContent = gettext('Obtendo a sua localização…');
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => place([coords.latitude, coords.longitude], 17),
       fail,

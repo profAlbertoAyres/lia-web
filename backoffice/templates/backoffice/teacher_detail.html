@@ -1,27 +1,28 @@
 {% extends 'backoffice/base.html' %}
+{% load i18n %}
 
 {% block title %}{{ teacher.user.name }}{% endblock %}
 
 {% block backoffice_content %}
-  <p><a href="{% url 'backoffice:teacher_list' %}?status={{ teacher.stage }}">Voltar para professores</a></p>
+  <p><a href="{% url 'backoffice:teacher_list' %}?status={{ teacher.stage }}">{% translate "Voltar para professores" %}</a></p>
   <h1 class="h3 fw-bold mb-3">{{ teacher.user.name }}</h1>
   <div class="app-panel mb-3">
     <dl class="detail-list mb-0">
-      <div><dt>Situação</dt><dd>{% if teacher.is_awaiting_email %}Aguardando confirmação do e-mail{% else %}{{ teacher.get_status_display }}{% endif %}</dd></div>
+      <div><dt>{% translate "Situação" %}</dt><dd>{% if teacher.is_awaiting_email %}{% translate "Aguardando confirmação do e-mail" %}{% else %}{{ teacher.get_status_display }}{% endif %}</dd></div>
       {% if teacher.status == 'rejected' %}
-        <div><dt>Motivo da recusa</dt><dd>{{ teacher.rejection_reason|linebreaksbr }}</dd></div>
+        <div><dt>{% translate "Motivo da recusa" %}</dt><dd>{{ teacher.rejection_reason|linebreaksbr }}</dd></div>
       {% endif %}
       <div><dt>CREF</dt><dd>{{ teacher.cref_display }}</dd></div>
-      <div><dt>Endereço da página</dt><dd>
+      <div><dt>{% translate "Endereço da página" %}</dt><dd>
         {% if teacher.is_approved %}<a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a>{% else %}{{ page_url }}{% endif %}
-        {% if perms.accounts.change_teacherprofile %}<a class="ms-2" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">Trocar</a>{% endif %}
+        {% if perms.accounts.change_teacherprofile %}<a class="ms-2" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">{% translate "Trocar" %}</a>{% endif %}
       </dd></div>
-      <div><dt>E-mail</dt><dd>{{ teacher.user.email }}</dd></div>
-      <div><dt>Telefone</dt><dd>{{ teacher.user.phone_display }}</dd></div>
-      <div><dt>Endereço</dt><dd>{% if teacher.address_display %}{{ teacher.address_display }}{% if teacher.zip_code %} - CEP {{ teacher.zip_code_display }}{% endif %}{% else %}Não informado{% endif %}</dd></div>
+      <div><dt>{% translate "E-mail" %}</dt><dd>{{ teacher.user.email }}</dd></div>
+      <div><dt>{% translate "Telefone" %}</dt><dd>{{ teacher.user.phone_display }}</dd></div>
+      <div><dt>{% translate "Endereço" %}</dt><dd>{% if teacher.address_display %}{{ teacher.address_display }}{% if teacher.zip_code %} - {% blocktranslate with zip_code=teacher.zip_code_display %}CEP {{ zip_code }}{% endblocktranslate %}{% endif %}{% else %}{% translate "Não informado" %}{% endif %}</dd></div>
       {% if teacher.is_approved %}
-        <div><dt>Alunos</dt><dd>{{ teacher.student_count }}</dd></div>
-        <div><dt>Senha</dt><dd>{% if teacher.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd></div>
+        <div><dt>{% translate "Alunos" %}</dt><dd>{{ teacher.student_count }}</dd></div>
+        <div><dt>{% translate "Senha" %}</dt><dd>{% if teacher.user.has_usable_password %}{% translate "Criada" %}{% else %}{% translate "Ainda não criada" %}{% endif %}</dd></div>
       {% endif %}
     </dl>
   </div>
@@ -30,49 +31,49 @@
       {% if teacher.is_awaiting_email %}
         <form method="post" action="{% url 'backoffice:teacher_resend_link' teacher.pk %}">
           {% csrf_token %}
-          <button class="btn btn-primary" type="submit">Reenviar link de confirmação</button>
+          <button class="btn btn-primary" type="submit">{% translate "Reenviar link de confirmação" %}</button>
         </form>
       {% elif not teacher.is_approved %}
         <form method="post" action="{% url 'backoffice:teacher_approve' teacher.pk %}">
           {% csrf_token %}
-          <button class="btn btn-primary" type="submit">Aprovar professor</button>
+          <button class="btn btn-primary" type="submit">{% translate "Aprovar professor" %}</button>
         </form>
       {% elif not teacher.user.has_usable_password %}
         <form method="post" action="{% url 'backoffice:teacher_resend_link' teacher.pk %}">
           {% csrf_token %}
-          <button class="btn btn-primary" type="submit">Reenviar link de senha</button>
+          <button class="btn btn-primary" type="submit">{% translate "Reenviar link de senha" %}</button>
         </form>
       {% endif %}
       {% if teacher.stage == 'pending' %}
-        <a class="btn btn-outline-danger" href="{% url 'backoffice:teacher_reject' teacher.pk %}">Recusar</a>
+        <a class="btn btn-outline-danger" href="{% url 'backoffice:teacher_reject' teacher.pk %}">{% translate "Recusar" %}</a>
       {% endif %}
-      <a class="btn btn-outline-primary" href="{% url 'backoffice:teacher_update' teacher.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</a>
+      <a class="btn btn-outline-primary" href="{% url 'backoffice:teacher_update' teacher.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% translate "Editar" %}</a>
     </div>
   {% endif %}
   {% if teacher.is_approved %}
     <section class="mt-4">
-      <h2 class="h5 fw-bold mb-3">Assinatura</h2>
+      <h2 class="h5 fw-bold mb-3">{% translate "Assinatura" %}</h2>
       <div class="app-panel mb-3">
         {% if subscription %}
-          <p class="mb-3"><strong>R$ {{ subscription.amount }} por mês</strong><span class="d-block text-body-secondary">{{ subscription.tolerance_days }} dia{{ subscription.tolerance_days|pluralize }} de tolerância{% if not subscription.is_active %} · cobrança desligada{% endif %}</span></p>
+          <p class="mb-3"><strong>{% blocktranslate with amount=subscription.amount %}R$ {{ amount }} por mês{% endblocktranslate %}</strong><span class="d-block text-body-secondary">{% blocktranslate count days=subscription.tolerance_days %}{{ days }} dia de tolerância{% plural %}{{ days }} dias de tolerância{% endblocktranslate %}{% if not subscription.is_active %} · {% translate "cobrança desligada" %}{% endif %}</span></p>
         {% else %}
-          <p>Este professor ainda não é cobrado.</p>
+          <p>{% translate "Este professor ainda não é cobrado." %}</p>
         {% endif %}
-        {% if perms.accounts.change_teacherprofile %}<a class="btn btn-outline-primary" href="{% url 'backoffice:subscription' teacher.pk %}">{% if subscription %}Mudar{% else %}Definir{% endif %} assinatura</a>{% endif %}
+        {% if perms.accounts.change_teacherprofile %}<a class="btn btn-outline-primary" href="{% url 'backoffice:subscription' teacher.pk %}">{% if subscription %}{% translate "Mudar" %}{% else %}{% translate "Definir" %}{% endif %} {% translate "assinatura" %}</a>{% endif %}
       </div>
       {% for charge in charges %}
         <div class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">
-          <div><span class="d-block fw-semibold">R$ {{ charge.amount }}</span><span class="d-block text-body-secondary mb-1">Vencimento: {{ charge.due_date|date:'d/m/Y' }}{% if charge.paid_on %} · paga em {{ charge.paid_on|date:'d/m/Y' }}{% endif %}</span>{% include 'billing/status.html' %}</div>
+          <div><span class="d-block fw-semibold">R$ {{ charge.amount }}</span><span class="d-block text-body-secondary mb-1">{% blocktranslate with due_date=charge.due_date|date:'d/m/Y' %}Vencimento: {{ due_date }}{% endblocktranslate %}{% if charge.paid_on %} · {% blocktranslate with paid_on=charge.paid_on|date:'d/m/Y' %}paga em {{ paid_on }}{% endblocktranslate %}{% endif %}</span>{% include 'billing/status.html' %}</div>
           {% if perms.accounts.change_teacherprofile %}
             {% if charge.paid_on %}
-              <form class="mt-3 mt-lg-0" method="post" action="{% url 'backoffice:payment_action' charge.pk 'undo' %}">{% csrf_token %}<button class="btn btn-outline-primary" type="submit">Desfazer pagamento</button></form>
+              <form class="mt-3 mt-lg-0" method="post" action="{% url 'backoffice:payment_action' charge.pk 'undo' %}">{% csrf_token %}<button class="btn btn-outline-primary" type="submit">{% translate "Desfazer pagamento" %}</button></form>
             {% else %}
               <form class="charge-pay mt-3 mt-lg-0" method="post" action="{% url 'backoffice:payment_action' charge.pk 'pay' %}">
                 {% csrf_token %}
-                <label class="visually-hidden" for="paid-{{ charge.pk }}">Paga em</label>
+                <label class="visually-hidden" for="paid-{{ charge.pk }}">{% translate "Paga em" %}</label>
                 <input class="form-control" type="date" name="paid_on" id="paid-{{ charge.pk }}" value="{% now 'Y-m-d' %}" max="{% now 'Y-m-d' %}">
-                <button class="btn btn-primary" type="submit">Marcar como paga</button>
-                <a class="btn btn-outline-primary" href="{% url 'backoffice:payment_update' charge.pk %}">Editar</a>
+                <button class="btn btn-primary" type="submit">{% translate "Marcar como paga" %}</button>
+                <a class="btn btn-outline-primary" href="{% url 'backoffice:payment_update' charge.pk %}">{% translate "Editar" %}</a>
               </form>
             {% endif %}
           {% endif %}

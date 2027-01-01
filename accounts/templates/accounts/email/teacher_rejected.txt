@@ -1,8 +1,8 @@
-{% autoescape off %}Olá, {{ user.name }}.
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.name %}Olá, {{ name }}.{% endblocktranslate %}
 
-Seu cadastro de professor no Lia Movimento não foi aprovado.
+{% translate "Seu cadastro de professor no Lia Movimento não foi aprovado." %}
 
-Motivo: {{ reason }}
+{% blocktranslate %}Motivo: {{ reason }}{% endblocktranslate %}
 
 Lia Movimento
 {% endautoescape %}

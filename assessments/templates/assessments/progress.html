@@ -1,18 +1,19 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Evolução{% endblock %}
+{% block title %}{% translate "Evolução" %}{% endblock %}
 
 {% block content %}
   <div class="list-head mb-3">
-    <h1 class="app-page-title h3 fw-bold mb-0">Evolução</h1>
-    <a class="btn btn-outline-primary" href="{% url 'health_privacy' %}">Autorização e privacidade</a>
+    <h1 class="app-page-title h3 fw-bold mb-0">{% translate "Evolução" %}</h1>
+    <a class="btn btn-outline-primary" href="{% url 'health_privacy' %}">{% translate "Autorização e privacidade" %}</a>
   </div>
-  <p><strong>{{ session_count }}</strong> treino{{ session_count|pluralize }} feito{{ session_count|pluralize }}. <a href="{% url 'my_sessions' %}">Ver todos</a></p>
+  <p>{% blocktranslate count number=session_count %}<strong>{{ number }}</strong> treino feito.{% plural %}<strong>{{ number }}</strong> treinos feitos.{% endblocktranslate %} <a href="{% url 'my_sessions' %}">{% translate "Ver todos" %}</a></p>
   {% include 'assessments/charts.html' %}
   {% if assessments %}
-    <h2 class="h5 fw-bold mb-3">Avaliações</h2>
+    <h2 class="h5 fw-bold mb-3">{% translate "Avaliações" %}</h2>
     {% include 'assessments/assessment_rows.html' %}
   {% elif not exercise %}
-    <div class="app-panel"><div class="dash-empty"><i class="bi bi-graph-up" aria-hidden="true"></i><p>Seus gráficos aparecem depois da primeira avaliação ou do primeiro treino com carga.</p></div></div>
+    <div class="app-panel"><div class="dash-empty"><i class="bi bi-graph-up" aria-hidden="true"></i><p>{% translate "Seus gráficos aparecem depois da primeira avaliação ou do primeiro treino com carga." %}</p></div></div>
   {% endif %}
 {% endblock %}

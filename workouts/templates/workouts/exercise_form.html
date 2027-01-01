@@ -1,6 +1,7 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}{% if object %}Editar exercício{% else %}Novo exercício{% endif %}{% endblock %}
+{% block title %}{% if object %}{% translate "Editar exercício" %}{% else %}{% translate "Novo exercício" %}{% endif %}{% endblock %}
 
 {% block content %}
   {% if object %}{% url 'exercise_detail' object.pk as cancel_url %}{% else %}{% url 'exercises' as cancel_url %}{% endif %}

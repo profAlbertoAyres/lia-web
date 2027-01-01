@@ -1,9 +1,9 @@
-{% load django_bootstrap5 static %}<!doctype html>
-<html lang="pt-br"{% if page_theme.is_dark %} data-bs-theme="dark"{% endif %}>
+{% load django_bootstrap5 i18n static %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}"{% if page_theme.is_dark %} data-bs-theme="dark"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}{% endblock %} | Lia Movimento</title>
+  <title>{% block title %}{% endblock %} {% translate "| Lia Movimento" %}</title>
   <link rel="icon" type="image/png" href="{% static 'img/logo-icon.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/logo-icon.png' %}">
   {% bootstrap_css %}

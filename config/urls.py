@@ -19,6 +19,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth.views import LoginView
 from django.urls import include, path
+from django.views.i18n import JavaScriptCatalog
 
 from accounts.forms import LoginForm
 from backoffice.payment_views import MySubscriptionView
@@ -47,6 +48,12 @@ urlpatterns = [
     ),
     path('backoffice/', include('backoffice.urls')),
     path('admin/', admin.site.urls),
+    # Textos do JavaScript, no idioma da tela.
+    path(
+        'jsi18n/',
+        JavaScriptCatalog.as_view(packages=['core']),
+        name='javascript-catalog',
+    ),
     # Só funciona com DEBUG; em produção, o servidor web entrega os arquivos.
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),
 ]

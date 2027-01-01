@@ -1,5 +1,5 @@
 {% extends 'backoffice/base.html' %}
-{% load static %}
+{% load i18n static %}
 
 {% block title %}{{ title }}{% endblock %}
 
@@ -7,21 +7,21 @@
   <div class="list-head mb-3">
     <h1 class="app-page-title h3 fw-bold mb-0">{{ title }}</h1>
     {% if can_add %}<a class="btn btn-primary" href="{{ create_url }}"><i class="bi bi-plus-lg me-1 d-none d-lg-inline" aria-hidden="true"></i>{{ new_label }}</a>{% endif %}
-    {% include 'includes/list_search.html' with target='list-results' placeholder='Nome' %}
+    {% include 'includes/list_search.html' with target='list-results' placeholder=_('Nome') %}
   </div>
 
   <div id="list-results" aria-live="polite">
     {# Computador: tabela. #}
     <div class="dash-card list-card mb-3 d-none d-lg-block">
       <table class="table dash-table list-table">
-        <thead><tr><th scope="col">Nome</th><th class="text-end" scope="col">{{ use_label }}</th><th scope="col">Situação</th><th class="text-end" scope="col">Ações</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Nome" %}</th><th class="text-end" scope="col">{{ use_label }}</th><th scope="col">{% translate "Situação" %}</th><th class="text-end" scope="col">{% translate "Ações" %}</th></tr></thead>
         <tbody>
           {% for item in items %}
             <tr>
               <td class="fw-semibold text-break">{{ item.name }}</td>
               <td class="text-end">{{ item.use_count }}</td>
               <td><span class="dash-dot dash-dot-{{ item.is_active|yesno:'good,off' }} me-1"></span>{{ item.is_active|yesno:status_labels }}</td>
-              <td class="text-end"><a class="btn btn-icon" href="{% url update_url_name item.pk %}" aria-label="Editar {{ item.name }}" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
+              <td class="text-end"><a class="btn btn-icon" href="{% url update_url_name item.pk %}" aria-label="{% blocktranslate with name=item.name %}Editar {{ name }}{% endblocktranslate %}" title="{% translate 'Editar' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a></td>
             </tr>
           {% endfor %}
         </tbody>
@@ -58,5 +58,6 @@
 
 {% block scripts %}
   <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% url 'javascript-catalog' %}"></script>
   <script src="{% static 'js/htmx-setup.js' %}"></script>
 {% endblock %}

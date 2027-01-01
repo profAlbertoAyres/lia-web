@@ -1,19 +1,20 @@
 {% extends 'website/legal.html' %}
+{% load i18n %}
 
-{% block title %}Termos de uso{% endblock %}
-{% block heading %}Termos de uso{% endblock %}
+{% block title %}{% translate "Termos de uso" %}{% endblock %}
+{% block heading %}{% translate "Termos de uso" %}{% endblock %}
 
 {% block text %}
-  <h2>Quem somos</h2>
-  <p>O Lia Movimento é um sistema para professores de educação física gerenciarem alunos, treinos, agenda e mensalidades. O responsável é a Empresa Exemplo Ltda., CNPJ 00.000.000/0000-00.</p>
-  <h2>Cadastro</h2>
-  <p>Quem se cadastra informa dados verdadeiros. O cadastro do professor passa pela aprovação do Lia Movimento, e o do aluno, pela aprovação do professor. A senha é pessoal e não deve ser compartilhada.</p>
-  <h2>Responsabilidade do professor</h2>
-  <p>O professor responde pelo próprio registro profissional, pelas orientações que dá e pelos treinos que monta.</p>
-  <h2>Pagamentos</h2>
-  <p>O valor das aulas é combinado entre professor e aluno. O sistema ajuda a controlar os vencimentos, mas não recebe nem repassa esses pagamentos.</p>
-  <h2>Uso adequado</h2>
-  <p>Não é permitido usar o sistema para fins ilegais, acessar dados de outras pessoas sem autorização ou publicar conteúdo que desrespeite alguém.</p>
-  <h2>Contato</h2>
-  <p>Fale com a gente pela página de <a href="{% url 'website:contact' %}">contato</a>.</p>
+  <h2>{% translate "Quem somos" %}</h2>
+  <p>{% translate "O Lia Movimento é um sistema para professores de educação física gerenciarem alunos, treinos, agenda e mensalidades. O responsável é a Empresa Exemplo Ltda., CNPJ 00.000.000/0000-00." %}</p>
+  <h2>{% translate "Cadastro" %}</h2>
+  <p>{% translate "Quem se cadastra informa dados verdadeiros. O cadastro do professor passa pela aprovação do Lia Movimento, e o do aluno, pela aprovação do professor. A senha é pessoal e não deve ser compartilhada." %}</p>
+  <h2>{% translate "Responsabilidade do professor" %}</h2>
+  <p>{% translate "O professor responde pelo próprio registro profissional, pelas orientações que dá e pelos treinos que monta." %}</p>
+  <h2>{% translate "Pagamentos" %}</h2>
+  <p>{% translate "O valor das aulas é combinado entre professor e aluno. O sistema ajuda a controlar os vencimentos, mas não recebe nem repassa esses pagamentos." %}</p>
+  <h2>{% translate "Uso adequado" %}</h2>
+  <p>{% translate "Não é permitido usar o sistema para fins ilegais, acessar dados de outras pessoas sem autorização ou publicar conteúdo que desrespeite alguém." %}</p>
+  <h2>{% translate "Contato" %}</h2>
+  <p>{% translate "Fale com a gente pela página de" %} <a href="{% url 'website:contact' %}">{% translate "contato" %}</a>.</p>
 {% endblock %}

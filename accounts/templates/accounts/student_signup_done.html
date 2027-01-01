@@ -1,11 +1,12 @@
 {% extends 'base_access.html' %}
+{% load i18n %}
 
-{% block title %}Cadastro recebido{% endblock %}
+{% block title %}{% translate "Cadastro recebido" %}{% endblock %}
 {% block before_heading %}<div class="access-icon"><i class="bi bi-person-check" aria-hidden="true"></i></div>{% endblock %}
-{% block heading %}Cadastro recebido{% endblock %}
+{% block heading %}{% translate "Cadastro recebido" %}{% endblock %}
 
 {% block content %}
-  <p>Seu pedido será analisado por {{ teacher.user.name }}. Você receberá a resposta por e-mail.</p>
-  <p>Se o cadastro for aprovado, a mensagem trará o link para criar sua senha.</p>
-  <a class="btn btn-outline-primary w-100" href="{% url 'teacher_page' %}">Voltar para a página do professor</a>
+  <p>{% blocktranslate with name=teacher.user.name %}Seu pedido será analisado por {{ name }}. Você receberá a resposta por e-mail.{% endblocktranslate %}</p>
+  <p>{% translate "Se o cadastro for aprovado, a mensagem trará o link para criar sua senha." %}</p>
+  <a class="btn btn-outline-primary w-100" href="{% url 'teacher_page' %}">{% translate "Voltar para a página do professor" %}</a>
 {% endblock %}

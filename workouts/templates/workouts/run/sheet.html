@@ -1,23 +1,24 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
 {% block title %}{{ sheet.name }}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{{ home_url }}">Voltar para os treinos</a>
-  {% if student %}<p class="mb-1 text-body-secondary">Anotando por {{ student }}</p>{% endif %}
+  <a class="app-link" href="{{ home_url }}">{% translate "Voltar para os treinos" %}</a>
+  {% if student %}<p class="mb-1 text-body-secondary">{% blocktranslate %}Anotando por {{ student }}{% endblocktranslate %}</p>{% endif %}
   <h1 class="h3 fw-bold mb-2 text-break">{{ sheet.name }}</h1>
-  <p class="mb-1">{{ done_count }} de {{ total }} feito{{ total|pluralize }}{% if session.finished_at %} · <strong>treino concluído</strong>{% endif %}</p>
-  <div class="progress run-progress mb-4" role="progressbar" aria-label="Exercícios feitos" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ percent }}%"></div></div>
+  <p class="mb-1">{% blocktranslate count number=total %}{{ done_count }} de {{ number }} feito{% plural %}{{ done_count }} de {{ number }} feitos{% endblocktranslate %}{% if session.finished_at %} · <strong>{% translate "treino concluído" %}</strong>{% endif %}</p>
+  <div class="progress run-progress mb-4" role="progressbar" aria-label="{% translate 'Exercícios feitos' %}" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ percent }}%"></div></div>
 
   <div class="row g-4">
     {% if todo %}
       <section class="col-lg-{% if done %}7{% else %}12{% endif %}">
-        <h2 class="h5 fw-bold">{% if session.finished_at %}Não feitos{% else %}A fazer{% endif %}</h2>
-        {% if not session.finished_at %}<p class="text-body-secondary">Esta é a ordem ideal. Aparelho ocupado? Escolha outro.</p>{% endif %}
+        <h2 class="h5 fw-bold">{% if session.finished_at %}{% translate "Não feitos" %}{% else %}{% translate "A fazer" %}{% endif %}</h2>
+        {% if not session.finished_at %}<p class="text-body-secondary">{% translate "Esta é a ordem ideal. Aparelho ocupado? Escolha outro." %}</p>{% endif %}
         {% for block in todo %}
           <a class="app-panel run-item mb-3" href="{{ block.0.url }}">
             <span class="flex-grow-1 text-break">
-              {% if block|length > 1 %}<span class="d-block fw-semibold text-body-secondary"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>Feitos em sequência</span>{% endif %}
+              {% if block|length > 1 %}<span class="d-block fw-semibold text-body-secondary"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>{% translate "Feitos em sequência" %}</span>{% endif %}
               {% for item in block %}
                 <span class="d-block fw-bold">{{ item.exercise }}</span>
                 {% for line in item.describe_sets %}<span class="d-block">{{ line }}</span>{% endfor %}
@@ -30,7 +31,7 @@
     {% endif %}
     {% if done %}
       <section class="col-lg-{% if todo %}5{% else %}12{% endif %}">
-        <h2 class="h5 fw-bold mb-3">Feitos</h2>
+        <h2 class="h5 fw-bold mb-3">{% translate "Feitos" %}</h2>
         {% for block in done %}
           <a class="app-panel run-item mb-3" href="{{ block.0.url }}">
             <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
@@ -40,7 +41,7 @@
                 {% for line in item.done_lines %}<span class="d-block text-body-secondary">{{ line }}</span>{% endfor %}
               {% endfor %}
             </span>
-            <i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Corrigir</span>
+            <i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">{% translate "Corrigir" %}</span>
           </a>
         {% endfor %}
       </section>
@@ -50,15 +51,15 @@
   {% if session and not session.finished_at %}
     <div class="form-actions">
       {% if todo %}
-        <a class="btn btn-outline-primary" href="{{ sheet.finish_url }}">Concluir treino</a>
+        <a class="btn btn-outline-primary" href="{{ sheet.finish_url }}">{% translate "Concluir treino" %}</a>
       {% else %}
         <form class="flex-fill" method="post" action="{{ sheet.finish_url }}">
           {% csrf_token %}
-          <button class="btn btn-primary w-100" type="submit">Concluir treino</button>
+          <button class="btn btn-primary w-100" type="submit">{% translate "Concluir treino" %}</button>
         </form>
       {% endif %}
     </div>
   {% elif session %}
-    <p class="text-body-secondary mt-3">Você pode corrigir as anotações até o fim do dia.</p>
+    <p class="text-body-secondary mt-3">{% translate "Você pode corrigir as anotações até o fim do dia." %}</p>
   {% endif %}
 {% endblock %}

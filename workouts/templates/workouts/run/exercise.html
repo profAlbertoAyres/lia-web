@@ -1,15 +1,15 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
 {% block title %}{{ form.items.0.exercise }}{% endblock %}
 
 {% block content %}
-  <a class="app-link text-break" href="{{ sheet.url }}">Voltar para {{ sheet }}</a>
-  {% if student %}<p class="mb-2 text-body-secondary">Anotando por {{ student }}</p>{% endif %}
+  <a class="app-link text-break" href="{{ sheet.url }}">{% blocktranslate %}Voltar para {{ sheet }}{% endblocktranslate %}</a>
+  {% if student %}<p class="mb-2 text-body-secondary">{% blocktranslate %}Anotando por {{ student }}{% endblocktranslate %}</p>{% endif %}
   <form method="post">
     {% csrf_token %}
     {% bootstrap_form_errors form type='non_fields' %}
-    {% if form.items|length > 1 %}<p class="fw-semibold"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>Faça em sequência, um depois do outro.</p>{% endif %}
+    {% if form.items|length > 1 %}<p class="fw-semibold"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>{% translate "Faça em sequência, um depois do outro." %}</p>{% endif %}
     {% for section in form.get_sections %}
       {% with item=section.item %}
         <div class="row g-3 mb-3">
@@ -17,25 +17,25 @@
             <section class="app-panel h-100">
               <h1 class="h3 fw-bold mb-2 text-break">{{ item.exercise }}</h1>
               {% for line in item.describe_sets %}<p class="mb-0">{{ line }}</p>{% endfor %}
-              {% if item.rest_seconds is not None %}<p class="mb-0">Descanso: {{ item.rest_seconds }} s</p>{% endif %}
-              {% if item.last_time %}<p class="mt-2 mb-0 text-body-secondary"><strong>Última vez, em {{ item.last_time.date|date:'d/m' }}:</strong> {{ item.last_time.lines|join:'; ' }}</p>{% endif %}
+              {% if item.rest_seconds is not None %}<p class="mb-0">{% blocktranslate with rest_seconds=item.rest_seconds %}Descanso: {{ rest_seconds }} s{% endblocktranslate %}</p>{% endif %}
+              {% if item.last_time %}<p class="mt-2 mb-0 text-body-secondary"><strong>{% blocktranslate with date=item.last_time.date|date:'d/m' %}Última vez, em {{ date }}:{% endblocktranslate %}</strong> {{ item.last_time.lines|join:'; ' }}</p>{% endif %}
               <div class="run-sets mt-3">
-                <span class="fw-semibold">Série</span><span class="fw-semibold text-center">{{ item.exercise.get_measure_display }}</span><span class="fw-semibold text-center">Carga (kg)</span>
+                <span class="fw-semibold">{% translate "Série" %}</span><span class="fw-semibold text-center">{{ item.exercise.get_measure_display }}</span><span class="fw-semibold text-center">{% translate "Carga (kg)" %}</span>
                 {% for row in section.rows %}
-                  <span>{% if row.stage == 1 %}{{ row.set_number }}ª{% else %}<span class="text-body-secondary">sem pausa</span>{% endif %}</span>
+                  <span>{% if row.stage == 1 %}{{ row.set_number }}ª{% else %}<span class="text-body-secondary">{% translate "sem pausa" %}</span>{% endif %}</span>
                   <div><label class="visually-hidden" for="{{ row.performed.id_for_label }}">{{ row.performed.label }}</label>{{ row.performed }}{{ row.performed.errors }}</div>
                   <div><label class="visually-hidden" for="{{ row.load.id_for_label }}">{{ row.load.label }}</label>{{ row.load }}{{ row.load.errors }}</div>
                 {% endfor %}
               </div>
-              <p class="form-text mb-0">{% if student %}Mude só o que o aluno fez diferente. Série não feita fica com 0.{% else %}Mude só o que fez diferente. Se não fez uma série, deixe 0.{% endif %}</p>
+              <p class="form-text mb-0">{% if student %}{% translate "Mude só o que o aluno fez diferente. Série não feita fica com 0." %}{% else %}{% translate "Mude só o que fez diferente. Se não fez uma série, deixe 0." %}{% endif %}</p>
             </section>
           </div>
           {% if item.exercise.video_url or item.exercise.instructions or item.notes %}
             <div class="col-lg-5">
               <section class="app-panel h-100">
-                {% if item.notes %}<h2 class="h6 fw-bold">Observação do professor</h2><p class="text-break">{{ item.notes|linebreaksbr }}</p>{% endif %}
-                {% if item.exercise.instructions %}<h2 class="h6 fw-bold">Como fazer</h2><p class="text-break">{{ item.exercise.instructions|linebreaksbr }}</p>{% endif %}
-                {% if item.exercise.video_url %}<a class="btn btn-outline-primary" href="{{ item.exercise.video_url }}" target="_blank" rel="noopener"><i class="bi bi-play-circle me-2" aria-hidden="true"></i>Ver vídeo</a>{% endif %}
+                {% if item.notes %}<h2 class="h6 fw-bold">{% translate "Observação do professor" %}</h2><p class="text-break">{{ item.notes|linebreaksbr }}</p>{% endif %}
+                {% if item.exercise.instructions %}<h2 class="h6 fw-bold">{% translate "Como fazer" %}</h2><p class="text-break">{{ item.exercise.instructions|linebreaksbr }}</p>{% endif %}
+                {% if item.exercise.video_url %}<a class="btn btn-outline-primary" href="{{ item.exercise.video_url }}" target="_blank" rel="noopener"><i class="bi bi-play-circle me-2" aria-hidden="true"></i>{% translate "Ver vídeo" %}</a>{% endif %}
               </section>
             </div>
           {% endif %}
@@ -43,8 +43,8 @@
       {% endwith %}
     {% endfor %}
     <div class="form-actions">
-      <button class="btn btn-primary" type="submit">{% if is_done %}Salvar correção{% else %}Concluir exercício{% endif %}</button>
-      {% if is_done %}<button class="btn btn-outline-danger" type="submit" name="undo" value="1" formnovalidate>{% if student %}Não fez{% else %}Não fiz{% endif %}</button>{% endif %}
+      <button class="btn btn-primary" type="submit">{% if is_done %}{% translate "Salvar correção" %}{% else %}{% translate "Concluir exercício" %}{% endif %}</button>
+      {% if is_done %}<button class="btn btn-outline-danger" type="submit" name="undo" value="1" formnovalidate>{% if student %}{% translate "Não fez" %}{% else %}{% translate "Não fiz" %}{% endif %}</button>{% endif %}
     </div>
   </form>
 {% endblock %}

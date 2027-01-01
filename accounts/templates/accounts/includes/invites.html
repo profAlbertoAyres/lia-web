@@ -1,14 +1,15 @@
+{% load i18n %}
 {# Convites de professores para quem está logado. #}
 {% for link in invites %}
   <section class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">
     <div class="d-flex align-items-center gap-3 mb-3 mb-lg-0">
       {% include 'includes/avatar.html' with person=link.teacher.user %}
-      <p class="mb-0 text-break"><strong>{{ link.teacher }}</strong> convidou você para ser aluno.<span class="d-block text-body-secondary">{{ link.service_display }}</span></p>
+      <p class="mb-0 text-break">{% blocktranslate with teacher=link.teacher %}<strong>{{ teacher }}</strong> convidou você para ser aluno.{% endblocktranslate %}<span class="d-block text-body-secondary">{{ link.service_display }}</span></p>
     </div>
     <form class="d-flex gap-2" method="post" action="{% url 'invite_answer' link.pk %}">
       {% csrf_token %}
-      <button class="btn btn-primary flex-fill" type="submit" name="answer" value="accept">Aceitar</button>
-      <a class="btn btn-outline-danger flex-fill" href="{% url 'invite_answer' link.pk %}">Recusar</a>
+      <button class="btn btn-primary flex-fill" type="submit" name="answer" value="accept">{% translate "Aceitar" %}</button>
+      <a class="btn btn-outline-danger flex-fill" href="{% url 'invite_answer' link.pk %}">{% translate "Recusar" %}</a>
     </form>
   </section>
 {% endfor %}

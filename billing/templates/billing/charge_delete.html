@@ -1,17 +1,18 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Excluir cobrança{% endblock %}
+{% block title %}{% translate "Excluir cobrança" %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">Excluir cobrança</h1>
-    <p class="text-break">{{ charge.description }}, de {{ charge.link.student }}, no valor de R$ {{ charge.amount }}. Esta ação não pode ser desfeita.</p>
-    {% if charge.kind == 'monthly' %}<p>Sem ela, a próxima mensalidade não é criada sozinha. Para voltar a cobrar, informe um novo vencimento na forma de cobrança.</p>{% endif %}
+    <h1 class="h3 fw-bold mb-3">{% translate "Excluir cobrança" %}</h1>
+    <p class="text-break">{% blocktranslate with description=charge.description student=charge.link.student amount=charge.amount %}{{ description }}, de {{ student }}, no valor de R$ {{ amount }}. Esta ação não pode ser desfeita.{% endblocktranslate %}</p>
+    {% if charge.kind == 'monthly' %}<p>{% translate "Sem ela, a próxima mensalidade não é criada sozinha. Para voltar a cobrar, informe um novo vencimento na forma de cobrança." %}</p>{% endif %}
     <form method="post">
       {% csrf_token %}
       <div class="form-actions">
-        <button class="btn btn-danger" type="submit">Excluir</button>
-        <a class="btn btn-outline-primary" href="{% url 'student_billing' charge.link_id %}">Cancelar</a>
+        <button class="btn btn-danger" type="submit">{% translate "Excluir" %}</button>
+        <a class="btn btn-outline-primary" href="{% url 'student_billing' charge.link_id %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

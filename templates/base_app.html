@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load django_bootstrap5 navigation static %}
+{% load django_bootstrap5 i18n navigation static %}
 
 {# Telas internas. Celular: barra embaixo e painel "Mais". Computador: menu lateral e barra de título. #}
 {% block page %}
@@ -8,7 +8,7 @@
     <script src="{% static 'js/sidebar-toggle.js' %}"></script>
     <aside id="app-sidebar" class="app-sidebar d-none d-lg-flex flex-column">
       <a class="app-brand" href="{% url 'dashboard' %}"><img src="{% static 'img/logo.webp' %}" alt="Lia Movimento" width="720" height="544"></a>
-      <nav class="flex-grow-1" aria-label="Principal">
+      <nav class="flex-grow-1" aria-label="{% translate 'Principal' %}">
         {% include 'includes/app_menu.html' with items=nav.main %}
         <hr>
         {% include 'includes/app_menu.html' with items=nav.side show_links=True %}
@@ -22,25 +22,25 @@
       {% include 'includes/app_header.html' %}
       <main class="app-main">
         {% bootstrap_messages %}
-        {% if nav.is_read_only %}<div class="alert alert-warning" role="note">Sua assinatura está em atraso. Você pode consultar tudo, mas não criar nem alterar. <a href="{% url 'my_subscription' %}">Ver assinatura</a></div>{% endif %}
+        {% if nav.is_read_only %}<div class="alert alert-warning" role="note">{% translate "Sua assinatura está em atraso. Você pode consultar tudo, mas não criar nem alterar." %} <a href="{% url 'my_subscription' %}">{% translate "Ver assinatura" %}</a></div>{% endif %}
         {% block content %}{% endblock %}
       </main>
       {% include 'includes/app_footer.html' %}
     </div>
 
-    <nav class="app-tabbar d-lg-none" aria-label="Principal">
+    <nav class="app-tabbar d-lg-none" aria-label="{% translate 'Principal' %}">
       {% for item in nav.main %}
         <a class="app-tab{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i>{{ item.label }}</a>
       {% endfor %}
-      <button class="app-tab{% if nav.more_active %} active{% endif %}" type="button" data-bs-toggle="offcanvas" data-bs-target="#app-more" aria-controls="app-more"><i class="bi bi-three-dots" aria-hidden="true"></i>Mais</button>
+      <button class="app-tab{% if nav.more_active %} active{% endif %}" type="button" data-bs-toggle="offcanvas" data-bs-target="#app-more" aria-controls="app-more"><i class="bi bi-three-dots" aria-hidden="true"></i>{% translate "Mais" %}</button>
     </nav>
 
     <div class="offcanvas offcanvas-bottom app-more d-lg-none" id="app-more" tabindex="-1" aria-labelledby="app-more-title">
       <div class="offcanvas-header">
         <h2 class="offcanvas-title h5 text-truncate" id="app-more-title">{{ user.name }}</h2>
-        <button class="btn-close" type="button" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+        <button class="btn-close" type="button" data-bs-dismiss="offcanvas" aria-label="{% translate 'Fechar' %}"></button>
       </div>
-      <nav class="offcanvas-body pt-0" aria-label="Mais opções">
+      <nav class="offcanvas-body pt-0" aria-label="{% translate 'Mais opções' %}">
         {% include 'includes/app_menu.html' with items=nav.more show_actions=True %}
       </nav>
     </div>

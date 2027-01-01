@@ -1,12 +1,12 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Duração da aula de {{ link.student }}{% endblock %}
+{% block title %}{% blocktranslate with student=link.student %}Duração da aula de {{ student }}{% endblocktranslate %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">Duração da aula de {{ link.student }}</h1>
-    <p>A duração padrão da sua agenda é de {{ default_minutes }} minutos.</p>
+    <h1 class="h3 fw-bold mb-3">{% blocktranslate with student=link.student %}Duração da aula de {{ student }}{% endblocktranslate %}</h1>
+    <p>{% blocktranslate %}A duração padrão da sua agenda é de {{ default_minutes }} minutos.{% endblocktranslate %}</p>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
@@ -14,8 +14,8 @@
         <div class="col-lg-4">{% bootstrap_field form.lesson_minutes %}</div>
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Salvar duração</button>
-        <a class="btn btn-outline-danger" href="{% url 'student_detail' link.pk %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Salvar duração" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'student_detail' link.pk %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

@@ -1,31 +1,32 @@
 {% extends 'base_access.html' %}
+{% load i18n %}
 
-{% block title %}Confira seu e-mail{% endblock %}
+{% block title %}{% translate "Confira seu e-mail" %}{% endblock %}
 {% block before_heading %}
   {% include 'accounts/includes/signup_steps.html' with current=1 %}
   <div class="access-icon"><i class="bi bi-envelope-check" aria-hidden="true"></i></div>
 {% endblock %}
-{% block heading %}Confira seu e-mail{% endblock %}
+{% block heading %}{% translate "Confira seu e-mail" %}{% endblock %}
 
 {% block content %}
   {% if email %}
-    <p class="mb-2">Abra o link que enviamos para:</p>
+    <p class="mb-2">{% translate "Abra o link que enviamos para:" %}</p>
     <p><span class="access-email">{{ email }}</span></p>
   {% else %}
-    <p>Abra o link que enviamos para confirmar que o e-mail é seu.</p>
+    <p>{% translate "Abra o link que enviamos para confirmar que o e-mail é seu." %}</p>
   {% endif %}
   <ul class="access-tips">
-    <li><i class="bi bi-clock" aria-hidden="true"></i><span>O link vale por <strong>3 dias</strong>. Sem confirmação em 7 dias, o cadastro é apagado.</span></li>
-    <li><i class="bi bi-search" aria-hidden="true"></i><span>Não encontrou? Veja também a caixa de spam.</span></li>
+    <li><i class="bi bi-clock" aria-hidden="true"></i><span>{% blocktranslate %}O link vale por <strong>3 dias</strong>. Sem confirmação em 7 dias, o cadastro é apagado.{% endblocktranslate %}</span></li>
+    <li><i class="bi bi-search" aria-hidden="true"></i><span>{% translate "Não encontrou? Veja também a caixa de spam." %}</span></li>
   </ul>
   {% if email %}
     <form method="post" action="{% url 'teacher_email_resend' %}">
       {% csrf_token %}
       <input type="hidden" name="email" value="{{ email }}">
-      <button class="btn btn-outline-primary w-100" type="submit"><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Reenviar link</button>
+      <button class="btn btn-outline-primary w-100" type="submit"><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>{% translate "Reenviar link" %}</button>
     </form>
-    <p class="mt-3 mb-0"><a href="{% url 'teacher_signup_email' %}">Digitei o e-mail errado</a></p>
+    <p class="mt-3 mb-0"><a href="{% url 'teacher_signup_email' %}">{% translate "Digitei o e-mail errado" %}</a></p>
   {% else %}
-    <a class="btn btn-outline-primary w-100" href="{% url 'teacher_email_resend' %}">Pedir outro link</a>
+    <a class="btn btn-outline-primary w-100" href="{% url 'teacher_email_resend' %}">{% translate "Pedir outro link" %}</a>
   {% endif %}
 {% endblock %}

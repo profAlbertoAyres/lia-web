@@ -1,25 +1,26 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Avaliação de {{ link.student }}{% endblock %}
+{% block title %}{% blocktranslate with student=link.student %}Avaliação de {{ student }}{% endblocktranslate %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'student_detail' link.pk %}">Voltar para {{ link.student }}</a>
-  <h1 class="h3 fw-bold mb-3 text-break">Avaliação de {{ link.student }}</h1>
+  <a class="app-link" href="{% url 'student_detail' link.pk %}">{% blocktranslate with student=link.student %}Voltar para {{ student }}{% endblocktranslate %}</a>
+  <h1 class="h3 fw-bold mb-3 text-break">{% blocktranslate with student=link.student %}Avaliação de {{ student }}{% endblocktranslate %}</h1>
   {% if is_minor %}
-    <div class="alert alert-warning" role="note">Este aluno tem menos de 18 anos. A avaliação de menores fica fechada até a definição das regras de autorização dos responsáveis.</div>
+    <div class="alert alert-warning" role="note">{% translate "Este aluno tem menos de 18 anos. A avaliação de menores fica fechada até a definição das regras de autorização dos responsáveis." %}</div>
   {% elif not has_consent %}
-    <div class="alert alert-warning" role="note">O aluno ainda não autorizou guardar dados de saúde e fotos. Peça para ele entrar em “Evolução” e tocar em “Autorização e privacidade”.</div>
+    <div class="alert alert-warning" role="note">{% translate "O aluno ainda não autorizou guardar dados de saúde e fotos. Peça para ele entrar em “Evolução” e tocar em “Autorização e privacidade”." %}</div>
   {% else %}
     <div class="d-flex flex-wrap gap-2 mb-4">
-      <a class="btn btn-primary" href="{% url 'assessment_create' link.pk %}">Nova avaliação</a>
-      <a class="btn btn-outline-primary" href="{% url 'interview_update' link.pk %}">{% if interview %}Editar entrevista{% else %}Fazer entrevista{% endif %}</a>
+      <a class="btn btn-primary" href="{% url 'assessment_create' link.pk %}">{% translate "Nova avaliação" %}</a>
+      <a class="btn btn-outline-primary" href="{% url 'interview_update' link.pk %}">{% if interview %}{% translate "Editar entrevista" %}{% else %}{% translate "Fazer entrevista" %}{% endif %}</a>
     </div>
     {% if interview %}{% include 'assessments/interview.html' %}{% endif %}
     {% for interview in other_interviews %}{% include 'assessments/interview.html' with show_teacher=True %}{% endfor %}
-    <h2 class="h5 fw-bold mb-3">Avaliações</h2>
-    {% if assessments %}{% include 'assessments/assessment_rows.html' %}{% else %}<p>Nenhuma avaliação.</p>{% endif %}
+    <h2 class="h5 fw-bold mb-3">{% translate "Avaliações" %}</h2>
+    {% if assessments %}{% include 'assessments/assessment_rows.html' %}{% else %}<p>{% translate "Nenhuma avaliação." %}</p>{% endif %}
   {% endif %}
-  <h2 class="h5 fw-bold mb-1">Evolução</h2>
-  <p>{{ session_count }} treino{{ session_count|pluralize }} feito{{ session_count|pluralize }}.</p>
+  <h2 class="h5 fw-bold mb-1">{% translate "Evolução" %}</h2>
+  <p>{% blocktranslate count number=session_count %}{{ number }} treino feito.{% plural %}{{ number }} treinos feitos.{% endblocktranslate %}</p>
   {% include 'assessments/charts.html' %}
 {% endblock %}

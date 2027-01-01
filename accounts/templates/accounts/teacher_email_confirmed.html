@@ -1,13 +1,14 @@
 {% extends 'base_access.html' %}
+{% load i18n %}
 
-{% block title %}E-mail confirmado{% endblock %}
+{% block title %}{% translate "E-mail confirmado" %}{% endblock %}
 {% block before_heading %}
   {% include 'accounts/includes/signup_steps.html' with current=2 %}
   <div class="access-icon"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
 {% endblock %}
-{% block heading %}E-mail confirmado{% endblock %}
+{% block heading %}{% translate "E-mail confirmado" %}{% endblock %}
 
 {% block content %}
-  <p>Agora vamos analisar seus dados. Você receberá a resposta por e-mail.</p>
-  <p class="mb-0">Se o cadastro for aprovado, a mensagem trará o link para criar sua senha.</p>
+  <p>{% translate "Agora vamos analisar seus dados. Você receberá a resposta por e-mail." %}</p>
+  <p class="mb-0">{% translate "Se o cadastro for aprovado, a mensagem trará o link para criar sua senha." %}</p>
 {% endblock %}

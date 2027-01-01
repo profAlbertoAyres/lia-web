@@ -11,7 +11,7 @@
       icon.classList.toggle('bi-eye-slash', visible);
       button.setAttribute(
         'aria-label',
-        visible ? 'Esconder senha' : 'Mostrar senha',
+        visible ? gettext('Esconder senha') : gettext('Mostrar senha'),
       );
     };
 

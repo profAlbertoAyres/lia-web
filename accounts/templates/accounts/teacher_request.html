@@ -1,12 +1,12 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}Quero ser professor{% endblock %}
+{% block title %}{% translate "Quero ser professor" %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">Quero ser professor</h1>
-    <p>Informe seu CREF e escolha o endereço da sua página. Você receberá a resposta por e-mail.</p>
+    <h1 class="h3 fw-bold mb-3">{% translate "Quero ser professor" %}</h1>
+    <p>{% translate "Informe seu CREF e escolha o endereço da sua página. Você receberá a resposta por e-mail." %}</p>
     <form method="post">
       {% csrf_token %}
       <div class="row gx-3">
@@ -14,8 +14,8 @@
         <div class="col-lg-6">{% bootstrap_field form.subdomain addon_after=domain_suffix %}</div>
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Enviar pedido</button>
-        <a class="btn btn-outline-danger" href="{% url 'dashboard' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Enviar pedido" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'dashboard' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

@@ -1,17 +1,17 @@
 {% extends 'base_access.html' %}
-{% load static %}
+{% load i18n static %}
 
-{% block title %}Corrigir e-mail{% endblock %}
-{% block heading %}Corrigir e-mail{% endblock %}
+{% block title %}{% translate "Corrigir e-mail" %}{% endblock %}
+{% block heading %}{% translate "Corrigir e-mail" %}{% endblock %}
 
 {% block content %}
-  <p>O link de confirmação será enviado ao novo e-mail, e o anterior deixa de valer.</p>
+  <p>{% translate "O link de confirmação será enviado ao novo e-mail, e o anterior deixa de valer." %}</p>
   <form method="post">
     {% csrf_token %}
-    {% include 'includes/checked_field.html' with field=form.email placeholder='nome@exemplo.com' %}
-    <button class="btn btn-primary w-100" type="submit">Salvar e enviar link</button>
+    {% include 'includes/checked_field.html' with field=form.email placeholder=_('nome@exemplo.com') %}
+    <button class="btn btn-primary w-100" type="submit">{% translate "Salvar e enviar link" %}</button>
   </form>
-  <a class="btn btn-outline-danger w-100 mt-2" href="{% url 'teacher_signup_done' %}">Cancelar</a>
+  <a class="btn btn-outline-danger w-100 mt-2" href="{% url 'teacher_signup_done' %}">{% translate "Cancelar" %}</a>
 {% endblock %}
 
 {% block scripts %}

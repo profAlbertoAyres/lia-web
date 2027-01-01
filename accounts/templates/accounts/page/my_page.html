@@ -1,10 +1,10 @@
 {% extends 'base_app.html' %}
-{% load static %}
+{% load i18n static %}
 
-{% block title %}Minha página{% endblock %}
+{% block title %}{% translate "Minha página" %}{% endblock %}
 
 {% block content %}
-  <h1 class="app-page-title h3 fw-bold mb-3">Minha página</h1>
+  <h1 class="app-page-title h3 fw-bold mb-3">{% translate "Minha página" %}</h1>
   <section class="page-card mb-3">
     <div class="d-flex align-items-center gap-3">
       {% if user.photo %}
@@ -13,27 +13,27 @@
         <span class="page-card-photo"><i class="bi bi-person" aria-hidden="true"></i></span>
       {% endif %}
       <div>
-        <h2 class="page-card-label">Seu link</h2>
+        <h2 class="page-card-label">{% translate "Seu link" %}</h2>
         <p class="page-card-address">{{ teacher.subdomain }}<wbr>{{ domain_suffix }}</p>
-        <p class="small mb-0">Divulgue este link para receber alunos.</p>
+        <p class="small mb-0">{% translate "Divulgue este link para receber alunos." %}</p>
       </div>
     </div>
     <div class="page-card-actions">
-      <button class="btn page-card-copy" type="button" data-copy-link="{{ page_url }}" hidden><i class="bi bi-copy me-2" aria-hidden="true"></i><span aria-live="polite">Copiar link</span></button>
-      <button class="btn btn-outline-light d-lg-none" type="button" data-share-link="{{ page_url }}" data-share-title="{{ user.name }}" hidden><i class="bi bi-share me-2" aria-hidden="true"></i>Compartilhar</button>
-      <a class="btn btn-outline-light" href="{{ page_url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Ver página</a>
+      <button class="btn page-card-copy" type="button" data-copy-link="{{ page_url }}" hidden><i class="bi bi-copy me-2" aria-hidden="true"></i><span aria-live="polite">{% translate "Copiar link" %}</span></button>
+      <button class="btn btn-outline-light d-lg-none" type="button" data-share-link="{{ page_url }}" data-share-title="{{ user.name }}" hidden><i class="bi bi-share me-2" aria-hidden="true"></i>{% translate "Compartilhar" %}</button>
+      <a class="btn btn-outline-light" href="{{ page_url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>{% translate "Ver página" %}</a>
     </div>
   </section>
   {% if not accepts_students %}
-    <div class="alert alert-warning" role="note"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Marque pelo menos uma modalidade e uma forma de atendimento. Sem isso, você não aparece na lista e sua página não recebe cadastros.</div>
+    <div class="alert alert-warning" role="note"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>{% translate "Marque pelo menos uma modalidade e uma forma de atendimento. Sem isso, você não aparece na lista e sua página não recebe cadastros." %}</div>
   {% endif %}
-  <p>Preencha o que quiser. A seção vazia não aparece na página.</p>
+  <p>{% translate "Preencha o que quiser. A seção vazia não aparece na página." %}</p>
   <div class="row g-3">
     {% for section in sections %}
       <div class="col-md-6 col-xxl-4">
         <a class="app-panel page-section" href="{{ section.url }}">
           <i class="bi bi-{{ section.icon }}" aria-hidden="true"></i>
-          <span class="flex-grow-1"><strong class="d-block">{{ section.title }}</strong><span class="d-block small">{{ section.text }}</span><span class="d-block small mt-1"><span class="dash-dot dash-dot-{{ section.is_filled|yesno:'good,off' }} me-1"></span>{{ section.is_filled|yesno:'Preenchida,Vazia' }}</span></span>
+          <span class="flex-grow-1"><strong class="d-block">{{ section.title }}</strong><span class="d-block small">{{ section.text }}</span><span class="d-block small mt-1"><span class="dash-dot dash-dot-{{ section.is_filled|yesno:'good,off' }} me-1"></span>{{ section.is_filled|yesno:_('Preenchida,Vazia') }}</span></span>
           <i class="bi bi-chevron-right" aria-hidden="true"></i>
         </a>
       </div>
@@ -41,4 +41,4 @@
   </div>
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'js/share-link.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% url 'javascript-catalog' %}"></script><script src="{% static 'js/share-link.js' %}"></script>{% endblock %}

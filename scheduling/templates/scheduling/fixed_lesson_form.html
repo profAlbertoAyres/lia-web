@@ -1,12 +1,12 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Novo horário fixo{% endblock %}
+{% block title %}{% translate "Novo horário fixo" %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">Novo horário fixo</h1>
-    <p>A aula se repete toda semana até você encerrar o horário.</p>
+    <h1 class="h3 fw-bold mb-3">{% translate "Novo horário fixo" %}</h1>
+    <p>{% translate "A aula se repete toda semana até você encerrar o horário." %}</p>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
@@ -17,8 +17,8 @@
         <div class="col-lg-12">{% bootstrap_field form.weekdays %}</div>
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Criar horário</button>
-        <a class="btn btn-outline-danger" href="{% url 'schedule' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Criar horário" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'schedule' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

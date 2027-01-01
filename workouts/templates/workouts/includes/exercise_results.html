@@ -1,3 +1,4 @@
+{% load i18n %}
 {# Recebe detail_url e edit_url (nomes), create_url e show_owner; com sheet, a ação é adicionar à ficha. #}
 <div id="exercise-results" aria-live="polite">
   {# Computador: tabela. #}
@@ -5,12 +6,12 @@
     <table class="table dash-table list-table">
       <thead>
         <tr>
-          <th scope="col">Exercício</th>
-          <th scope="col">Grupo muscular</th>
-          <th scope="col">Medido por</th>
-          {% if show_owner %}<th scope="col">Origem</th>{% endif %}
-          {% if not sheet %}<th scope="col">Situação</th>{% endif %}
-          <th class="text-end" scope="col">Ações</th>
+          <th scope="col">{% translate "Exercício" %}</th>
+          <th scope="col">{% translate "Grupo muscular" %}</th>
+          <th scope="col">{% translate "Medido por" %}</th>
+          {% if show_owner %}<th scope="col">{% translate "Origem" %}</th>{% endif %}
+          {% if not sheet %}<th scope="col">{% translate "Situação" %}</th>{% endif %}
+          <th class="text-end" scope="col">{% translate "Ações" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -19,14 +20,14 @@
             <td class="fw-semibold text-break">{{ exercise.name }}</td>
             <td>{{ exercise.muscle_group }}</td>
             <td>{{ exercise.get_measure_display }}</td>
-            {% if show_owner %}<td>{% if exercise.teacher_id %}<span class="badge text-bg-primary">Meu</span>{% else %}Biblioteca comum{% endif %}</td>{% endif %}
-            {% if not sheet %}<td><span class="dash-dot dash-dot-{{ exercise.is_active|yesno:'good,off' }} me-1"></span>{{ exercise.is_active|yesno:'Ativo,Desativado' }}</td>{% endif %}
+            {% if show_owner %}<td>{% if exercise.teacher_id %}<span class="badge text-bg-primary">{% translate "Meu" %}</span>{% else %}{% translate "Biblioteca comum" %}{% endif %}</td>{% endif %}
+            {% if not sheet %}<td><span class="dash-dot dash-dot-{{ exercise.is_active|yesno:'good,off' }} me-1"></span>{{ exercise.is_active|yesno:_('Ativo,Desativado') }}</td>{% endif %}
             <td class="text-end text-nowrap">
               {% if sheet %}
-                <a class="btn btn-icon" href="{% url 'sheet_exercise_create' sheet.pk exercise.pk %}" aria-label="Adicionar {{ exercise.name }}" title="Adicionar"><i class="bi bi-plus-lg" aria-hidden="true"></i></a>
+                <a class="btn btn-icon" href="{% url 'sheet_exercise_create' sheet.pk exercise.pk %}" aria-label="{% blocktranslate with name=exercise.name %}Adicionar {{ name }}{% endblocktranslate %}" title="{% translate 'Adicionar' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i></a>
               {% else %}
-                {% if detail_url %}<a class="btn btn-icon" href="{% url detail_url exercise.pk %}" aria-label="Ver {{ exercise.name }}" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a>{% endif %}
-                {% if edit_url and not detail_url or edit_url and exercise.teacher_id %}<a class="btn btn-icon" href="{% url edit_url exercise.pk %}" aria-label="Editar {{ exercise.name }}" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% endif %}
+                {% if detail_url %}<a class="btn btn-icon" href="{% url detail_url exercise.pk %}" aria-label="{% blocktranslate with name=exercise.name %}Ver {{ name }}{% endblocktranslate %}" title="{% translate 'Ver' %}"><i class="bi bi-eye" aria-hidden="true"></i></a>{% endif %}
+                {% if edit_url and not detail_url or edit_url and exercise.teacher_id %}<a class="btn btn-icon" href="{% url edit_url exercise.pk %}" aria-label="{% blocktranslate with name=exercise.name %}Editar {{ name }}{% endblocktranslate %}" title="{% translate 'Editar' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% endif %}
               {% endif %}
             </td>
           </tr>
@@ -37,7 +38,7 @@
       {% if is_filtered %}
         {% include 'includes/list_no_results.html' with query=filter_form.cleaned_data.q clear_url=request.path %}
       {% else %}
-        {% include 'includes/empty_state.html' with icon='collection-play' title='Nenhum exercício cadastrado' text='Os exercícios cadastrados aparecem aqui, prontos para entrar nos treinos.' url=create_url label='Novo exercício' %}
+        {% include 'includes/empty_state.html' with icon='collection-play' title=_('Nenhum exercício cadastrado') text=_('Os exercícios cadastrados aparecem aqui, prontos para entrar nos treinos.') url=create_url label=_('Novo exercício') %}
       {% endif %}
     {% endif %}
   </div>
@@ -52,15 +53,15 @@
               <span class="d-block fw-semibold">{{ exercise.name }}</span>
               <span class="d-block text-body-secondary">{{ exercise.muscle_group }}</span>
             </span>
-            {% if not exercise.is_active %}<span class="badge text-bg-secondary">Desativado</span>{% elif show_owner and exercise.teacher_id %}<span class="badge text-bg-primary">Meu</span>{% endif %}
+            {% if not exercise.is_active %}<span class="badge text-bg-secondary">{% translate "Desativado" %}</span>{% elif show_owner and exercise.teacher_id %}<span class="badge text-bg-primary">{% translate "Meu" %}</span>{% endif %}
             <i class="bi bi-chevron-right" aria-hidden="true"></i>
           </a>
         {% endfor %}
       </div>
     {% elif is_filtered %}
-      <p>Nenhum exercício encontrado. <a href="{{ request.path }}">Limpar busca</a></p>
+      <p>{% translate "Nenhum exercício encontrado." %} <a href="{{ request.path }}">{% translate "Limpar busca" %}</a></p>
     {% else %}
-      <p>Nenhum exercício cadastrado.</p>
+      <p>{% translate "Nenhum exercício cadastrado." %}</p>
     {% endif %}
   </div>
   {% include 'includes/list_foot.html' %}

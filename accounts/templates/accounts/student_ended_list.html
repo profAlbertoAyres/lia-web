@@ -1,10 +1,11 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Vínculos encerrados{% endblock %}
+{% block title %}{% translate "Vínculos encerrados" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'students' %}">Voltar para alunos</a>
-  <h1 class="h3 fw-bold mb-3">Vínculos encerrados</h1>
+  <a class="app-link" href="{% url 'students' %}">{% translate "Voltar para alunos" %}</a>
+  <h1 class="h3 fw-bold mb-3">{% translate "Vínculos encerrados" %}</h1>
   <div class="list-group mb-3">
     {% for link in links %}
       <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% url 'student_detail' link.pk %}"><span class="flex-grow-1 fw-semibold text-break">{{ link.student }}</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>

@@ -1,10 +1,10 @@
 {% extends 'base_app.html' %}
-{% load static %}
+{% load i18n static %}
 
 {% block title %}{{ sheet.name }}{% endblock %}
 
 {% block content %}
-  <a class="app-link text-break" href="{% url 'workout_detail' sheet.workout_id %}">Voltar para {{ sheet.workout }}</a>
+  <a class="app-link text-break" href="{% url 'workout_detail' sheet.workout_id %}">{% blocktranslate with workout=sheet.workout %}Voltar para {{ workout }}{% endblocktranslate %}</a>
   <h1 class="h3 fw-bold mb-1 text-break">{{ sheet.name }}</h1>
   {% if sheet.workout.link_id %}<p class="text-break">{{ sheet.workout.link.student }}</p>{% endif %}
 
@@ -14,7 +14,7 @@
       {% csrf_token %}
       {% for block in blocks %}
         <section class="app-panel mb-3{% if block|length > 1 %} sheet-group{% endif %}">
-          {% if block|length > 1 %}<h2 class="h6 fw-bold"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>Feitos em sequência</h2>{% endif %}
+          {% if block|length > 1 %}<h2 class="h6 fw-bold"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>{% translate "Feitos em sequência" %}</h2>{% endif %}
           {% for item in block %}
             {% include 'workouts/includes/sheet_exercise.html' with grouped=forloop.counter0 %}
           {% endfor %}
@@ -22,19 +22,20 @@
       {% endfor %}
     </form>
   {% else %}
-    <p>Nenhum exercício nesta ficha.</p>
+    <p>{% translate "Nenhum exercício nesta ficha." %}</p>
   {% endif %}
 
   <div class="form-actions mb-3">
-    <a class="btn btn-primary" href="{% url 'exercise_pick' sheet.pk %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Adicionar exercício</a>
+    <a class="btn btn-primary" href="{% url 'exercise_pick' sheet.pk %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{% translate "Adicionar exercício" %}</a>
   </div>
   <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-primary" href="{% url 'sheet_update' sheet.pk %}">Mudar nome da ficha</a>
-    <a class="btn btn-outline-danger" href="{% url 'sheet_delete' sheet.pk %}">Excluir ficha</a>
+    <a class="btn btn-outline-primary" href="{% url 'sheet_update' sheet.pk %}">{% translate "Mudar nome da ficha" %}</a>
+    <a class="btn btn-outline-danger" href="{% url 'sheet_delete' sheet.pk %}">{% translate "Excluir ficha" %}</a>
   </div>
 {% endblock %}
 
 {% block scripts %}
   <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% url 'javascript-catalog' %}"></script>
   <script src="{% static 'js/htmx-setup.js' %}"></script>
 {% endblock %}

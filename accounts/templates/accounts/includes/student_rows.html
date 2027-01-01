@@ -1,7 +1,8 @@
+{% load i18n %}
 {# Computador: tabela. #}
 <div class="dash-card list-card mb-3 d-none d-lg-block">
   <table class="table dash-table list-table">
-    <thead><tr><th scope="col">Aluno</th><th scope="col">Modalidade e atendimento</th><th scope="col">Telefone</th><th scope="col">Idade</th><th class="text-end" scope="col">Ações</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Aluno" %}</th><th scope="col">{% translate "Modalidade e atendimento" %}</th><th scope="col">{% translate "Telefone" %}</th><th scope="col">{% translate "Idade" %}</th><th class="text-end" scope="col">{% translate "Ações" %}</th></tr></thead>
     <tbody>
       {% for link in links %}
         <tr>
@@ -13,8 +14,8 @@
           </td>
           <td>{{ link.service_display }}</td>
           <td>{{ link.student.user.phone_display }}</td>
-          <td>{{ link.student.age }} ano{{ link.student.age|pluralize }}</td>
-          <td class="text-end"><a class="btn btn-icon" href="{% url 'student_detail' link.pk %}" aria-label="Ver {{ link.student }}" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
+          <td>{% blocktranslate count age=link.student.age %}{{ age }} ano{% plural %}{{ age }} anos{% endblocktranslate %}</td>
+          <td class="text-end"><a class="btn btn-icon" href="{% url 'student_detail' link.pk %}" aria-label="{% blocktranslate with student=link.student %}Ver {{ student }}{% endblocktranslate %}" title="{% translate 'Ver' %}"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
         </tr>
       {% endfor %}
     </tbody>
@@ -44,7 +45,7 @@
       {% endfor %}
     </div>
   {% elif query %}
-    <p>Nenhum aluno encontrado para “{{ query }}”. <a href="{{ request.path }}">Limpar busca</a></p>
+    <p>{% blocktranslate %}Nenhum aluno encontrado para “{{ query }}”.{% endblocktranslate %} <a href="{{ request.path }}">{% translate "Limpar busca" %}</a></p>
   {% else %}
     <p>{{ empty_title }}.</p>
   {% endif %}

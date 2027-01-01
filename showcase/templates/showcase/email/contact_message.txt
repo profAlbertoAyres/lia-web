@@ -1,14 +1,14 @@
-{% autoescape off %}Olá, {{ user.name }}.
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.name %}Olá, {{ name }}.{% endblocktranslate %}
 
-Você recebeu uma mensagem pela sua página.
+{% translate "Você recebeu uma mensagem pela sua página." %}
 
-Nome: {{ message.name }}
-Telefone: {{ message.phone_display }}
-E-mail: {{ message.email }}
+{% blocktranslate with name=message.name %}Nome: {{ name }}{% endblocktranslate %}
+{% blocktranslate with phone=message.phone_display %}Telefone: {{ phone }}{% endblocktranslate %}
+{% blocktranslate with email=message.email %}E-mail: {{ email }}{% endblocktranslate %}
 
 {{ message.text }}
 
-Para responder, use os contatos acima ou abra suas mensagens:
+{% translate "Para responder, use os contatos acima ou abra suas mensagens:" %}
 
 {{ url }}
 

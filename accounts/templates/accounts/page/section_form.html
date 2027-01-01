@@ -1,5 +1,5 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
 {% block title %}{{ title }}{% endblock %}
 
@@ -10,8 +10,8 @@
       {% csrf_token %}
       {% bootstrap_form form %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Salvar</button>
-        <a class="btn btn-outline-danger" href="{% if cancel_url %}{{ cancel_url }}{% else %}{% url 'my_page' %}{% endif %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Salvar" %}</button>
+        <a class="btn btn-outline-danger" href="{% if cancel_url %}{{ cancel_url }}{% else %}{% url 'my_page' %}{% endif %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

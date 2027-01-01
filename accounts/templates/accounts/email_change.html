@@ -1,12 +1,12 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}Trocar e-mail{% endblock %}
+{% block title %}{% translate "Trocar e-mail" %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">Trocar e-mail</h1>
-    <p>Seu e-mail atual é <strong class="text-break">{{ user.email }}</strong>. A troca só vale depois que você clicar no link enviado ao novo e-mail.</p>
+    <h1 class="h3 fw-bold mb-3">{% translate "Trocar e-mail" %}</h1>
+    <p>{% translate "Seu e-mail atual é" %} <strong class="text-break">{{ user.email }}</strong>. {% translate "A troca só vale depois que você clicar no link enviado ao novo e-mail." %}</p>
     <form method="post">
       {% csrf_token %}
       <div class="row gx-3">
@@ -14,12 +14,12 @@
         <div class="col-lg-6">{% include 'includes/password_field.html' with field=form.password %}</div>
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Enviar link</button>
+        <button class="btn btn-primary" type="submit">{% translate "Enviar link" %}</button>
         {# O primeiro item do menu da conta é o perfil da área em uso. #}
-        <a class="btn btn-outline-danger" href="{{ nav.account.0.url }}">Cancelar</a>
+        <a class="btn btn-outline-danger" href="{{ nav.account.0.url }}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'js/password-toggle.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% url 'javascript-catalog' %}"></script><script src="{% static 'js/password-toggle.js' %}"></script>{% endblock %}

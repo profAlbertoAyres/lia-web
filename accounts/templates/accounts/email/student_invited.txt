@@ -1,8 +1,8 @@
-{% autoescape off %}Olá, {{ user.name }}.
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.name %}Olá, {{ name }}.{% endblocktranslate %}
 
-{{ teacher }} convidou você para ser aluno no Lia Movimento.
+{% blocktranslate %}{{ teacher }} convidou você para ser aluno no Lia Movimento.{% endblocktranslate %}
 
-{% if has_password %}Entre com o seu e-mail e a sua senha para aceitar ou recusar:{% else %}Crie sua senha para aceitar ou recusar:{% endif %}
+{% if has_password %}{% translate "Entre com o seu e-mail e a sua senha para aceitar ou recusar:" %}{% else %}{% translate "Crie sua senha para aceitar ou recusar:" %}{% endif %}
 
 {{ url }}
 

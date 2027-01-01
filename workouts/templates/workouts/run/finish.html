@@ -1,20 +1,21 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Concluir treino{% endblock %}
+{% block title %}{% translate "Concluir treino" %}{% endblock %}
 
 {% block content %}
   <div class="app-form app-panel">
-    <h1 class="h3 fw-bold mb-3 text-break">Concluir {{ sheet }}?</h1>
+    <h1 class="h3 fw-bold mb-3 text-break">{% blocktranslate %}Concluir {{ sheet }}?{% endblocktranslate %}</h1>
     {% if missing %}
-      <p>Falt{{ missing|length|pluralize:'a,am' }} {{ missing|length }} exercício{{ missing|length|pluralize }}:</p>
+      <p>{% blocktranslate count number=missing|length %}Falta {{ number }} exercício:{% plural %}Faltam {{ number }} exercícios:{% endblocktranslate %}</p>
       <ul>{% for item in missing %}<li class="text-break">{{ item.exercise }}</li>{% endfor %}</ul>
-      {% if not student %}<p>Seu professor verá o que ficou sem fazer.</p>{% endif %}
+      {% if not student %}<p>{% translate "Seu professor verá o que ficou sem fazer." %}</p>{% endif %}
     {% endif %}
     <form method="post">
       {% csrf_token %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Concluir treino</button>
-        <a class="btn btn-outline-primary" href="{{ sheet.url }}">Voltar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Concluir treino" %}</button>
+        <a class="btn btn-outline-primary" href="{{ sheet.url }}">{% translate "Voltar" %}</a>
       </div>
     </form>
   </div>

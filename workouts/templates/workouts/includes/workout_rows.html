@@ -1,12 +1,13 @@
+{% load i18n %}
 {# Computador: tabela. #}
 <div class="dash-card list-card mb-3 d-none d-lg-block">
   <table class="table dash-table list-table">
     <thead>
       <tr>
-        {% if show_student and tab != 'templates' %}<th scope="col">Aluno</th>{% endif %}
-        <th scope="col">{% if tab == 'templates' %}Modelo{% else %}Treino{% endif %}</th>
-        {% if tab != 'templates' %}<th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Situação</th>{% endif %}
-        <th class="text-end" scope="col">Ações</th>
+        {% if show_student and tab != 'templates' %}<th scope="col">{% translate "Aluno" %}</th>{% endif %}
+        <th scope="col">{% if tab == 'templates' %}{% translate "Modelo" %}{% else %}{% translate "Treino" %}{% endif %}</th>
+        {% if tab != 'templates' %}<th scope="col">{% translate "Início" %}</th><th scope="col">{% translate "Fim" %}</th><th scope="col">{% translate "Situação" %}</th>{% endif %}
+        <th class="text-end" scope="col">{% translate "Ações" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -16,8 +17,8 @@
           <td class="text-break{% if not show_student or tab == 'templates' %} fw-semibold{% endif %}">{{ workout.name }}</td>
           {% if tab != 'templates' %}<td>{{ workout.start_date|date:'d/m/Y' }}</td><td>{{ workout.end_date|date:'d/m/Y' }}</td><td>{% include 'workouts/includes/workout_status.html' %}</td>{% endif %}
           <td class="text-end text-nowrap">
-            <a class="btn btn-icon" href="{% url 'workout_detail' workout.pk %}" aria-label="Ver {{ workout.name }}" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a>
-            <a class="btn btn-icon" href="{% url 'workout_update' workout.pk %}" aria-label="Editar {{ workout.name }}" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <a class="btn btn-icon" href="{% url 'workout_detail' workout.pk %}" aria-label="{% blocktranslate with name=workout.name %}Ver {{ name }}{% endblocktranslate %}" title="{% translate 'Ver' %}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+            <a class="btn btn-icon" href="{% url 'workout_update' workout.pk %}" aria-label="{% blocktranslate with name=workout.name %}Editar {{ name }}{% endblocktranslate %}" title="{% translate 'Editar' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
           </td>
         </tr>
       {% endfor %}
@@ -28,15 +29,15 @@
       {% url 'workouts' as list_url %}
       {% include 'includes/list_no_results.html' with clear_url=list_url|add:'?tab='|add:tab %}
     {% elif tab == 'templates' %}
-      {% include 'includes/empty_state.html' with icon='files' title='Nenhum modelo pronto' text='Um modelo guarda as fichas para você usar de novo com outros alunos.' %}
+      {% include 'includes/empty_state.html' with icon='files' title=_('Nenhum modelo pronto') text=_('Um modelo guarda as fichas para você usar de novo com outros alunos.') %}
     {% elif tab == 'scheduled' %}
-      {% include 'includes/empty_state.html' with icon='calendar-plus' title='Nenhum treino programado' text='Treinos com início em uma data futura aparecem aqui.' %}
+      {% include 'includes/empty_state.html' with icon='calendar-plus' title=_('Nenhum treino programado') text=_('Treinos com início em uma data futura aparecem aqui.') %}
     {% elif tab == 'expired' %}
-      {% include 'includes/empty_state.html' with icon='check2-circle' title='Nenhum treino vencido' text='Quando a data de fim de um treino passar, ele aparece aqui.' %}
+      {% include 'includes/empty_state.html' with icon='check2-circle' title=_('Nenhum treino vencido') text=_('Quando a data de fim de um treino passar, ele aparece aqui.') %}
     {% elif tab == 'active' %}
-      {% include 'includes/empty_state.html' with icon='clipboard2-check' title='Nenhum treino ativo' text='Os treinos em andamento dos seus alunos aparecem aqui.' %}
+      {% include 'includes/empty_state.html' with icon='clipboard2-check' title=_('Nenhum treino ativo') text=_('Os treinos em andamento dos seus alunos aparecem aqui.') %}
     {% else %}
-      {% include 'includes/empty_state.html' with icon='clipboard2-check' title='Nenhum treino' text='Os treinos deste aluno aparecem aqui.' %}
+      {% include 'includes/empty_state.html' with icon='clipboard2-check' title=_('Nenhum treino') text=_('Os treinos deste aluno aparecem aqui.') %}
     {% endif %}
   {% endif %}
 </div>
@@ -58,10 +59,10 @@
       {% endfor %}
     </div>
   {% elif tab == 'templates' %}
-    <p>Nenhum modelo pronto.</p>
+    <p>{% translate "Nenhum modelo pronto." %}</p>
   {% elif tab %}
-    <p>Nenhum treino nesta situação.</p>
+    <p>{% translate "Nenhum treino nesta situação." %}</p>
   {% else %}
-    <p>Nenhum treino.</p>
+    <p>{% translate "Nenhum treino." %}</p>
   {% endif %}
 </div>

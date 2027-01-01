@@ -1,19 +1,20 @@
 {% extends 'base_app.html' %}
-{% load static %}
+{% load i18n static %}
 
-{% block title %}Adicionar exercício{% endblock %}
+{% block title %}{% translate "Adicionar exercício" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link text-break" href="{% url 'sheet_detail' sheet.pk %}">Voltar para {{ sheet }}</a>
-  <h1 class="h3 fw-bold mb-3">Adicionar exercício</h1>
+  <a class="app-link text-break" href="{% url 'sheet_detail' sheet.pk %}">{% blocktranslate %}Voltar para {{ sheet }}{% endblocktranslate %}</a>
+  <h1 class="h3 fw-bold mb-3">{% translate "Adicionar exercício" %}</h1>
   <div class="list-head mb-3">
     {% include 'workouts/includes/exercise_filter.html' %}
   </div>
   {% include 'workouts/includes/exercise_results.html' with show_owner=True %}
-  <a class="app-link" href="{% url 'exercise_create' %}">Cadastrar um exercício novo</a>
+  <a class="app-link" href="{% url 'exercise_create' %}">{% translate "Cadastrar um exercício novo" %}</a>
 {% endblock %}
 
 {% block scripts %}
   <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% url 'javascript-catalog' %}"></script>
   <script src="{% static 'js/htmx-setup.js' %}"></script>
 {% endblock %}

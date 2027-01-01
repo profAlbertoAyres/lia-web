@@ -1,18 +1,18 @@
 {% extends 'backoffice/base.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Trocar endereço{% endblock %}
+{% block title %}{% translate "Trocar endereço" %}{% endblock %}
 
 {% block backoffice_content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">Trocar endereço de {{ teacher.user.name }}</h1>
-    <p>O endereço atual deixa de funcionar depois da troca.</p>
+    <h1 class="h3 fw-bold mb-3">{% blocktranslate with name=teacher.user.name %}Trocar endereço de {{ name }}{% endblocktranslate %}</h1>
+    <p>{% translate "O endereço atual deixa de funcionar depois da troca." %}</p>
     <form method="post">
       {% csrf_token %}
       <div class="row"><div class="col-lg-6">{% bootstrap_field form.subdomain addon_after=domain_suffix %}</div></div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Trocar endereço</button>
-        <a class="btn btn-outline-danger" href="{% url 'backoffice:teacher_detail' teacher.pk %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Trocar endereço" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'backoffice:teacher_detail' teacher.pk %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

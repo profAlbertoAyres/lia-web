@@ -1,26 +1,27 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
 {% block title %}{{ assessment }}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{{ back_url }}">Voltar</a>
+  <a class="app-link" href="{{ back_url }}">{% translate "Voltar" %}</a>
   <h1 class="h3 fw-bold mb-1">{{ assessment }}</h1>
-  <p class="text-body-secondary text-break">Feita por {{ assessment.link.teacher }}</p>
+  <p class="text-body-secondary text-break">{% blocktranslate with teacher=assessment.link.teacher %}Feita por {{ teacher }}{% endblocktranslate %}</p>
   <section class="app-panel mb-3">
     <dl class="detail-list mb-0">
       {% for label, value in assessment.get_measures %}<div><dt>{{ label|capfirst }}</dt><dd>{{ value }}</dd></div>{% endfor %}
       <div><dt>IMC</dt><dd>{{ assessment.bmi }}</dd></div>
-      {% if assessment.waist_hip_ratio %}<div><dt>Relação cintura/quadril</dt><dd>{{ assessment.waist_hip_ratio }}</dd></div>{% endif %}
-      {% if assessment.notes %}<div><dt>Observações</dt><dd class="text-break">{{ assessment.notes|linebreaksbr }}</dd></div>{% endif %}
+      {% if assessment.waist_hip_ratio %}<div><dt>{% translate "Relação cintura/quadril" %}</dt><dd>{{ assessment.waist_hip_ratio }}</dd></div>{% endif %}
+      {% if assessment.notes %}<div><dt>{% translate "Observações" %}</dt><dd class="text-break">{{ assessment.notes|linebreaksbr }}</dd></div>{% endif %}
     </dl>
   </section>
   {% with photos=assessment.photos.all %}
-    {% if photos %}<div class="row g-3 mb-3">{% for photo in photos %}<div class="col-6 col-lg-3"><figure class="mb-0"><img class="w-100 rounded" src="{% url 'assessment_photo' photo.pk %}" alt="Foto de {{ photo.get_position_display|lower }}" loading="lazy"><figcaption>{{ photo.get_position_display }}</figcaption></figure></div>{% endfor %}</div>{% endif %}
+    {% if photos %}<div class="row g-3 mb-3">{% for photo in photos %}<div class="col-6 col-lg-3"><figure class="mb-0"><img class="w-100 rounded" src="{% url 'assessment_photo' photo.pk %}" alt="{% blocktranslate with position=photo.get_position_display|lower %}Foto de {{ position }}{% endblocktranslate %}" loading="lazy"><figcaption>{{ photo.get_position_display }}</figcaption></figure></div>{% endfor %}</div>{% endif %}
   {% endwith %}
   {% if can_change %}
     <div class="d-flex gap-2">
-      <a class="btn btn-outline-primary" href="{% url 'assessment_update' link.pk assessment.pk %}">Editar</a>
-      <a class="btn btn-outline-danger" href="{% url 'assessment_delete' link.pk assessment.pk %}">Excluir</a>
+      <a class="btn btn-outline-primary" href="{% url 'assessment_update' link.pk assessment.pk %}">{% translate "Editar" %}</a>
+      <a class="btn btn-outline-danger" href="{% url 'assessment_delete' link.pk assessment.pk %}">{% translate "Excluir" %}</a>
     </div>
   {% endif %}
 {% endblock %}

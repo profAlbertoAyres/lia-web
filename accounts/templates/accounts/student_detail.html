@@ -1,9 +1,10 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
 {% block title %}{{ link.student }}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'students' %}">Voltar para alunos</a>
+  <a class="app-link" href="{% url 'students' %}">{% translate "Voltar para alunos" %}</a>
   <div class="app-panel mb-3">
     <div class="d-flex align-items-center gap-3">
       {% if link.status != 'ended' %}{% include 'accounts/includes/student_avatar.html' with size='app-avatar-lg' %}{% endif %}
@@ -17,16 +18,16 @@
       {% with student=link.student %}
         <dl class="detail-list mt-4 mb-0">
           {% if link.status == 'rejected' and link.rejection_reason %}
-            <div><dt>Motivo da recusa</dt><dd>{{ link.rejection_reason|linebreaksbr }}</dd></div>
+            <div><dt>{% translate "Motivo da recusa" %}</dt><dd>{{ link.rejection_reason|linebreaksbr }}</dd></div>
           {% endif %}
-          <div><dt>Modalidade</dt><dd>{{ link.modality }}</dd></div>
-          <div><dt>Atendimento</dt><dd>{{ link.service_mode }}</dd></div>
-          <div><dt>Idade</dt><dd>{{ student.age }} ano{{ student.age|pluralize }}</dd></div>
-          <div><dt>Telefone</dt><dd>{{ student.user.phone_display }}</dd></div>
-          <div><dt>E-mail</dt><dd>{{ student.user.email }}</dd></div>
+          <div><dt>{% translate "Modalidade" %}</dt><dd>{{ link.modality }}</dd></div>
+          <div><dt>{% translate "Atendimento" %}</dt><dd>{{ link.service_mode }}</dd></div>
+          <div><dt>{% translate "Idade" %}</dt><dd>{% blocktranslate count age=student.age %}{{ age }} ano{% plural %}{{ age }} anos{% endblocktranslate %}</dd></div>
+          <div><dt>{% translate "Telefone" %}</dt><dd>{{ student.user.phone_display }}</dd></div>
+          <div><dt>{% translate "E-mail" %}</dt><dd>{{ student.user.email }}</dd></div>
           {% if link.status == 'approved' %}
-            <div><dt>Duração da aula</dt><dd>{{ lesson_minutes }} minutos <a class="ms-1" href="{% url 'student_duration' link.pk %}">Mudar</a></dd></div>
-            <div><dt>Senha</dt><dd>{% if student.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd></div>
+            <div><dt>{% translate "Duração da aula" %}</dt><dd>{% blocktranslate %}{{ lesson_minutes }} minutos{% endblocktranslate %} <a class="ms-1" href="{% url 'student_duration' link.pk %}">{% translate "Mudar" %}</a></dd></div>
+            <div><dt>{% translate "Senha" %}</dt><dd>{% if student.user.has_usable_password %}{% translate "Criada" %}{% else %}{% translate "Ainda não criada" %}{% endif %}</dd></div>
           {% endif %}
         </dl>
       {% endwith %}
@@ -36,34 +37,34 @@
     {% if link.can_be_approved %}
       <form method="post" action="{% url 'student_approve' link.pk %}">
         {% csrf_token %}
-        <button class="btn btn-primary" type="submit">Aprovar aluno</button>
+        <button class="btn btn-primary" type="submit">{% translate "Aprovar aluno" %}</button>
       </form>
-      {% if link.status == 'pending' %}<a class="btn btn-outline-danger" href="{% url 'student_reject' link.pk %}">Recusar</a>{% endif %}
+      {% if link.status == 'pending' %}<a class="btn btn-outline-danger" href="{% url 'student_reject' link.pk %}">{% translate "Recusar" %}</a>{% endif %}
     {% elif link.status == 'approved' and not link.student.user.has_usable_password %}
       <form method="post" action="{% url 'student_resend_link' link.pk %}">
         {% csrf_token %}
-        <button class="btn btn-primary" type="submit">Reenviar link de senha</button>
+        <button class="btn btn-primary" type="submit">{% translate "Reenviar link de senha" %}</button>
       </form>
     {% endif %}
-    {% if link.status == 'approved' or link.status == 'ended' %}<a class="btn btn-outline-primary" href="{% url 'student_billing' link.pk %}"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Cobrança</a>{% endif %}
-    {% if link.status == 'approved' %}<a class="btn btn-outline-primary" href="{% url 'student_assessments' link.pk %}"><i class="bi bi-graph-up me-1" aria-hidden="true"></i>Avaliação e evolução</a>{% endif %}
-    {% if link.status == 'approved' %}<a class="btn btn-outline-danger" href="{% url 'student_end' link.pk %}">Encerrar vínculo</a>{% endif %}
+    {% if link.status == 'approved' or link.status == 'ended' %}<a class="btn btn-outline-primary" href="{% url 'student_billing' link.pk %}"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i>{% translate "Cobrança" %}</a>{% endif %}
+    {% if link.status == 'approved' %}<a class="btn btn-outline-primary" href="{% url 'student_assessments' link.pk %}"><i class="bi bi-graph-up me-1" aria-hidden="true"></i>{% translate "Avaliação e evolução" %}</a>{% endif %}
+    {% if link.status == 'approved' %}<a class="btn btn-outline-danger" href="{% url 'student_end' link.pk %}">{% translate "Encerrar vínculo" %}</a>{% endif %}
   </div>
   {% if link.status == 'approved' %}
     <section class="mt-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="h5 fw-bold mb-0">Treinos</h2>
-        <a class="btn btn-primary" href="{% url 'workout_create' %}?link={{ link.pk }}">Novo treino</a>
+        <h2 class="h5 fw-bold mb-0">{% translate "Treinos" %}</h2>
+        <a class="btn btn-primary" href="{% url 'workout_create' %}?link={{ link.pk }}">{% translate "Novo treino" %}</a>
       </div>
       {% include 'workouts/includes/workout_rows.html' %}
     </section>
     <section class="mt-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h2 class="h5 fw-bold mb-0">Treinos feitos</h2>
-        <a class="btn btn-outline-primary" href="{% url 'student_workout' link.pk %}">Anotar treino</a>
+        <h2 class="h5 fw-bold mb-0">{% translate "Treinos feitos" %}</h2>
+        <a class="btn btn-outline-primary" href="{% url 'student_workout' link.pk %}">{% translate "Anotar treino" %}</a>
       </div>
       {% include 'workouts/run/session_rows.html' %}
-      {% if sessions %}<a class="app-link" href="{% url 'student_sessions' link.pk %}">Ver todos</a>{% endif %}
+      {% if sessions %}<a class="app-link" href="{% url 'student_sessions' link.pk %}">{% translate "Ver todos" %}</a>{% endif %}
     </section>
   {% endif %}
 {% endblock %}

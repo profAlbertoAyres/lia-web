@@ -1,50 +1,51 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Treino{% endblock %}
+{% block title %}{% translate "Treino" %}{% endblock %}
 
 {% block content %}
   {% if student %}
-    <a class="app-link" href="{% url 'student_detail' view.link.pk %}">Voltar para {{ student }}</a>
-    <h1 class="h3 fw-bold mb-3 text-break">Anotar treino de {{ student }}</h1>
+    <a class="app-link" href="{% url 'student_detail' view.link.pk %}">{% blocktranslate %}Voltar para {{ student }}{% endblocktranslate %}</a>
+    <h1 class="h3 fw-bold mb-3 text-break">{% blocktranslate %}Anotar treino de {{ student }}{% endblocktranslate %}</h1>
   {% else %}
-    <h1 class="app-page-title h3 fw-bold mb-3">Treino</h1>
+    <h1 class="app-page-title h3 fw-bold mb-3">{% translate "Treino" %}</h1>
   {% endif %}
   {% for workout in workouts %}
     <section class="mb-4">
       <h2 class="h5 fw-bold mb-1 text-break">{{ workout.name }}</h2>
-      <p class="text-body-secondary">{% if not student %}Com {{ workout.link.teacher }} · {% endif %}até {{ workout.end_date|date:'d/m/Y' }}</p>
-      {% if workout.is_expired %}<div class="alert alert-warning" role="note">Este treino venceu em {{ workout.end_date|date:'d/m/Y' }}. {% if student %}Ainda pode ser feito.{% else %}Você ainda pode fazer, mas fale com seu professor.{% endif %}</div>{% endif %}
+      <p class="text-body-secondary">{% if not student %}{% blocktranslate with teacher=workout.link.teacher %}Com {{ teacher }}{% endblocktranslate %} · {% endif %}{% blocktranslate with end_date=workout.end_date|date:'d/m/Y' %}até {{ end_date }}{% endblocktranslate %}</p>
+      {% if workout.is_expired %}<div class="alert alert-warning" role="note">{% blocktranslate with end_date=workout.end_date|date:'d/m/Y' %}Este treino venceu em {{ end_date }}.{% endblocktranslate %} {% if student %}{% translate "Ainda pode ser feito." %}{% else %}{% translate "Você ainda pode fazer, mas fale com seu professor." %}{% endif %}</div>{% endif %}
       {% if workout.block_reason %}
         <div class="alert alert-warning" role="note">{{ workout.block_reason }}</div>
       {% else %}
       {% for sheet in workout.queue %}
         {% if forloop.first %}
           <div class="app-panel mb-3">
-            <p class="mb-1 fw-semibold text-body-secondary">{% if sheet.in_progress %}Em andamento{% else %}Da vez{% endif %}</p>
+            <p class="mb-1 fw-semibold text-body-secondary">{% if sheet.in_progress %}{% translate "Em andamento" %}{% else %}{% translate "Da vez" %}{% endif %}</p>
             <h3 class="h4 fw-bold mb-1 text-break">{{ sheet.name }}</h3>
-            <p>{{ sheet.exercise_count }} exercício{{ sheet.exercise_count|pluralize }}{% if sheet.last_done %} · última vez: {{ sheet.last_done|date:'d/m' }}{% endif %}</p>
-            <a class="btn btn-primary" href="{{ sheet.url }}" aria-label="{% if sheet.in_progress %}Continuar{% else %}Começar{% endif %} {{ sheet.name }}">{% if sheet.in_progress %}Continuar{% else %}Começar{% endif %}</a>
+            <p>{% blocktranslate count number=sheet.exercise_count %}{{ number }} exercício{% plural %}{{ number }} exercícios{% endblocktranslate %}{% if sheet.last_done %} · {% blocktranslate with last_done=sheet.last_done|date:'d/m' %}última vez: {{ last_done }}{% endblocktranslate %}{% endif %}</p>
+            <a class="btn btn-primary" href="{{ sheet.url }}" aria-label="{% if sheet.in_progress %}{% translate 'Continuar' %}{% else %}{% translate 'Começar' %}{% endif %} {{ sheet.name }}">{% if sheet.in_progress %}{% translate "Continuar" %}{% else %}{% translate "Começar" %}{% endif %}</a>
           </div>
-          {% if not forloop.last %}<h3 class="h6 fw-bold mb-2">Ou escolha outro</h3><div class="list-group">{% endif %}
+          {% if not forloop.last %}<h3 class="h6 fw-bold mb-2">{% translate "Ou escolha outro" %}</h3><div class="list-group">{% endif %}
         {% else %}
           <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{{ sheet.url }}">
             <span class="flex-grow-1 text-break">
               <span class="d-block fw-semibold">{{ sheet.name }}</span>
-              <span class="d-block text-body-secondary">{{ sheet.exercise_count }} exercício{{ sheet.exercise_count|pluralize }} · {% if sheet.in_progress %}em andamento{% elif sheet.last_done %}última vez: {{ sheet.last_done|date:'d/m' }}{% else %}ainda não feito{% endif %}</span>
+              <span class="d-block text-body-secondary">{% blocktranslate count number=sheet.exercise_count %}{{ number }} exercício{% plural %}{{ number }} exercícios{% endblocktranslate %} · {% if sheet.in_progress %}{% translate "em andamento" %}{% elif sheet.last_done %}{% blocktranslate with last_done=sheet.last_done|date:'d/m' %}última vez: {{ last_done }}{% endblocktranslate %}{% else %}{% translate "ainda não feito" %}{% endif %}</span>
             </span>
             <i class="bi bi-chevron-right" aria-hidden="true"></i>
           </a>
           {% if forloop.last %}</div>{% endif %}
         {% endif %}
       {% empty %}
-        <p>{% if student %}Este treino ainda não tem exercícios.{% else %}Seu professor ainda está montando este treino.{% endif %}</p>
+        <p>{% if student %}{% translate "Este treino ainda não tem exercícios." %}{% else %}{% translate "Seu professor ainda está montando este treino." %}{% endif %}</p>
       {% endfor %}
       {% endif %}
     </section>
   {% empty %}
     <div class="app-panel">
-      <div class="dash-empty"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><p>{% if student %}Este aluno não tem treino ativo.{% else %}Você ainda não tem treino. Quando seu professor montar, ele aparece aqui.{% endif %}</p></div>
+      <div class="dash-empty"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><p>{% if student %}{% translate "Este aluno não tem treino ativo." %}{% else %}{% translate "Você ainda não tem treino. Quando seu professor montar, ele aparece aqui." %}{% endif %}</p></div>
     </div>
   {% endfor %}
-  <a class="app-link" href="{{ history_url }}">Ver treinos feitos</a>
+  <a class="app-link" href="{{ history_url }}">{% translate "Ver treinos feitos" %}</a>
 {% endblock %}

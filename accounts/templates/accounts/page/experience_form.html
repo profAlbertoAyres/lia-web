@@ -1,15 +1,15 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}Experiência e formação{% endblock %}
+{% block title %}{% translate "Experiência e formação" %}{% endblock %}
 
 {% block content %}
   <div class="app-panel page-form">
-    <h1 class="h3 fw-bold mb-3">Experiência e formação</h1>
+    <h1 class="h3 fw-bold mb-3">{% translate "Experiência e formação" %}</h1>
     <form method="post">
       {% csrf_token %}
       <div class="row gx-3"><div class="col-lg-4">{% bootstrap_field form.since_year placeholder='2015' %}</div></div>
-      <h2 class="row-title">Formação</h2>
+      <h2 class="row-title">{% translate "Formação" %}</h2>
       {{ formset.management_form }}
       {{ formset.non_form_errors }}
       <div data-rows="{{ formset.prefix }}">
@@ -18,7 +18,7 @@
             <div class="col-lg-5">{% bootstrap_field row.course placeholder='' %}</div>
             <div class="col-lg-4">{% bootstrap_field row.institution placeholder='' %}</div>
             <div class="col-lg-2">{% bootstrap_field row.year placeholder='' %}</div>
-            <div class="col-lg-1 align-self-center text-end mb-3"><button class="btn btn-outline-danger" type="button" data-row-remove aria-label="Remover formação" title="Remover" hidden><i class="bi bi-trash" aria-hidden="true"></i></button></div>
+            <div class="col-lg-1 align-self-center text-end mb-3"><button class="btn btn-outline-danger" type="button" data-row-remove aria-label="{% translate 'Remover formação' %}" title="{% translate 'Remover' %}" hidden><i class="bi bi-trash" aria-hidden="true"></i></button></div>
           </div>
         {% endfor %}
         {% with row=formset.empty_form %}<template>
@@ -26,15 +26,15 @@
             <div class="col-lg-5">{% bootstrap_field row.course placeholder='' %}</div>
             <div class="col-lg-4">{% bootstrap_field row.institution placeholder='' %}</div>
             <div class="col-lg-2">{% bootstrap_field row.year placeholder='' %}</div>
-            <div class="col-lg-1 align-self-center text-end mb-3"><button class="btn btn-outline-danger" type="button" data-row-remove aria-label="Remover formação" title="Remover" hidden><i class="bi bi-trash" aria-hidden="true"></i></button></div>
+            <div class="col-lg-1 align-self-center text-end mb-3"><button class="btn btn-outline-danger" type="button" data-row-remove aria-label="{% translate 'Remover formação' %}" title="{% translate 'Remover' %}" hidden><i class="bi bi-trash" aria-hidden="true"></i></button></div>
           </div>
         </template>{% endwith %}
       </div>
-      <button class="btn btn-outline-primary mb-3" type="button" data-row-add hidden><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Adicionar formação</button>
+      <button class="btn btn-outline-primary mb-3" type="button" data-row-add hidden><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% translate "Adicionar formação" %}</button>
       {% bootstrap_field form.extra_info placeholder='' %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Salvar</button>
-        <a class="btn btn-outline-danger" href="{% url 'my_page' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Salvar" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

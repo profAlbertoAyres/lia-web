@@ -1,9 +1,10 @@
 {% extends 'website/base.html' %}
+{% load i18n %}
 
 {% block content %}
   <div class="container public-text py-4 py-md-5">
     <h1 class="fw-bold mb-4">{% block heading %}{% endblock %}</h1>
-    <div class="alert alert-warning" role="note">Rascunho: os dados do responsável são fictícios, e o texto ainda precisa de revisão jurídica.</div>
+    <div class="alert alert-warning" role="note">{% translate "Rascunho: os dados do responsável são fictícios, e o texto ainda precisa de revisão jurídica." %}</div>
     {% block text %}{% endblock %}
   </div>
 {% endblock %}

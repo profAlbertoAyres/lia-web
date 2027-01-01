@@ -38,10 +38,14 @@
 
   const getAdvice = (letter, back, name) => {
     const isLetterDarker = luminance(letter) <= luminance(back);
-    const what = name === 'text' ? 'o texto' : 'a cor principal';
+    if (name === 'text') {
+      return isLetterDarker
+        ? gettext('Difícil de ler: escureça o texto ou clareie o fundo.')
+        : gettext('Difícil de ler: clareie o texto ou escureça o fundo.');
+    }
     return isLetterDarker
-      ? `Difícil de ler: escureça ${what} ou clareie o fundo.`
-      : `Difícil de ler: clareie ${what} ou escureça o fundo.`;
+      ? gettext('Difícil de ler: escureça a cor principal ou clareie o fundo.')
+      : gettext('Difícil de ler: clareie a cor principal ou escureça o fundo.');
   };
 
   const update = () => {
@@ -56,7 +60,7 @@
       const isGood = contrast(colors[letter], colors[back]) >= MIN_CONTRAST;
       item.querySelector('.bi').className = `bi bi-${isGood ? 'check-circle' : 'exclamation-triangle'}`;
       item.querySelector('[data-result]').textContent = isGood
-        ? 'Boa leitura.'
+        ? gettext('Boa leitura.')
         : getAdvice(colors[letter], colors[back], letter);
       item.classList.toggle('is-bad', !isGood);
       isReadable &&= isGood;
@@ -117,7 +121,7 @@
       }
       if (clear) clear.checked = false;
       if (file.size > Number(form.dataset.maxBytes)) {
-        note.textContent = 'A imagem deve ter no máximo 10 MB. Escolha outra.';
+        note.textContent = gettext('A imagem deve ter no máximo 10 MB. Escolha outra.');
         input.value = '';
         show(saved);
         return;
@@ -125,7 +129,7 @@
       image.onload = () => {
         const isSmall = image.naturalWidth < Number(input.dataset.minWidth);
         note.textContent = isSmall
-          ? `Esta imagem tem só ${image.naturalWidth} px de largura e pode ficar sem nitidez.`
+          ? interpolate(gettext('Esta imagem tem só %s px de largura e pode ficar sem nitidez.'), [image.naturalWidth])
           : '';
         image.onload = null;
       };

@@ -1,11 +1,11 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}Modalidades e atendimento{% endblock %}
+{% block title %}{% translate "Modalidades e atendimento" %}{% endblock %}
 
 {% block content %}
   <div class="app-panel page-form">
-    <h1 class="h3 fw-bold mb-3">Modalidades e atendimento</h1>
+    <h1 class="h3 fw-bold mb-3">{% translate "Modalidades e atendimento" %}</h1>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
@@ -19,8 +19,8 @@
         </section>
       {% endfor %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Salvar</button>
-        <a class="btn btn-outline-danger" href="{% url 'my_page' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Salvar" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

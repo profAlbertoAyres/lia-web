@@ -1,19 +1,19 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Entrevista{% endblock %}
+{% block title %}{% translate "Entrevista" %}{% endblock %}
 
 {% block content %}
   <form class="app-panel" method="post">
     {% csrf_token %}
-    <h1 class="h3 fw-bold mb-3 text-break">Entrevista de {{ link.student }}</h1>
-    <p>Só o objetivo é obrigatório.</p>
+    <h1 class="h3 fw-bold mb-3 text-break">{% blocktranslate with student=link.student %}Entrevista de {{ student }}{% endblocktranslate %}</h1>
+    <p>{% translate "Só o objetivo é obrigatório." %}</p>
     <div class="row gx-3">{% for field in form.get_text_fields %}<div class="col-lg-6">{% bootstrap_field field %}</div>{% endfor %}</div>
-    <h2 class="form-section"><i class="bi bi-heart-pulse" aria-hidden="true"></i>Marque o que o aluno responder “sim”</h2>
+    <h2 class="form-section"><i class="bi bi-heart-pulse" aria-hidden="true"></i>{% translate "Marque o que o aluno responder “sim”" %}</h2>
     {% for field in form.get_parq_fields %}{% bootstrap_field field %}{% endfor %}
     <div class="form-actions">
-      <button class="btn btn-primary" type="submit">Salvar entrevista</button>
-      <a class="btn btn-outline-danger" href="{% url 'student_assessments' link.pk %}">Cancelar</a>
+      <button class="btn btn-primary" type="submit">{% translate "Salvar entrevista" %}</button>
+      <a class="btn btn-outline-danger" href="{% url 'student_assessments' link.pk %}">{% translate "Cancelar" %}</a>
     </div>
   </form>
 {% endblock %}

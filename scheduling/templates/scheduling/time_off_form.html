@@ -1,12 +1,12 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Dias sem atendimento{% endblock %}
+{% block title %}{% translate "Dias sem atendimento" %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">Dias sem atendimento</h1>
-    <p>Use para folga, feriado ou viagem. Para um dia só, repita a data.</p>
+    <h1 class="h3 fw-bold mb-3">{% translate "Dias sem atendimento" %}</h1>
+    <p>{% translate "Use para folga, feriado ou viagem. Para um dia só, repita a data." %}</p>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
@@ -17,14 +17,14 @@
       </div>
       {% if lessons %}
         <div class="alert alert-warning" role="alert">
-          <p>Estas aulas serão canceladas, e os alunos serão avisados:</p>
+          <p>{% translate "Estas aulas serão canceladas, e os alunos serão avisados:" %}</p>
           <ul class="mb-0">{% for lesson in lessons %}<li>{{ lesson }}</li>{% endfor %}</ul>
           <input type="hidden" name="confirm" value="1">
         </div>
       {% endif %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">{% if lessons %}Cancelar as aulas e salvar{% else %}Salvar{% endif %}</button>
-        <a class="btn btn-outline-danger" href="{% url 'schedule_settings' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% if lessons %}{% translate "Cancelar as aulas e salvar" %}{% else %}{% translate "Salvar" %}{% endif %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'schedule_settings' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

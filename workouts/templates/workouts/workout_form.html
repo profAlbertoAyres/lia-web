@@ -1,5 +1,5 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
 {% block title %}{{ title }}{% endblock %}
 
@@ -19,8 +19,8 @@
         {% if form.source %}<div class="col-lg-6">{% bootstrap_field form.source placeholder='' %}</div>{% endif %}
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">{% if object %}Salvar treino{% else %}Criar e montar{% endif %}</button>
-        <a class="btn btn-outline-danger" href="{% if object %}{% url 'workout_detail' object.pk %}{% else %}{% url 'workouts' %}{% endif %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% if object %}{% translate "Salvar treino" %}{% else %}{% translate "Criar e montar" %}{% endif %}</button>
+        <a class="btn btn-outline-danger" href="{% if object %}{% url 'workout_detail' object.pk %}{% else %}{% url 'workouts' %}{% endif %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

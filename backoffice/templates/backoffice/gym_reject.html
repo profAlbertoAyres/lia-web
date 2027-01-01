@@ -1,18 +1,18 @@
 {% extends 'backoffice/base.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Recusar academia{% endblock %}
+{% block title %}{% translate "Recusar academia" %}{% endblock %}
 
 {% block backoffice_content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3 text-break">Recusar academia {{ gym.name }}</h1>
+    <h1 class="h3 fw-bold mb-3 text-break">{% blocktranslate with name=gym.name %}Recusar academia {{ name }}{% endblocktranslate %}</h1>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
       <div class="row gx-3"><div class="col-lg-8">{% bootstrap_field form.reason placeholder='' %}</div></div>
       <div class="form-actions">
-        <button class="btn btn-danger" type="submit">Recusar academia</button>
-        <a class="btn btn-outline-primary" href="{% url 'backoffice:gym_detail' gym.pk %}">Cancelar</a>
+        <button class="btn btn-danger" type="submit">{% translate "Recusar academia" %}</button>
+        <a class="btn btn-outline-primary" href="{% url 'backoffice:gym_detail' gym.pk %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

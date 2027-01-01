@@ -22,9 +22,9 @@
         // Sem HTTPS, como no teste pelo celular, só existe a forma antiga.
         if (navigator.clipboard) await navigator.clipboard.writeText(link);
         else copyWithSelection(link);
-        label.textContent = 'Link copiado';
+        label.textContent = gettext('Link copiado');
       } catch {
-        label.textContent = 'Não foi possível copiar';
+        label.textContent = gettext('Não foi possível copiar');
       }
       button.focus();
       clearTimeout(timer);

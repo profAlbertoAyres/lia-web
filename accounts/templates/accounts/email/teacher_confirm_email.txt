@@ -1,12 +1,12 @@
-{% autoescape off %}Olá, {{ user.name }}.
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.name %}Olá, {{ name }}.{% endblocktranslate %}
 
-Recebemos seu cadastro de professor no Lia Movimento. Para confirmar seu e-mail, abra o link:
+{% translate "Recebemos seu cadastro de professor no Lia Movimento. Para confirmar seu e-mail, abra o link:" %}
 
 {{ url }}
 
-O link vale por 3 dias. Depois da confirmação, vamos analisar seu cadastro.
+{% translate "O link vale por 3 dias. Depois da confirmação, vamos analisar seu cadastro." %}
 
-Se não foi você, ignore esta mensagem.
+{% translate "Se não foi você, ignore esta mensagem." %}
 
 Lia Movimento
 {% endautoescape %}

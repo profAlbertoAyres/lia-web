@@ -1,23 +1,23 @@
 {% extends 'base_app.html' %}
-{% load static %}
+{% load i18n static %}
 
-{% block title %}Ajustar séries{% endblock %}
+{% block title %}{% translate "Ajustar séries" %}{% endblock %}
 
 {% block content %}
   <div class="app-form app-panel">
     <p class="mb-1 text-body-secondary text-break">{{ item.exercise }}</p>
-    <h1 class="h3 fw-bold mb-3">Ajustar cada série</h1>
+    <h1 class="h3 fw-bold mb-3">{% translate "Ajustar cada série" %}</h1>
     <form method="post">
       {% csrf_token %}
       {% for formset in formsets %}
         <fieldset class="set-fields">
-          <legend class="h6 fw-bold">Série {{ forloop.counter }}</legend>
+          <legend class="h6 fw-bold">{% blocktranslate with counter=forloop.counter %}Série {{ counter }}{% endblocktranslate %}</legend>
           {% include 'workouts/includes/stage_formset.html' %}
         </fieldset>
       {% endfor %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Salvar séries</button>
-        <a class="btn btn-outline-danger" href="{% url 'sheet_detail' item.sheet_id %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Salvar séries" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'sheet_detail' item.sheet_id %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

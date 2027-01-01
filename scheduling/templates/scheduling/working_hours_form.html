@@ -1,12 +1,12 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 
-{% block title %}Horário de atendimento{% endblock %}
+{% block title %}{% translate "Horário de atendimento" %}{% endblock %}
 
 {% block content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">Horário de atendimento</h1>
-    <p>Para fazer um intervalo no dia, cadastre dois períodos, como 6h às 12h e 14h às 20h.</p>
+    <h1 class="h3 fw-bold mb-3">{% translate "Horário de atendimento" %}</h1>
+    <p>{% translate "Para fazer um intervalo no dia, cadastre dois períodos, como 6h às 12h e 14h às 20h." %}</p>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
@@ -16,8 +16,8 @@
         <div class="col-lg-3">{% bootstrap_field form.end_time %}</div>
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Salvar horário</button>
-        <a class="btn btn-outline-danger" href="{% url 'schedule_settings' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Salvar horário" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'schedule_settings' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

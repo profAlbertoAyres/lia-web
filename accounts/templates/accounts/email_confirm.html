@@ -1,18 +1,19 @@
 {% extends 'base_access.html' %}
+{% load i18n %}
 
-{% block title %}Confirmar e-mail{% endblock %}
+{% block title %}{% translate "Confirmar e-mail" %}{% endblock %}
 {% block before_heading %}{% if not email %}<div class="access-icon"><i class="bi bi-link-45deg" aria-hidden="true"></i></div>{% endif %}{% endblock %}
-{% block heading %}{% if email %}Confirmar e-mail{% else %}Link inválido{% endif %}{% endblock %}
+{% block heading %}{% if email %}{% translate "Confirmar e-mail" %}{% else %}{% translate "Link inválido" %}{% endif %}{% endblock %}
 
 {% block content %}
   {% if email %}
-    <p>Seu novo e-mail para entrar será <strong class="text-break">{{ email }}</strong>.</p>
+    <p>{% translate "Seu novo e-mail para entrar será" %} <strong class="text-break">{{ email }}</strong>.</p>
     <form method="post">
       {% csrf_token %}
-      <button class="btn btn-primary w-100" type="submit">Confirmar novo e-mail</button>
+      <button class="btn btn-primary w-100" type="submit">{% translate "Confirmar novo e-mail" %}</button>
     </form>
   {% else %}
-    <p>Este link venceu, já foi usado ou o e-mail passou a ser de outra conta. Peça a troca de novo.</p>
-    <a class="btn btn-outline-primary w-100" href="{% url 'login' %}">Ir para o login</a>
+    <p>{% translate "Este link venceu, já foi usado ou o e-mail passou a ser de outra conta. Peça a troca de novo." %}</p>
+    <a class="btn btn-outline-primary w-100" href="{% url 'login' %}">{% translate "Ir para o login" %}</a>
   {% endif %}
 {% endblock %}

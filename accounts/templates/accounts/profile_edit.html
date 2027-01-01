@@ -1,17 +1,17 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}Editar perfil{% endblock %}
+{% block title %}{% translate "Editar perfil" %}{% endblock %}
 
 {% block content %}
-  <h1 class="app-page-title h3 fw-bold mb-3">Editar perfil</h1>
+  <h1 class="app-page-title h3 fw-bold mb-3">{% translate "Editar perfil" %}</h1>
   {% if not accepts_students %}
-    <div class="alert alert-warning" role="note"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Você ainda não recebe alunos: falta marcar a modalidade e o atendimento em <a class="alert-link" href="{% url 'my_page' %}">Minha página</a>.</div>
+    <div class="alert alert-warning" role="note"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>{% translate "Você ainda não recebe alunos: falta marcar a modalidade e o atendimento em" %} <a class="alert-link" href="{% url 'my_page' %}">{% translate "Minha página" %}</a>.</div>
   {% endif %}
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     <section class="app-panel mb-3">
-      <h2 class="h5 fw-bold mb-3">Seus dados</h2>
+      <h2 class="h5 fw-bold mb-3">{% translate "Seus dados" %}</h2>
       <div class="profile-data">
         {% include 'accounts/includes/photo_field.html' with photo_form=person_form %}
         <div class="row gx-3">
@@ -20,37 +20,37 @@
           <div class="col-lg-6">
             <p class="form-label">CREF</p>
             <p class="mb-0">{{ teacher.cref_display }}</p>
-            <p class="small text-body-secondary">Só a administração altera.</p>
+            <p class="small text-body-secondary">{% translate "Só a administração altera." %}</p>
           </div>
         </div>
       </div>
     </section>
     <section class="app-panel">
-      <h2 class="h5 fw-bold mb-1">Seu endereço</h2>
-      <p class="small text-body-secondary">Na sua página aparece só a cidade.</p>
+      <h2 class="h5 fw-bold mb-1">{% translate "Seu endereço" %}</h2>
+      <p class="small text-body-secondary">{% translate "Na sua página aparece só a cidade." %}</p>
       {% include 'includes/address_fields.html' with form=profile_form wide=True %}
     </section>
     <div class="form-actions">
-      <button class="btn btn-primary" type="submit">Salvar perfil</button>
-      <a class="btn btn-outline-danger" href="{% url 'dashboard' %}">Cancelar</a>
+      <button class="btn btn-primary" type="submit">{% translate "Salvar perfil" %}</button>
+      <a class="btn btn-outline-danger" href="{% url 'dashboard' %}">{% translate "Cancelar" %}</a>
     </div>
   </form>
   <section class="mt-4">
-    <h2 class="h5 fw-bold mb-3">Sua conta</h2>
+    <h2 class="h5 fw-bold mb-3">{% translate "Sua conta" %}</h2>
     <div class="row g-3">
       <div class="col-lg-6">
         <div class="app-panel account-card">
           <i class="bi bi-envelope" aria-hidden="true"></i>
-          <div><h3>E-mail</h3><p class="text-break">{{ user.email }}</p></div>
-          <a class="btn btn-outline-primary" href="{% url 'email_change' %}">Trocar e-mail</a>
+          <div><h3>{% translate "E-mail" %}</h3><p class="text-break">{{ user.email }}</p></div>
+          <a class="btn btn-outline-primary" href="{% url 'email_change' %}">{% translate "Trocar e-mail" %}</a>
         </div>
       </div>
       {% if not user.student_profile %}
         <div class="col-lg-6">
           <div class="app-panel account-card">
             <i class="bi bi-person-arms-up" aria-hidden="true"></i>
-            <div><h3>Área de aluno</h3><p>Você usa esta mesma conta.</p></div>
-            <a class="btn btn-outline-primary" href="{% url 'teacher_link_choice' %}">Quero ser aluno de um professor</a>
+            <div><h3>{% translate "Área de aluno" %}</h3><p>{% translate "Você usa esta mesma conta." %}</p></div>
+            <a class="btn btn-outline-primary" href="{% url 'teacher_link_choice' %}">{% translate "Quero ser aluno de um professor" %}</a>
           </div>
         </div>
       {% endif %}
@@ -59,6 +59,7 @@
 {% endblock %}
 
 {% block scripts %}
+  <script src="{% url 'javascript-catalog' %}"></script>
   <script src="{% static 'js/photo-field.js' %}"></script>
   <script src="{% static 'js/input-mask.js' %}"></script>
   <script src="{% static 'js/zip-lookup.js' %}"></script>

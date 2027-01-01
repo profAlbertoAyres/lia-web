@@ -1,14 +1,14 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}Aparência{% endblock %}
+{% block title %}{% translate "Aparência" %}{% endblock %}
 
 {% block content %}
-  <h1 class="h3 fw-bold mb-3">Aparência</h1>
+  <h1 class="h3 fw-bold mb-3">{% translate "Aparência" %}</h1>
   <div class="row g-3">
     <div class="col-lg-5 order-lg-2">
       <div class="theme-preview-box">
-        <h2 class="h6 fw-bold">Prévia</h2>
+        <h2 class="h6 fw-bold">{% translate "Prévia" %}</h2>
         <div class="theme-preview" id="theme-preview" aria-hidden="true">
           <div class="theme-preview-logo">
             <img id="preview-logo" {% if saved_logo %}src="{{ saved_logo.url }}"{% else %}hidden{% endif %} alt="">
@@ -17,12 +17,12 @@
           <img class="theme-preview-cover" id="preview-cover" src="{% if saved_cover %}{{ saved_cover.url }}{% else %}{% static 'img/training.jpg' %}{% endif %}" data-default="{% static 'img/training.jpg' %}" alt="">
           <div class="theme-preview-card">
             <strong class="d-block">{{ user.name }}</strong>
-            <span class="d-block mb-2">Texto dentro do cartão.</span>
-            <span class="theme-preview-tag">Modalidade</span>
-            <span class="theme-preview-link">Link ou preço</span>
+            <span class="d-block mb-2">{% translate "Texto dentro do cartão." %}</span>
+            <span class="theme-preview-tag">{% translate "Modalidade" %}</span>
+            <span class="theme-preview-link">{% translate "Link ou preço" %}</span>
           </div>
-          <p class="mb-2">Texto no fundo da página.</p>
-          <span class="theme-preview-button">Quero treinar</span>
+          <p class="mb-2">{% translate "Texto no fundo da página." %}</p>
+          <span class="theme-preview-button">{% translate "Quero treinar" %}</span>
         </div>
       </div>
     </div>
@@ -30,9 +30,9 @@
       <form class="app-panel" method="post" enctype="multipart/form-data" id="theme-form" data-min-contrast="{{ min_contrast|stringformat:'.1f' }}" data-max-bytes="{{ form.MAX_IMAGE_BYTES|stringformat:'d' }}">
         {% csrf_token %}
         {% bootstrap_form_errors form type='non_fields' %}
-        <h2 class="h5 fw-bold">Cores</h2>
+        <h2 class="h5 fw-bold">{% translate "Cores" %}</h2>
         <div id="theme-palettes" hidden>
-          <p class="mb-2">Comece por uma paleta e mude o que quiser.</p>
+          <p class="mb-2">{% translate "Comece por uma paleta e mude o que quiser." %}</p>
           <div class="theme-palettes mb-3">
             {% for name, colors in palettes %}
               <button class="btn btn-outline-primary" type="button" data-palette="{{ colors|join:' ' }}"><span class="theme-swatch" style="background-color: {{ colors.3 }}"></span><span class="theme-swatch" style="background-color: {{ colors.4 }}"></span>{{ name }}</button>
@@ -53,7 +53,7 @@
             <li data-pair="{{ letter }} {{ back }}"><i class="bi" aria-hidden="true"></i><span>{{ label }}: <span data-result></span></span></li>
           {% endfor %}
         </ul>
-        <button class="btn btn-outline-primary mb-3" type="button" id="theme-fix" hidden><i class="bi bi-magic me-2" aria-hidden="true"></i>Ajustar para mim</button>
+        <button class="btn btn-outline-primary mb-3" type="button" id="theme-fix" hidden><i class="bi bi-magic me-2" aria-hidden="true"></i>{% translate "Ajustar para mim" %}</button>
 
         {% for field, saved, hint in form.image_fields %}
           <h2 class="row-title">{{ field.label }}</h2>
@@ -65,17 +65,17 @@
           {% if saved %}
             <div class="form-check mt-2">
               <input class="form-check-input" type="checkbox" name="{{ field.html_name }}-clear" id="{{ field.html_name }}-clear_id">
-              <label class="form-check-label" for="{{ field.html_name }}-clear_id">Remover a imagem atual</label>
+              <label class="form-check-label" for="{{ field.html_name }}-clear_id">{% translate "Remover a imagem atual" %}</label>
             </div>
           {% endif %}
         {% endfor %}
         <div class="form-actions mt-4">
-          <button class="btn btn-primary" type="submit">Salvar</button>
-          <a class="btn btn-outline-danger" href="{% url 'my_page' %}">Cancelar</a>
+          <button class="btn btn-primary" type="submit">{% translate "Salvar" %}</button>
+          <a class="btn btn-outline-danger" href="{% url 'my_page' %}">{% translate "Cancelar" %}</a>
         </div>
       </form>
     </div>
   </div>
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'js/page-theme.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% url 'javascript-catalog' %}"></script><script src="{% static 'js/page-theme.js' %}"></script>{% endblock %}

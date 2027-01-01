@@ -1,3 +1,4 @@
+{% load i18n %}
 <div class="dash-cards dash-cards-{{ cards|length }} mb-3">
   {% for card in cards %}
     <section>
@@ -12,8 +13,8 @@
           {% endfor %}
         </dl>
         <div class="dash-card-actions">
-          <a class="btn btn-sm btn-outline-primary flex-fill" href="{{ card.url }}" aria-label="Ver {{ card.title|lower }}"><i class="bi bi-eye me-1" aria-hidden="true"></i>Ver</a>
-          {% if card.new_url %}<a class="btn btn-sm btn-primary flex-fill" href="{{ card.new_url }}" aria-label="Cadastrar em {{ card.title|lower }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Cadastrar</a>{% endif %}
+          <a class="btn btn-sm btn-outline-primary flex-fill" href="{{ card.url }}" aria-label="{% blocktranslate with title=card.title|lower %}Ver {{ title }}{% endblocktranslate %}"><i class="bi bi-eye me-1" aria-hidden="true"></i>{% translate "Ver" %}</a>
+          {% if card.new_url %}<a class="btn btn-sm btn-primary flex-fill" href="{{ card.new_url }}" aria-label="{% blocktranslate with title=card.title|lower %}Cadastrar em {{ title }}{% endblocktranslate %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% translate "Cadastrar" %}</a>{% endif %}
         </div>
       </div>
     </section>

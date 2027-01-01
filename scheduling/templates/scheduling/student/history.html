@@ -1,10 +1,11 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
-{% block title %}Aulas anteriores{% endblock %}
+{% block title %}{% translate "Aulas anteriores" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'my_schedule' %}">Voltar para a agenda</a>
-  <h1 class="h3 fw-bold mb-3">Aulas anteriores</h1>
+  <a class="app-link" href="{% url 'my_schedule' %}">{% translate "Voltar para a agenda" %}</a>
+  <h1 class="h3 fw-bold mb-3">{% translate "Aulas anteriores" %}</h1>
   {% if lessons %}
     <div class="list-group mb-3">
       {% for lesson in lessons %}
@@ -13,6 +14,6 @@
     </div>
     {% include 'includes/list_foot.html' %}
   {% else %}
-    <p>Nenhuma aula anterior.</p>
+    <p>{% translate "Nenhuma aula anterior." %}</p>
   {% endif %}
 {% endblock %}

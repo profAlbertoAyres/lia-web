@@ -1,11 +1,11 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load django_bootstrap5 i18n static %}
 
-{% block title %}{% if object %}Editar plano{% else %}Novo plano{% endif %}{% endblock %}
+{% block title %}{% if object %}{% translate "Editar plano" %}{% else %}{% translate "Novo plano" %}{% endif %}{% endblock %}
 
 {% block content %}
   <div class="app-panel page-form">
-    <h1 class="h3 fw-bold mb-3">{% if object %}Editar plano{% else %}Novo plano{% endif %}</h1>
+    <h1 class="h3 fw-bold mb-3">{% if object %}{% translate "Editar plano" %}{% else %}{% translate "Novo plano" %}{% endif %}</h1>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
@@ -17,8 +17,8 @@
       </div>
       {% bootstrap_field form.included placeholder='' %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Salvar plano</button>
-        <a class="btn btn-outline-danger" href="{% url 'my_page_plans' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{% translate "Salvar plano" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page_plans' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

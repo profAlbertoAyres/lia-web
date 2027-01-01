@@ -1,5 +1,5 @@
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 i18n %}
 <div class="list-foot">
-  {% if paginator.count %}<p class="d-none d-lg-block">{{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ paginator.count }}</p>{% endif %}
+  {% if paginator.count %}<p class="d-none d-lg-block">{% blocktranslate with start_index=page_obj.start_index end_index=page_obj.end_index value=paginator.count %}{{ start_index }} a {{ end_index }} de {{ value }}{% endblocktranslate %}</p>{% endif %}
   {% if is_paginated %}{% bootstrap_pagination page_obj extra=page_extra %}{% endif %}
 </div>

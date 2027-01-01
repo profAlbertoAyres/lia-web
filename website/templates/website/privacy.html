@@ -1,28 +1,29 @@
 {% extends 'website/legal.html' %}
+{% load i18n %}
 
-{% block title %}Aviso de privacidade{% endblock %}
-{% block heading %}Aviso de privacidade{% endblock %}
+{% block title %}{% translate "Aviso de privacidade" %}{% endblock %}
+{% block heading %}{% translate "Aviso de privacidade" %}{% endblock %}
 
 {% block text %}
-  <h2>Responsável pelos dados</h2>
-  <p>Empresa Exemplo Ltda., CNPJ 00.000.000/0000-00. Contato para assuntos de privacidade: privacidade@example.com.</p>
-  <h2>Dados que pedimos</h2>
+  <h2>{% translate "Responsável pelos dados" %}</h2>
+  <p>{% translate "Empresa Exemplo Ltda., CNPJ 00.000.000/0000-00. Contato para assuntos de privacidade: privacidade@example.com." %}</p>
+  <h2>{% translate "Dados que pedimos" %}</h2>
   <ul>
-    <li><strong>Professor:</strong> nome, e-mail, telefone, CREF e endereço da página. Foto, apresentação, modalidades e redes sociais são opcionais.</li>
-    <li><strong>Aluno:</strong> nome, e-mail, telefone, data de nascimento e modalidade desejada.</li>
+    <li>{% blocktranslate %}<strong>Professor:</strong> nome, e-mail, telefone, CREF e endereço da página. Foto, apresentação, modalidades e redes sociais são opcionais.{% endblocktranslate %}</li>
+    <li>{% blocktranslate %}<strong>Aluno:</strong> nome, e-mail, telefone, data de nascimento e modalidade desejada.{% endblocktranslate %}</li>
   </ul>
-  <h2>Para que usamos</h2>
-  <p>Para criar e proteger a conta, ligar o aluno ao professor escolhido, enviar avisos por e-mail e fazer o sistema funcionar.</p>
-  <h2>Quem vê os dados</h2>
+  <h2>{% translate "Para que usamos" %}</h2>
+  <p>{% translate "Para criar e proteger a conta, ligar o aluno ao professor escolhido, enviar avisos por e-mail e fazer o sistema funcionar." %}</p>
+  <h2>{% translate "Quem vê os dados" %}</h2>
   <ul>
-    <li>O professor vê os dados dos próprios alunos, e não os de outros professores.</li>
-    <li>Na página pública do professor aparecem nome, foto, apresentação, modalidades e redes sociais.</li>
-    <li>A administração do Lia vê os dados de cadastro dos professores e só a quantidade de alunos de cada um.</li>
+    <li>{% translate "O professor vê os dados dos próprios alunos, e não os de outros professores." %}</li>
+    <li>{% translate "Na página pública do professor aparecem nome, foto, apresentação, modalidades e redes sociais." %}</li>
+    <li>{% translate "A administração do Lia vê os dados de cadastro dos professores e só a quantidade de alunos de cada um." %}</li>
   </ul>
-  <h2>Cookies e serviços externos</h2>
-  <p>Usamos os cookies necessários para manter a pessoa conectada e proteger os formulários. Letras, ícones e estilos são carregados do serviço jsDelivr, que recebe o endereço IP de quem visita o site.</p>
-  <h2>Seus direitos</h2>
-  <p>Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir para confirmar, acessar, corrigir ou excluir seus dados, nos limites da lei. Escreva para o contato de privacidade acima.</p>
-  <h2>Mudanças neste aviso</h2>
-  <p>Este aviso será atualizado quando o sistema passar a tratar novos dados, como avaliações físicas e fotos de evolução.</p>
+  <h2>{% translate "Cookies e serviços externos" %}</h2>
+  <p>{% translate "Usamos os cookies necessários para manter a pessoa conectada e proteger os formulários. Letras, ícones e estilos são carregados do serviço jsDelivr, que recebe o endereço IP de quem visita o site." %}</p>
+  <h2>{% translate "Seus direitos" %}</h2>
+  <p>{% translate "Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir para confirmar, acessar, corrigir ou excluir seus dados, nos limites da lei. Escreva para o contato de privacidade acima." %}</p>
+  <h2>{% translate "Mudanças neste aviso" %}</h2>
+  <p>{% translate "Este aviso será atualizado quando o sistema passar a tratar novos dados, como avaliações físicas e fotos de evolução." %}</p>
 {% endblock %}

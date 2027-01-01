@@ -1,12 +1,12 @@
-{% autoescape off %}Olá, {{ user.name }}.
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.name %}Olá, {{ name }}.{% endblocktranslate %}
 
-{{ teacher }} {% if link.requested_by == 'teacher' %}cadastrou você como aluno{% else %}aprovou o seu pedido{% endif %} no Lia Movimento.
+{% if link.requested_by == 'teacher' %}{% blocktranslate %}{{ teacher }} cadastrou você como aluno no Lia Movimento.{% endblocktranslate %}{% else %}{% blocktranslate %}{{ teacher }} aprovou o seu pedido no Lia Movimento.{% endblocktranslate %}{% endif %}
 
-{% if has_password %}Entre com o seu e-mail e a sua senha:{% else %}Crie sua senha para começar a usar:{% endif %}
+{% if has_password %}{% translate "Entre com o seu e-mail e a sua senha:" %}{% else %}{% translate "Crie sua senha para começar a usar:" %}{% endif %}
 
 {{ url }}
 {% if not has_password %}
-Se o link tiver vencido, peça um novo ao seu professor.
+{% translate "Se o link tiver vencido, peça um novo ao seu professor." %}
 {% endif %}
 Lia Movimento
 {% endautoescape %}

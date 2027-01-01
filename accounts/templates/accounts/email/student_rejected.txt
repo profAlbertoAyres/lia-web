@@ -1,8 +1,8 @@
-{% autoescape off %}Olá, {{ user.name }}.
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.name %}Olá, {{ name }}.{% endblocktranslate %}
 
-{{ teacher }} não aprovou o seu pedido no Lia Movimento.
+{% blocktranslate %}{{ teacher }} não aprovou o seu pedido no Lia Movimento.{% endblocktranslate %}
 
-Motivo: {{ reason }}
+{% blocktranslate %}Motivo: {{ reason }}{% endblocktranslate %}
 
 Lia Movimento
 {% endautoescape %}

@@ -1,4 +1,5 @@
 {% extends 'base_app.html' %}
+{% load i18n %}
 
 {% block title %}{{ title }}{% endblock %}
 
@@ -6,12 +7,12 @@
   <div class="app-form app-panel">
     <h1 class="h3 fw-bold mb-3">{{ title }}</h1>
     <p class="text-break">{{ item }}</p>
-    <p>O histórico do que o aluno já executou continua guardado. Esta ação não pode ser desfeita.</p>
+    <p>{% translate "O histórico do que o aluno já executou continua guardado. Esta ação não pode ser desfeita." %}</p>
     <form method="post">
       {% csrf_token %}
       <div class="form-actions">
         <button class="btn btn-danger" type="submit">{{ title }}</button>
-        <a class="btn btn-outline-primary" href="{{ cancel_url }}">Cancelar</a>
+        <a class="btn btn-outline-primary" href="{{ cancel_url }}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

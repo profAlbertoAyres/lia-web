@@ -1,14 +1,15 @@
+{% load i18n %}
 {% include 'includes/dash_cards.html' with cards=teacher_summary.cards %}
 <div class="row g-3">
   <section class="col-xl-8">
     <div class="dash-card">
       <div class="dash-card-head">
-        <h2>Pedidos de alunos</h2>
-        {% if requests %}<a class="btn btn-sm btn-primary" href="{% url 'students' %}">Responder pedidos</a>{% endif %}
+        <h2>{% translate "Pedidos de alunos" %}</h2>
+        {% if requests %}<a class="btn btn-sm btn-primary" href="{% url 'students' %}">{% translate "Responder pedidos" %}</a>{% endif %}
       </div>
       {% if requests %}
         <table class="table dash-table">
-          <thead><tr><th scope="col">Aluno</th><th scope="col">Modalidade e atendimento</th><th scope="col">Telefone</th></tr></thead>
+          <thead><tr><th scope="col">{% translate "Aluno" %}</th><th scope="col">{% translate "Modalidade e atendimento" %}</th><th scope="col">{% translate "Telefone" %}</th></tr></thead>
           <tbody>
             {% for link in requests %}
               <tr>
@@ -20,28 +21,28 @@
           </tbody>
         </table>
       {% else %}
-        <div class="dash-empty"><i class="bi bi-check2-circle" aria-hidden="true"></i><p>Nenhum pedido aguardando resposta.</p></div>
+        <div class="dash-empty"><i class="bi bi-check2-circle" aria-hidden="true"></i><p>{% translate "Nenhum pedido aguardando resposta." %}</p></div>
       {% endif %}
     </div>
   </section>
   <section class="col-xl-4">
     <div class="dash-card">
-      <div class="dash-card-head"><h2>Aulas de hoje</h2></div>
+      <div class="dash-card-head"><h2>{% translate "Aulas de hoje" %}</h2></div>
       {% if lessons_today %}
         <table class="table dash-table">
           <tbody>{% for lesson in lessons_today %}<tr><td class="fw-semibold">{{ lesson.starts_at|date:'H:i' }}</td><td><a class="fw-semibold text-break" href="{% url 'lesson_detail' lesson.pk %}">{{ lesson.link.student }}</a></td></tr>{% endfor %}</tbody>
         </table>
       {% else %}
-        <div class="dash-empty"><i class="bi bi-calendar-week" aria-hidden="true"></i><p>Nenhuma aula marcada para hoje.</p></div>
+        <div class="dash-empty"><i class="bi bi-calendar-week" aria-hidden="true"></i><p>{% translate "Nenhuma aula marcada para hoje." %}</p></div>
       {% endif %}
     </div>
   </section>
   <section class="col-xl-8">
     <div class="dash-card">
-      <div class="dash-card-head"><h2>Treinos que vencem primeiro</h2></div>
+      <div class="dash-card-head"><h2>{% translate "Treinos que vencem primeiro" %}</h2></div>
       {% if teacher_summary.next_to_end %}
         <table class="table dash-table">
-          <thead><tr><th scope="col">Aluno</th><th scope="col">Treino</th><th scope="col">Vence em</th></tr></thead>
+          <thead><tr><th scope="col">{% translate "Aluno" %}</th><th scope="col">{% translate "Treino" %}</th><th scope="col">{% translate "Vence em" %}</th></tr></thead>
           <tbody>
             {% for workout in teacher_summary.next_to_end %}
               <tr>
@@ -53,19 +54,19 @@
           </tbody>
         </table>
       {% else %}
-        <div class="dash-empty"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><p>Nenhum treino ativo.</p></div>
+        <div class="dash-empty"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><p>{% translate "Nenhum treino ativo." %}</p></div>
       {% endif %}
     </div>
   </section>
   <section class="col-xl-4">
     <div class="dash-card">
-      <div class="dash-card-head"><h2>Mensalidades em atraso</h2></div>
+      <div class="dash-card-head"><h2>{% translate "Mensalidades em atraso" %}</h2></div>
       {% if overdue_charges %}
         <table class="table dash-table">
           <tbody>{% for charge in overdue_charges %}<tr><td><a class="fw-semibold text-break" href="{% url 'student_billing' charge.link_id %}">{{ charge.link.student }}</a></td><td>{{ charge.due_date|date:'d/m' }}</td><td class="text-end text-nowrap">R$ {{ charge.amount }}</td></tr>{% endfor %}</tbody>
         </table>
       {% else %}
-        <div class="dash-empty"><i class="bi bi-cash-coin" aria-hidden="true"></i><p>Nenhuma mensalidade em atraso.</p></div>
+        <div class="dash-empty"><i class="bi bi-cash-coin" aria-hidden="true"></i><p>{% translate "Nenhuma mensalidade em atraso." %}</p></div>
       {% endif %}
     </div>
   </section>

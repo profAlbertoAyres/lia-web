@@ -15,13 +15,13 @@
     document.body.append(alert);
   };
 
-  const noConnection = () => showError('Sem resposta do sistema. Confira sua internet e tente de novo.');
+  const noConnection = () => showError(gettext('Sem resposta do sistema. Confira sua internet e tente de novo.'));
 
   document.addEventListener('htmx:beforeRequest', clearError);
   document.addEventListener('htmx:sendError', noConnection);
   document.addEventListener('htmx:timeout', noConnection);
   document.addEventListener('htmx:responseError', () => {
-    showError('Não foi possível concluir. Atualize a página e tente de novo.');
+    showError(gettext('Não foi possível concluir. Atualize a página e tente de novo.'));
   });
 
   // Com a sessão encerrada, a resposta é a tela de login: recarrega a página.
