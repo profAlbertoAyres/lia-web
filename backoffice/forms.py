@@ -28,7 +28,7 @@ class TeacherCreateForm(TeacherSignupForm):
 
 
 class TeacherUpdateForm(forms.ModelForm):
-    """O e-mail só pode ser corrigido enquanto não há senha criada."""
+    """O e-mail só pode ser corrigido enquanto ele não pode entrar."""
 
     name = User._meta.get_field('name').formfield()
     email = User._meta.get_field('email').formfield(
@@ -50,8 +50,8 @@ class TeacherUpdateForm(forms.ModelForm):
             'email': user.email,
             'phone': user.phone,
         }
-        # Depois da senha criada, só o próprio professor troca o e-mail.
-        if user.has_usable_password():
+        # Depois que ele já pode entrar, só o próprio professor troca o e-mail.
+        if user.has_access:
             del self.fields['email']
         elif self.instance.is_awaiting_email:
             self.fields['email'].help_text = gettext(

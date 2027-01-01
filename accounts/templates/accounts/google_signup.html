@@ -1,0 +1,18 @@
+{% extends 'base_access.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Complete seu cadastro" %}{% endblock %}
+{% block heading %}{% translate "Complete seu cadastro" %}{% endblock %}
+
+{% block content %}
+  <p class="text-break">{% blocktranslate with email=google.email %}Ainda não há conta com <strong>{{ email }}</strong>. Como você vai usar o Lia?{% endblocktranslate %}</p>
+  <div class="row g-2">
+    <div class="col">
+      <a class="btn btn-primary w-100 px-1 text-nowrap" href="{% url 'student_register' %}"><i class="bi bi-person me-1" aria-hidden="true"></i> {% translate "Sou aluno" %}</a>
+    </div>
+    <div class="col">
+      <a class="btn btn-primary w-100 px-1 text-nowrap" href="{% url 'teacher_signup' %}"><i class="bi bi-clipboard2-pulse me-1" aria-hidden="true"></i> {% translate "Sou professor" %}</a>
+    </div>
+  </div>
+  <a class="btn btn-outline-primary w-100 mt-2" href="{% url 'login' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para o login" %}</a>
+{% endblock %}

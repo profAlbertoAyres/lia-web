@@ -2,9 +2,11 @@
 
 {% blocktranslate %}{{ teacher }} convidou você para ser aluno no Lia Movimento.{% endblocktranslate %}
 
-{% if has_password %}{% translate "Entre com o seu e-mail e a sua senha para aceitar ou recusar:" %}{% else %}{% translate "Crie sua senha para aceitar ou recusar:" %}{% endif %}
+{% if has_password %}{% translate "Entre com o seu e-mail e a sua senha para aceitar ou recusar:" %}{% elif has_access %}{% translate "Entre com o Google para aceitar ou recusar:" %}{% else %}{% translate "Crie sua senha para aceitar ou recusar:" %}{% endif %}
 
 {{ url }}
-
+{% if not has_access and google_enabled %}
+{% translate "Se preferir, entre com o Google, usando este e-mail." %}
+{% endif %}
 Lia Movimento
 {% endautoescape %}

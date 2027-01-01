@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=user.name %}Olá, {{ name }}.{% endblocktranslate %}
+
+{% blocktranslate with email=user.email %}Sua conta no Lia Movimento foi ligada à conta Google {{ email }}. Agora você também pode entrar com ela.{% endblocktranslate %}
+
+{% translate "Se não foi você, fale com a gente." %}
+
+Lia Movimento
+{% endautoescape %}

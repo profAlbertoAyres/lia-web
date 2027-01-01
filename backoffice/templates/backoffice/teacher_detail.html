@@ -22,7 +22,7 @@
       <div><dt>{% translate "Endereço" %}</dt><dd>{% if teacher.address_display %}{{ teacher.address_display }}{% if teacher.zip_code %} - {% blocktranslate with zip_code=teacher.zip_code_display %}CEP {{ zip_code }}{% endblocktranslate %}{% endif %}{% else %}{% translate "Não informado" %}{% endif %}</dd></div>
       {% if teacher.is_approved %}
         <div><dt>{% translate "Alunos" %}</dt><dd>{{ teacher.student_count }}</dd></div>
-        <div><dt>{% translate "Senha" %}</dt><dd>{% if teacher.user.has_usable_password %}{% translate "Criada" %}{% else %}{% translate "Ainda não criada" %}{% endif %}</dd></div>
+        <div><dt>{% translate "Senha" %}</dt><dd>{% if teacher.user.has_usable_password %}{% translate "Criada" %}{% elif teacher.user.has_access %}{% translate "Entra com o Google" %}{% else %}{% translate "Ainda não criada" %}{% endif %}</dd></div>
       {% endif %}
     </dl>
   </div>
@@ -38,7 +38,7 @@
           {% csrf_token %}
           <button class="btn btn-primary" type="submit">{% translate "Aprovar professor" %}</button>
         </form>
-      {% elif not teacher.user.has_usable_password %}
+      {% elif not teacher.user.has_access %}
         <form method="post" action="{% url 'backoffice:teacher_resend_link' teacher.pk %}">
           {% csrf_token %}
           <button class="btn btn-primary" type="submit">{% translate "Reenviar link de senha" %}</button>

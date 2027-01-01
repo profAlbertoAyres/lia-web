@@ -37,7 +37,10 @@ urlpatterns = [
     path('', include('notifications.urls')),
     path(
         'accounts/login/',
-        LoginView.as_view(authentication_form=LoginForm),
+        LoginView.as_view(
+            authentication_form=LoginForm,
+            extra_context={'google_enabled': bool(settings.GOOGLE_CLIENT_ID)},
+        ),
         name='login',
     ),
     path('accounts/', include('django.contrib.auth.urls')),

@@ -5,8 +5,13 @@
 {% block heading %}{% translate "Cadastro de aluno" %}{% endblock %}
 
 {% block content %}
-  <p>{% translate "Envie seus dados. Depois, são dois passos:" %}</p>
-  {% include 'accounts/includes/signup_steps.html' with is_student=True %}
+  {% if google %}
+    <p>{% translate "O Google já confirmou o seu e-mail. Complete os dados para entrar." %}</p>
+    <a class="btn btn-outline-primary w-100 mb-3" href="?without-google">{% translate "Cadastrar sem o Google" %}</a>
+  {% else %}
+    <p>{% translate "Envie seus dados. Depois, são dois passos:" %}</p>
+    {% include 'accounts/includes/signup_steps.html' with is_student=True %}
+  {% endif %}
   <form method="post">
     {% csrf_token %}
     {% bootstrap_form_errors form type='non_fields' %}

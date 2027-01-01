@@ -3,8 +3,12 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.views import PasswordResetConfirmView
+from django.contrib.auth.views import (
+    PasswordChangeView,
+    PasswordResetConfirmView,
+)
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
 from django.db.models import Prefetch
@@ -55,6 +59,7 @@ from .forms import (
     TeacherPublicSignupForm,
     TeacherRequestForm,
 )
+from .google import GoogleSignupMixin
 from .models import (
     ApprovalStatus,
     LinkStatus,
@@ -71,6 +76,7 @@ from .services import (
     change_email,
     confirm_student,
     confirm_teacher_email,
+    confirm_with_google,
     delete_unconfirmed_signups,
     end_link,
     get_teacher_to_confirm,
@@ -189,7 +195,9 @@ class FieldCheckMixin:
         )
 
 
-class TeacherSignupView(SignupCleanupMixin, FieldCheckMixin, CreateView):
+class TeacherSignupView(
+    SignupCleanupMixin, FieldCheckMixin, GoogleSignupMixin, CreateView
+):
     """Link geral de cadastro do professor."""
 
     form_class = TeacherPublicSignupForm
@@ -210,6 +218,10 @@ class TeacherSignupView(SignupCleanupMixin, FieldCheckMixin, CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        if self.google:
+            confirm_teacher_email(self.object.teacher_profile)
+            self.forget_google()
+            return redirect('teacher_email_confirmed')
         send_email_confirmation(self.object.teacher_profile, self.request)
         self.request.session[TeacherFlow.session_key] = self.object.pk
         return response
@@ -369,7 +381,9 @@ class StudentResendView(StudentFlow, SignupResendView):
     pass
 
 
-class StudentRegisterView(SignupCleanupMixin, FieldCheckMixin, CreateView):
+class StudentRegisterView(
+    SignupCleanupMixin, FieldCheckMixin, GoogleSignupMixin, CreateView
+):
     """Cadastro do aluno por conta própria, sem escolher professor."""
 
     form_class = StudentRegisterForm
@@ -383,6 +397,11 @@ class StudentRegisterView(SignupCleanupMixin, FieldCheckMixin, CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        if self.google:
+            confirm_with_google(self.object, self.google['id'])
+            self.forget_google()
+            login(self.request, self.object)
+            return redirect('student_welcome')
         send_student_signup_link(self.object, self.request)
         self.request.session[StudentFlow.session_key] = self.object.pk
         return response
@@ -489,7 +508,28 @@ class AccountEditView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
         return context
 
 
-class EmailChangeView(LoginRequiredMixin, FormView):
+class CurrentPasswordMixin(LoginRequiredMixin):
+    """A tela pede a senha atual: quem só usa o Google cria uma antes."""
+
+    def dispatch(self, request, *args, **kwargs):
+        user = request.user
+        if user.is_authenticated and not user.has_usable_password():
+            messages.info(
+                request,
+                gettext(
+                    'Você entra com o Google e ainda não tem senha. '
+                    'Peça o link para criar uma e depois volte aqui.'
+                ),
+            )
+            return redirect('password_reset')
+        return super().dispatch(request, *args, **kwargs)
+
+
+class AccountPasswordChangeView(CurrentPasswordMixin, PasswordChangeView):
+    pass
+
+
+class EmailChangeView(CurrentPasswordMixin, FormView):
     form_class = EmailChangeForm
     template_name = 'accounts/email_change.html'
     success_url = reverse_lazy('dashboard')
@@ -1012,8 +1052,8 @@ class StudentResendLinkView(StudentLinkMixin, View):
 
     def post(self, request, pk):
         link = self.get_link(status=LinkStatus.APPROVED)
-        if link.student.user.has_usable_password():
-            messages.info(request, gettext('Este aluno já criou a senha.'))
+        if link.student.user.has_access:
+            messages.info(request, gettext('Este aluno já tem acesso.'))
         else:
             send_student_approved_email(link, request)
             messages.success(request, gettext('Link enviado novamente.'))

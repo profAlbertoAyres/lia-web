@@ -273,8 +273,8 @@ class TeacherResendLinkView(PermissionRequiredMixin, View):
                 request,
                 gettext('Link de confirmação enviado novamente.'),
             )
-        elif teacher.user.has_usable_password():
-            messages.info(request, gettext('Este professor já criou a senha.'))
+        elif teacher.user.has_access:
+            messages.info(request, gettext('Este professor já tem acesso.'))
         else:
             send_teacher_approved_email(teacher, request)
             messages.success(request, gettext('Link enviado novamente.'))

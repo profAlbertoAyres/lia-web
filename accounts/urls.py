@@ -1,7 +1,9 @@
+from django.contrib.auth.views import PasswordResetView
 from django.urls import path
 from django.views.generic import TemplateView
 
-from . import page_views, views
+from . import google, page_views, views
+from .forms import PasswordRecoveryForm
 
 urlpatterns = [
     path('dashboard/', views.DashboardView.as_view(), name='dashboard'),
@@ -122,6 +124,32 @@ urlpatterns = [
         'accounts/create-password/<uidb64>/<token>/',
         views.PasswordCreateView.as_view(),
         name='password_create',
+    ),
+    # As duas a seguir valem no lugar das do Django.
+    path(
+        'accounts/password_change/',
+        views.AccountPasswordChangeView.as_view(),
+        name='password_change',
+    ),
+    path(
+        'accounts/password_reset/',
+        PasswordResetView.as_view(form_class=PasswordRecoveryForm),
+        name='password_reset',
+    ),
+    path(
+        'accounts/google/',
+        google.GoogleLoginView.as_view(),
+        name='google_login',
+    ),
+    path(
+        'accounts/google/callback/',
+        google.GoogleCallbackView.as_view(),
+        name='google_callback',
+    ),
+    path(
+        'accounts/google/signup/',
+        google.GoogleSignupView.as_view(),
+        name='google_signup',
     ),
     path('account/', views.AccountEditView.as_view(), name='account_edit'),
     path(

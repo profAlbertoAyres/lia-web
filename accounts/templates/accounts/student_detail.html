@@ -28,7 +28,7 @@
           <div><dt>{% translate "E-mail" %}</dt><dd>{{ student.user.email }}</dd></div>
           {% if link.status == 'approved' %}
             <div><dt>{% translate "Duração da aula" %}</dt><dd>{% blocktranslate %}{{ lesson_minutes }} minutos{% endblocktranslate %} <a class="btn btn-sm btn-outline-primary ms-2" href="{% url 'student_duration' link.pk %}">{% translate "Mudar" %}</a></dd></div>
-            <div><dt>{% translate "Senha" %}</dt><dd>{% if student.user.has_usable_password %}{% translate "Criada" %}{% else %}{% translate "Ainda não criada" %}{% endif %}</dd></div>
+            <div><dt>{% translate "Senha" %}</dt><dd>{% if student.user.has_usable_password %}{% translate "Criada" %}{% elif student.user.has_access %}{% translate "Entra com o Google" %}{% else %}{% translate "Ainda não criada" %}{% endif %}</dd></div>
           {% endif %}
         </dl>
       {% endwith %}
@@ -44,7 +44,7 @@
         <button class="btn btn-primary" type="submit">{% translate "Aprovar aluno" %}</button>
       </form>
       {% if link.status == 'pending' %}<a class="btn btn-outline-danger" href="{% url 'student_reject' link.pk %}">{% translate "Recusar" %}</a>{% endif %}
-    {% elif link.status == 'approved' and not link.student.user.has_usable_password %}
+    {% elif link.status == 'approved' and not link.student.user.has_access %}
       <form method="post" action="{% url 'student_resend_link' link.pk %}">
         {% csrf_token %}
         <button class="btn btn-primary" type="submit">{% translate "Reenviar link de senha" %}</button>

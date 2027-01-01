@@ -2,10 +2,12 @@
 
 {% translate "Seu cadastro de professor no Lia Movimento foi aprovado." %}
 
-{% if has_password %}{% translate "Entre com o seu e-mail e a sua senha:" %}{% else %}{% translate "Crie sua senha para começar a usar:" %}{% endif %}
+{% if has_password %}{% translate "Entre com o seu e-mail e a sua senha:" %}{% elif has_access %}{% translate "Entre com o Google:" %}{% else %}{% translate "Crie sua senha para começar a usar:" %}{% endif %}
 
 {{ url }}
-{% if not has_password %}
+{% if not has_access and google_enabled %}
+{% translate "Se preferir, entre com o Google, usando este e-mail." %}
+{% endif %}{% if not has_access %}
 {% translate "Se o link tiver vencido, peça um novo ao responsável pela plataforma." %}
 {% endif %}
 Lia Movimento

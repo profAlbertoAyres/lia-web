@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -29,6 +29,16 @@ class LoginForm(AuthenticationForm):
         **AuthenticationForm.error_messages,
         'invalid_login': _('E-mail ou senha incorretos.'),
     }
+
+
+class PasswordRecoveryForm(PasswordResetForm):
+    """Atende também quem só entra com o Google e quer criar uma senha."""
+
+    def get_users(self, email):
+        users = User.objects.filter(
+            email=User.objects.normalize_email(email), is_active=True
+        )
+        return (user for user in users if user.has_access)
 
 
 def student_link_field():

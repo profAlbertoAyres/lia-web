@@ -84,6 +84,7 @@ def get_unconfirmed_students():
     return User.objects.filter(
         is_active=False,
         password__startswith=UNUSABLE_PASSWORD_PREFIX,
+        google_id=None,
         student_profile__isnull=False,
         student_profile__teacher_links__isnull=True,
         teacher_profile__isnull=True,
@@ -112,6 +113,27 @@ def confirm_student(user):
     user.groups.add(Group.objects.get(name=Role.STUDENT))
 
 
+def link_google(user, google_id):
+    user.google_id = google_id
+    user.save(update_fields=['google_id'])
+
+
+@transaction.atomic
+def confirm_with_google(user, google_id):
+    """Aluno com o e-mail confirmado pelo Google: entra sem criar senha."""
+    confirm_student(user)
+    link_google(user, google_id)
+
+
+def send_google_linked_email(user):
+    _send_email(
+        user,
+        gettext('Sua conta foi ligada ao Google'),
+        'accounts/email/google_linked.txt',
+        {},
+    )
+
+
 def get_teacher_to_confirm(uidb64, token):
     """Devolve o professor; `None` se o link não vale mais."""
     try:
@@ -138,7 +160,7 @@ def is_signup_only(user):
     """Ainda não virou conta: ninguém entrou nem foi convidado com ela."""
     return not (
         user.is_active
-        or user.has_usable_password()
+        or user.has_access
         or hasattr(user, 'student_profile')
     )
 
@@ -226,12 +248,12 @@ def approve_student(link, request):
 
 
 def _open_account(user):
-    """Libera quem ainda vai criar a senha.
+    """Libera quem ainda não tem como entrar.
 
-    Conta com senha e inativa foi desativada pela administração: o professor
+    Conta com senha, ou com o Google, e inativa foi desativada pela administração: o professor
     não a reativa.
     """
-    if not user.has_usable_password():
+    if not user.has_access:
         user.is_active = True
         user.save()
 
@@ -376,6 +398,8 @@ def read_email_change_token(token):
 def change_email(user, new_email):
     old_email = user.email
     user.email = new_email
+    # A conta Google era a do e-mail anterior.
+    user.google_id = None
     user.save()
     send_mail(
         gettext('O e-mail da sua conta foi trocado'),
@@ -416,9 +440,8 @@ def send_student_approved_email(link, request):
 
 
 def _access_context(user, request):
-    """Quem ainda não tem senha recebe o link para criá-la."""
-    has_password = user.has_usable_password()
-    if has_password:
+    """Quem ainda não tem como entrar recebe o link para criar a senha."""
+    if user.has_access:
         path = reverse('login')
     else:
         path = reverse(
@@ -430,7 +453,9 @@ def _access_context(user, request):
         )
     return {
         'url': request.build_absolute_uri(path),
-        'has_password': has_password,
+        'has_access': user.has_access,
+        'has_password': user.has_usable_password(),
+        'google_enabled': bool(settings.GOOGLE_CLIENT_ID),
     }
 
 

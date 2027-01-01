@@ -52,6 +52,14 @@ class User(AbstractUser):
     )
     phone = PhoneField(_('telefone'), max_length=20)
     photo = models.ImageField(_('foto'), upload_to='users/', blank=True)
+    # Código fixo da conta Google (google.py). Só em conta já liberada.
+    google_id = models.CharField(
+        _('conta Google'),
+        max_length=255,
+        unique=True,
+        null=True,
+        editable=False,
+    )
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['name', 'phone']
@@ -65,6 +73,11 @@ class User(AbstractUser):
     @property
     def phone_display(self):
         return format_phone(self.phone)
+
+    @property
+    def has_access(self):
+        """Já tem como entrar: criou a senha ou usa o Google."""
+        return self.has_usable_password() or self.google_id is not None
 
     def get_full_name(self):
         return self.name

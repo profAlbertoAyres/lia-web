@@ -17,12 +17,12 @@
   </form>
   <p><a class="d-inline-block py-3" href="{% url 'password_reset' %}">{% translate "Esqueci a senha" %}</a></p>
 
-  {# Modelo visual: o login pelas redes ainda não funciona. #}
+  {# Facebook e Apple: modelo visual, ainda não funcionam. #}
   <p class="access-divider">{% translate "ou entre com" %}</p>
   <div class="row g-2 mb-4">
-    <div class="col">
-      <button class="btn btn-provider w-100" type="button" aria-label="{% translate 'Entrar com o Google' %}"><img src="{% static 'img/google.svg' %}" alt="" width="18" height="18"> {% translate "Google" %}</button>
-    </div>
+    {% if google_enabled %}<div class="col">
+      <a class="btn btn-provider w-100" href="{% url 'google_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" aria-label="{% translate 'Entrar com o Google' %}"><img src="{% static 'img/google.svg' %}" alt="" width="18" height="18"> {% translate "Google" %}</a>
+    </div>{% endif %}
     <div class="col">
       <button class="btn btn-provider w-100" type="button" aria-label="{% translate 'Entrar com o Facebook' %}"><i class="bi bi-facebook" aria-hidden="true"></i> {% translate "Facebook" %}</button>
     </div>

@@ -7,6 +7,7 @@
   <div class="narrow-form app-panel">
     <h1 class="h3 fw-bold mb-3">{% translate "Trocar e-mail" %}</h1>
     <p>{% translate "Seu e-mail atual é" %} <strong class="text-break">{{ user.email }}</strong>. {% translate "A troca só vale depois que você clicar no link enviado ao novo e-mail." %}</p>
+    {% if user.google_id %}<p>{% translate "Com a troca, a sua conta Google deixa de estar ligada ao Lia." %}</p>{% endif %}
     <form method="post">
       {% csrf_token %}
       <div class="row gx-3">
