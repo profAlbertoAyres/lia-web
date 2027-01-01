@@ -1,9 +1,23 @@
 {% extends 'base_access.html' %}
 
-{% block title %}Cadastro recebido{% endblock %}
-{% block heading %}Cadastro recebido{% endblock %}
+{% block title %}Confira seu e-mail{% endblock %}
+{% block heading %}Confira seu e-mail{% endblock %}
 
 {% block content %}
-  <p>Vamos analisar seus dados. Você receberá a resposta por e-mail.</p>
-  <p class="mb-0">Se o cadastro for aprovado, a mensagem trará o link para criar sua senha.</p>
+  {% if email %}
+    <p>Enviamos um link para <strong class="text-break">{{ email }}</strong>. Abra para confirmar que o e-mail é seu.</p>
+  {% else %}
+    <p>Abra o link que enviamos para confirmar que o e-mail é seu.</p>
+  {% endif %}
+  <p>Só depois da confirmação vamos analisar seu cadastro. O link vale por 3 dias. Sem confirmação em 7 dias, o cadastro é apagado.</p>
+  <p>Não encontrou a mensagem? Veja também a caixa de spam.</p>
+  {% if email %}
+    <form method="post" action="{% url 'teacher_email_resend' %}">
+      {% csrf_token %}
+      <input type="hidden" name="email" value="{{ email }}">
+      <button class="btn btn-outline-primary w-100" type="submit">Reenviar link</button>
+    </form>
+  {% else %}
+    <a class="btn btn-outline-primary w-100" href="{% url 'teacher_email_resend' %}">Pedir outro link</a>
+  {% endif %}
 {% endblock %}

@@ -37,6 +37,7 @@ from workouts.reminders import get_expiring_workouts, notify_workout_ends
 from .forms import (
     AccountForm,
     EmailChangeForm,
+    EmailConfirmationResendForm,
     InviteRejectionForm,
     RejectionForm,
     StudentCreateForm,
@@ -58,17 +59,23 @@ from .services import (
     answer_invite,
     approve_student,
     change_email,
+    confirm_teacher_email,
+    delete_unconfirmed_signups,
     end_link,
+    get_teacher_to_confirm,
     invite_student,
     notify_request,
     read_email_change_token,
     reject_student,
     request_teacher,
     send_email_change_link,
+    send_email_confirmation,
     send_student_approved_email,
     suggest_subdomain,
 )
 from .summary import build_teacher_summary
+
+SIGNUP_EMAIL_SESSION_KEY = 'signup_email'
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):
@@ -132,7 +139,15 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         )
 
 
-class TeacherSignupView(CreateView):
+class SignupCleanupMixin:
+    """Antes de validar, libera e-mails e endereços não confirmados."""
+
+    def post(self, request, *args, **kwargs):
+        delete_unconfirmed_signups()
+        return super().post(request, *args, **kwargs)
+
+
+class TeacherSignupView(SignupCleanupMixin, CreateView):
     """Link geral de cadastro do professor."""
 
     form_class = TeacherSignupForm
@@ -145,8 +160,69 @@ class TeacherSignupView(CreateView):
             return redirect('teacher_request')
         return super().dispatch(request, *args, **kwargs)
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        send_email_confirmation(self.object.teacher_profile, self.request)
+        self.request.session[SIGNUP_EMAIL_SESSION_KEY] = self.object.email
+        return response
 
-class TeacherRequestView(LoginRequiredMixin, CreateView):
+
+class TeacherSignupDoneView(TemplateView):
+    template_name = 'accounts/teacher_signup_done.html'
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            email=self.request.session.get(SIGNUP_EMAIL_SESSION_KEY),
+            **kwargs,
+        )
+
+
+class EmailConfirmationResendView(FormView):
+    """Não diz se o e-mail tem cadastro, como na recuperação de senha."""
+
+    form_class = EmailConfirmationResendForm
+    template_name = 'accounts/teacher_email_resend.html'
+    success_url = reverse_lazy('teacher_signup_done')
+
+    def form_valid(self, form):
+        teacher = (
+            TeacherProfile.objects.awaiting_email()
+            .select_related('user')
+            .filter(user__email=form.cleaned_data['email'])
+            .first()
+        )
+        if teacher:
+            send_email_confirmation(teacher, self.request)
+        messages.success(
+            self.request,
+            'Se houver um cadastro aguardando confirmação com este e-mail, '
+            'o link foi enviado de novo.',
+        )
+        return super().form_valid(form)
+
+
+class TeacherEmailConfirmView(View):
+    """Abre pelo link; o e-mail só é confirmado pelo botão."""
+
+    def get(self, request, uidb64, token):
+        return self.render_page(get_teacher_to_confirm(uidb64, token))
+
+    def post(self, request, uidb64, token):
+        teacher = get_teacher_to_confirm(uidb64, token)
+        if teacher is None:
+            return self.render_page(None)
+        confirm_teacher_email(teacher)
+        return redirect('teacher_email_confirmed')
+
+    def render_page(self, teacher):
+        return render(
+            self.request,
+            'accounts/teacher_email_confirm.html',
+            {'teacher': teacher},
+        )
+
+
+class TeacherRequestView(LoginRequiredMixin, SignupCleanupMixin, CreateView):
     """Quem já tem conta pede para ser professor."""
 
     form_class = TeacherRequestForm
@@ -164,6 +240,8 @@ class TeacherRequestView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.user = self.request.user
+        # Quem já entra na conta provou o e-mail ao criar a senha.
+        form.instance.email_confirmed_at = timezone.now()
         messages.success(self.request, 'Pedido enviado para aprovação.')
         return super().form_valid(form)
 
@@ -326,7 +404,7 @@ class StudentListView(StudentLinkMixin, ListView):
         )
 
 
-class StudentCreateView(TeacherRequiredMixin, CreateView):
+class StudentCreateView(TeacherRequiredMixin, SignupCleanupMixin, CreateView):
     """Aluno novo já sai aprovado; quem já tem conta recebe um convite."""
 
     form_class = StudentCreateForm
@@ -684,7 +762,7 @@ class TeacherPageView(TenantPageMixin, DetailView):
         )
 
 
-class StudentSignupView(TenantPageMixin, CreateView):
+class StudentSignupView(TenantPageMixin, SignupCleanupMixin, CreateView):
     """Cadastro do aluno, já ligado ao professor do endereço."""
 
     form_class = StudentSignupForm

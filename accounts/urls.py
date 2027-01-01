@@ -12,8 +12,25 @@ urlpatterns = [
     ),
     path(
         'teachers/signup/done/',
-        TemplateView.as_view(template_name='accounts/teacher_signup_done.html'),
+        views.TeacherSignupDoneView.as_view(),
         name='teacher_signup_done',
+    ),
+    path(
+        'teachers/signup/resend/',
+        views.EmailConfirmationResendView.as_view(),
+        name='teacher_email_resend',
+    ),
+    path(
+        'teachers/signup/confirmed/',
+        TemplateView.as_view(
+            template_name='accounts/teacher_email_confirmed.html'
+        ),
+        name='teacher_email_confirmed',
+    ),
+    path(
+        'teachers/signup/confirm/<uidb64>/<token>/',
+        views.TeacherEmailConfirmView.as_view(),
+        name='teacher_email_confirm',
     ),
     path(
         'teachers/request/',

@@ -90,6 +90,17 @@ class ApprovalStatus(models.TextChoices):
 
 
 class TeacherProfileQuerySet(models.QuerySet):
+    def awaiting_email(self):
+        """Cadastrados pelo site que ainda não confirmaram o e-mail."""
+        return self.filter(
+            status=ApprovalStatus.PENDING, email_confirmed_at=None
+        )
+
+    def awaiting_approval(self):
+        return self.filter(
+            status=ApprovalStatus.PENDING, email_confirmed_at__isnull=False
+        )
+
     def published(self):
         """Professores com página pública aberta."""
         return self.select_related('user').filter(
@@ -140,6 +151,13 @@ class TeacherProfile(models.Model):
         default=ApprovalStatus.PENDING,
     )
     rejection_reason = models.TextField('motivo da recusa', blank=True)
+    # Vazio também em quem a administração cadastrou: esse já nasce aprovado e
+    # prova o e-mail ao criar a senha.
+    email_confirmed_at = models.DateTimeField(
+        'e-mail confirmado em', null=True, blank=True, editable=False
+    )
+
+    AWAITING_EMAIL = 'awaiting_email'
 
     objects = TeacherProfileQuerySet.as_manager()
 
@@ -161,6 +179,18 @@ class TeacherProfile(models.Model):
     @property
     def cref_display(self):
         return format_cref(self.cref)
+
+    @property
+    def is_awaiting_email(self):
+        return (
+            self.status == ApprovalStatus.PENDING
+            and self.email_confirmed_at is None
+        )
+
+    @property
+    def stage(self):
+        """Aba da administração em que o cadastro aparece."""
+        return self.AWAITING_EMAIL if self.is_awaiting_email else self.status
 
     @property
     def is_approved(self):

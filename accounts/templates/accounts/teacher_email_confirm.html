@@ -1,0 +1,17 @@
+{% extends 'base_access.html' %}
+
+{% block title %}{% if teacher %}Confirmar e-mail{% else %}Link inválido{% endif %}{% endblock %}
+{% block heading %}{% if teacher %}Confirmar e-mail{% else %}Link inválido{% endif %}{% endblock %}
+
+{% block content %}
+  {% if teacher %}
+    <p>Confirme que <strong class="text-break">{{ teacher.user.email }}</strong> é o seu e-mail.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-primary w-100" type="submit">Confirmar e-mail</button>
+    </form>
+  {% else %}
+    <p>Este link venceu ou já foi usado. Se você já confirmou, é só aguardar a resposta por e-mail.</p>
+    <a class="btn btn-primary w-100" href="{% url 'teacher_email_resend' %}">Pedir outro link</a>
+  {% endif %}
+{% endblock %}

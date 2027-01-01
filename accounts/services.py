@@ -1,13 +1,19 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib.auth.models import Group
-from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.tokens import (
+    PasswordResetTokenGenerator,
+    default_token_generator,
+)
 from django.core import signing
 from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_encode
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils.text import slugify
 
 from billing.services import update_per_lesson_charges
@@ -25,6 +31,85 @@ from .models import (
 )
 
 EMAIL_CHANGE_SALT = 'accounts.email_change'
+UNCONFIRMED_SIGNUP_DAYS = 7
+
+
+class EmailConfirmationTokenGenerator(PasswordResetTokenGenerator):
+    """Link de uso único, com o prazo de `PASSWORD_RESET_TIMEOUT`."""
+
+    # Diferente do link de senha: um não serve no lugar do outro.
+    key_salt = 'accounts.EmailConfirmationTokenGenerator'
+
+    def _make_hash_value(self, user, timestamp):
+        confirmed_at = user.teacher_profile.email_confirmed_at
+        return f'{super()._make_hash_value(user, timestamp)}{confirmed_at}'
+
+
+email_confirmation_token = EmailConfirmationTokenGenerator()
+
+
+def send_email_confirmation(teacher, request):
+    user = teacher.user
+    path = reverse(
+        'teacher_email_confirm',
+        kwargs={
+            'uidb64': urlsafe_base64_encode(force_bytes(user.pk)),
+            'token': email_confirmation_token.make_token(user),
+        },
+    )
+    _send_email(
+        user,
+        'Confirme seu e-mail no Lia Movimento',
+        'accounts/email/teacher_confirm_email.txt',
+        {'url': request.build_absolute_uri(path)},
+    )
+
+
+def get_teacher_to_confirm(uidb64, token):
+    """Devolve o professor; `None` se o link não vale mais."""
+    try:
+        user_pk = int(urlsafe_base64_decode(uidb64))
+    except ValueError:
+        return None
+    teacher = (
+        TeacherProfile.objects.awaiting_email()
+        .select_related('user')
+        .filter(user=user_pk)
+        .first()
+    )
+    if teacher and email_confirmation_token.check_token(teacher.user, token):
+        return teacher
+    return None
+
+
+def confirm_teacher_email(teacher):
+    teacher.email_confirmed_at = timezone.now()
+    teacher.save(update_fields=['email_confirmed_at'])
+
+
+@transaction.atomic
+def delete_unconfirmed_signups():
+    """Libera o e-mail e o endereço de quem não confirmou no prazo.
+
+    Sem tarefa agendada: roda nos cadastros e na lista da administração.
+    """
+    limit = timezone.now() - timedelta(days=UNCONFIRMED_SIGNUP_DAYS)
+    teachers = (
+        TeacherProfile.objects.awaiting_email()
+        .filter(user__date_joined__lt=limit)
+        .select_related('user')
+    )
+    for teacher in teachers:
+        user = teacher.user
+        # Quem virou aluno nesse meio tempo perde só o pedido de professor.
+        if (
+            user.is_active
+            or user.has_usable_password()
+            or hasattr(user, 'student_profile')
+        ):
+            teacher.delete()
+        else:
+            user.delete()
 
 
 def suggest_subdomain(name):

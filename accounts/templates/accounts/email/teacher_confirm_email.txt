@@ -1,0 +1,12 @@
+{% autoescape off %}Olá, {{ user.name }}.
+
+Recebemos seu cadastro de professor no Lia Movimento. Para confirmar seu e-mail, abra o link:
+
+{{ url }}
+
+O link vale por 3 dias. Depois da confirmação, vamos analisar seu cadastro.
+
+Se não foi você, ignore esta mensagem.
+
+Lia Movimento
+{% endautoescape %}
