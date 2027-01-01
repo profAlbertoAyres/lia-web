@@ -16,6 +16,11 @@ urlpatterns = [
         name='teacher_signup_done',
     ),
     path(
+        'teachers/signup/email/',
+        views.TeacherSignupEmailView.as_view(),
+        name='teacher_signup_email',
+    ),
+    path(
         'teachers/signup/resend/',
         views.EmailConfirmationResendView.as_view(),
         name='teacher_email_resend',

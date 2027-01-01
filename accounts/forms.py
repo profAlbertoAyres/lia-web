@@ -53,6 +53,12 @@ class EmailConfirmationResendForm(forms.Form):
         return User.objects.normalize_email(self.cleaned_data['email'])
 
 
+class SignupEmailForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['email']
+
+
 class TeacherSignupForm(SignupForm):
     cref = TeacherProfile._meta.get_field('cref').formfield()
     subdomain = TeacherProfile._meta.get_field('subdomain').formfield()

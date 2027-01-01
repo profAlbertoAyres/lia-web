@@ -1,0 +1,15 @@
+{% extends 'base_access.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Corrigir e-mail{% endblock %}
+{% block heading %}Corrigir e-mail{% endblock %}
+
+{% block content %}
+  <p>O link de confirmação será enviado ao novo e-mail, e o anterior deixa de valer.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% bootstrap_field form.email placeholder='nome@exemplo.com' %}
+    <button class="btn btn-primary w-100" type="submit">Salvar e enviar link</button>
+  </form>
+  <a class="btn btn-outline-danger w-100 mt-2" href="{% url 'teacher_signup_done' %}">Cancelar</a>
+{% endblock %}

@@ -40,6 +40,7 @@ from .forms import (
     EmailConfirmationResendForm,
     InviteRejectionForm,
     RejectionForm,
+    SignupEmailForm,
     StudentCreateForm,
     StudentSignupForm,
     TeacherLinkForm,
@@ -64,6 +65,7 @@ from .services import (
     end_link,
     get_teacher_to_confirm,
     invite_student,
+    is_signup_only,
     notify_request,
     read_email_change_token,
     reject_student,
@@ -75,7 +77,7 @@ from .services import (
 )
 from .summary import build_teacher_summary
 
-SIGNUP_EMAIL_SESSION_KEY = 'signup_email'
+SIGNUP_SESSION_KEY = 'signup_teacher'
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):
@@ -169,18 +171,58 @@ class TeacherSignupView(SignupCleanupMixin, CreateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         send_email_confirmation(self.object.teacher_profile, self.request)
-        self.request.session[SIGNUP_EMAIL_SESSION_KEY] = self.object.email
+        self.request.session[SIGNUP_SESSION_KEY] = self.object.teacher_profile.pk
         return response
+
+
+def get_signup_teacher(request):
+    """Cadastro feito neste navegador, enquanto o e-mail não é confirmado."""
+    return (
+        TeacherProfile.objects.awaiting_email()
+        .select_related('user')
+        .filter(pk=request.session.get(SIGNUP_SESSION_KEY))
+        .first()
+    )
 
 
 class TeacherSignupDoneView(TemplateView):
     template_name = 'accounts/teacher_signup_done.html'
 
     def get_context_data(self, **kwargs):
+        teacher = get_signup_teacher(self.request)
         return super().get_context_data(
-            email=self.request.session.get(SIGNUP_EMAIL_SESSION_KEY),
-            **kwargs,
+            email=teacher.user.email if teacher else None, **kwargs
         )
+
+
+class TeacherSignupEmailView(UpdateView):
+    """Corrige o e-mail digitado errado e envia o link ao novo."""
+
+    form_class = SignupEmailForm
+    template_name = 'accounts/teacher_signup_email.html'
+    context_object_name = 'signup_user'
+    success_url = reverse_lazy('teacher_signup_done')
+
+    def dispatch(self, request, *args, **kwargs):
+        delete_unconfirmed_signups()
+        self.teacher = get_signup_teacher(request)
+        if self.teacher is None:
+            return redirect('teacher_signup_done')
+        if not is_signup_only(self.teacher.user):
+            messages.error(
+                request, 'Este cadastro não permite mais corrigir o e-mail.'
+            )
+            return redirect('teacher_signup_done')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_object(self):
+        return self.teacher.user
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        send_email_confirmation(self.teacher, self.request)
+        messages.success(self.request, 'Enviamos o link ao e-mail informado.')
+        return response
 
 
 class EmailConfirmationResendView(FormView):

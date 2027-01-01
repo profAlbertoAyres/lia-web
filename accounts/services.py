@@ -87,6 +87,15 @@ def confirm_teacher_email(teacher):
     teacher.save(update_fields=['email_confirmed_at'])
 
 
+def is_signup_only(user):
+    """Ainda não virou conta: ninguém entrou nem foi convidado com ela."""
+    return not (
+        user.is_active
+        or user.has_usable_password()
+        or hasattr(user, 'student_profile')
+    )
+
+
 @transaction.atomic
 def delete_unconfirmed_signups():
     """Libera o e-mail e o endereço de quem não confirmou no prazo.
@@ -102,14 +111,10 @@ def delete_unconfirmed_signups():
     for teacher in teachers:
         user = teacher.user
         # Quem virou aluno nesse meio tempo perde só o pedido de professor.
-        if (
-            user.is_active
-            or user.has_usable_password()
-            or hasattr(user, 'student_profile')
-        ):
-            teacher.delete()
-        else:
+        if is_signup_only(user):
             user.delete()
+        else:
+            teacher.delete()
 
 
 def suggest_subdomain(name):
