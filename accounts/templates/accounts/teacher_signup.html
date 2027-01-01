@@ -20,6 +20,11 @@
       </div>
     </fieldset>
     <fieldset>
+      <legend><i class="bi bi-geo-alt" aria-hidden="true"></i>Seu endereço</legend>
+      <p class="small text-body-secondary">Na sua página aparece só a cidade.</p>
+      {% include 'includes/address_fields.html' %}
+    </fieldset>
+    <fieldset>
       <legend><i class="bi bi-globe2" aria-hidden="true"></i>Sua página</legend>
       {# O nome preenche o endereço sozinho: confere também quando ele muda. #}
       {% include 'includes/checked_field.html' with field=form.subdomain addon_after=domain_suffix placeholder='juliasilva' also='change[!!target.form.subdomain.value] from:#id_name' %}
@@ -37,4 +42,5 @@
   <script src="{% static 'js/field-check.js' %}"></script>
   <script src="{% static 'js/subdomain-suggest.js' %}"></script>
   <script src="{% static 'js/input-mask.js' %}"></script>
+  <script src="{% static 'js/zip-lookup.js' %}"></script>
 {% endblock %}

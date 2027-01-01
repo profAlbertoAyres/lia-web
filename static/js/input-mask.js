@@ -1,4 +1,4 @@
-// Formata telefone e CREF durante a digitação, nos campos com data-mask.
+// Formata telefone, CREF e CEP durante a digitação, nos campos com data-mask.
 // O servidor confere e grava sem a máscara (core/fields.py).
 (() => {
   const masks = {
@@ -24,6 +24,10 @@
       if (letters) text += `-${letters[0]}`;
       if (letters.length > 1) text += `/${letters.slice(1)}`;
       return text;
+    },
+    zip(value) {
+      const digits = value.replace(/\D/g, '').slice(0, 8);
+      return digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
     },
   };
 

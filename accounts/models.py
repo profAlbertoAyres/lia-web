@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from core.fields import CrefField, PhoneField, format_cref, format_phone
+from core.models import AddressModel
 from core.querysets import TenantQuerySet
 from core.subdomains import (
     validate_subdomain_available,
@@ -137,7 +138,7 @@ class TeacherProfileQuerySet(models.QuerySet):
         )
 
 
-class TeacherProfile(models.Model):
+class TeacherProfile(AddressModel):
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,

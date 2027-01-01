@@ -18,6 +18,7 @@
       </dd></div>
       <div><dt>E-mail</dt><dd>{{ teacher.user.email }}</dd></div>
       <div><dt>Telefone</dt><dd>{{ teacher.user.phone_display }}</dd></div>
+      <div><dt>Endereço</dt><dd>{% if teacher.address_display %}{{ teacher.address_display }}{% if teacher.zip_code %} - CEP {{ teacher.zip_code_display }}{% endif %}{% else %}Não informado{% endif %}</dd></div>
       {% if teacher.is_approved %}
         <div><dt>Alunos</dt><dd>{{ teacher.student_count }}</dd></div>
         <div><dt>Senha</dt><dd>{% if teacher.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd></div>

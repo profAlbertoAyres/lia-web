@@ -1,4 +1,4 @@
-"""Telefone e CREF: gravados sem máscara e mostrados formatados."""
+"""Telefone, CREF e CEP: gravados sem máscara e mostrados formatados."""
 
 import re
 
@@ -6,12 +6,10 @@ from django import forms
 from django.core.validators import RegexValidator
 from django.db import models
 
+from .enums import State
 from .text import only_digits
 
-STATES = (
-    'AC|AL|AM|AP|BA|CE|DF|ES|GO|MA|MG|MS|MT|PA|PB|PE|PI|PR|RJ|RN|RO|RR|RS|'
-    'SC|SE|SP|TO'
-)
+STATES = '|'.join(State.values)
 
 validate_phone = RegexValidator(
     r'^[1-9]{2}(9[0-9]{8}|[2-5][0-9]{7})\Z',
@@ -20,6 +18,10 @@ validate_phone = RegexValidator(
 validate_cref = RegexValidator(
     rf'^[0-9]{{6}}[GP]({STATES})\Z',
     'Informe o CREF completo, como 012345-G/RO.',
+)
+
+validate_zip_code = RegexValidator(
+    r'^[0-9]{8}\Z', 'Informe o CEP com 8 números, como 76960-000.'
 )
 
 
@@ -42,6 +44,10 @@ def format_phone(value):
 
 def format_cref(value):
     return re.sub(r'^([0-9]{6})([A-Z])([A-Z]{2})\Z', r'\1-\2/\3', value)
+
+
+def format_zip_code(value):
+    return re.sub(r'^([0-9]{5})([0-9]{3})\Z', r'\1-\2', value)
 
 
 class PhoneFormField(forms.CharField):
@@ -78,6 +84,24 @@ class CrefFormField(forms.CharField):
         }
 
 
+class ZipCodeFormField(forms.CharField):
+    default_validators = [validate_zip_code]
+
+    def to_python(self, value):
+        return only_digits(super().to_python(value))
+
+    def prepare_value(self, value):
+        return format_zip_code(value) if value else value
+
+    def widget_attrs(self, widget):
+        # Lido também por static/js/zip-lookup.js.
+        return super().widget_attrs(widget) | {
+            'data-mask': 'zip',
+            'inputmode': 'numeric',
+            'autocomplete': 'postal-code',
+        }
+
+
 class PhoneField(models.CharField):
     default_validators = [validate_phone]
 
@@ -98,3 +122,14 @@ class CrefField(models.CharField):
 
     def formfield(self, **kwargs):
         return super().formfield(**{'form_class': CrefFormField, **kwargs})
+
+
+class ZipCodeField(models.CharField):
+    default_validators = [validate_zip_code]
+
+    def to_python(self, value):
+        value = super().to_python(value)
+        return only_digits(value) if value else value
+
+    def formfield(self, **kwargs):
+        return super().formfield(**{'form_class': ZipCodeFormField, **kwargs})

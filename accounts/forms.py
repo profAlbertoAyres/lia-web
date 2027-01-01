@@ -6,6 +6,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
+from core.forms import address_formfields, require_address
+from core.models import ADDRESS_FIELDS
+
 from .models import (
     ApprovalStatus,
     LinkStatus,
@@ -65,6 +68,11 @@ class TeacherSignupForm(SignupForm):
     cref = TeacherProfile._meta.get_field('cref').formfield()
     subdomain = TeacherProfile._meta.get_field('subdomain').formfield()
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields |= address_formfields(TeacherProfile)
+        require_address(self)
+
     def clean_subdomain(self):
         subdomain = self.cleaned_data['subdomain'].lower()
         # O campo é de outra tabela: o ModelForm não o valida sozinho.
@@ -81,6 +89,7 @@ class TeacherSignupForm(SignupForm):
             user=user,
             cref=self.cleaned_data['cref'],
             subdomain=self.cleaned_data['subdomain'],
+            **{name: self.cleaned_data[name] for name in ADDRESS_FIELDS},
         )
         return user
 
@@ -313,6 +322,7 @@ class TeacherProfileForm(forms.ModelForm):
             'bio',
             'modalities',
             'service_modes',
+            *ADDRESS_FIELDS,
             'instagram',
             'youtube',
             'tiktok',
