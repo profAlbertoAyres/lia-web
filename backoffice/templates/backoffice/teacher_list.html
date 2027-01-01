@@ -1,30 +1,88 @@
 {% extends 'backoffice/base.html' %}
-{% load django_bootstrap5 %}
+{% load static %}
 
 {% block title %}Professores{% endblock %}
 
 {% block backoffice_content %}
-  <h1 class="h3 fw-bold mb-3">Professores</h1>
-  <ul class="nav nav-pills mb-3">
-    {% for value, label in tabs %}
-      <li class="nav-item">
-        <a class="nav-link{% if value == status %} active{% endif %}" {% if value == status %}aria-current="page"{% endif %} href="?status={{ value }}">{{ label }}</a>
-      </li>
-    {% endfor %}
-  </ul>
-  {% if teachers %}
-    <div class="list-group mb-3">
-      {% for teacher in teachers %}
-        <a class="list-group-item list-group-item-action d-sm-flex justify-content-between" href="{% url 'backoffice:teacher_detail' teacher.pk %}">
-          <span class="d-block fw-semibold">{{ teacher.user.name }}</span>
-          <span class="d-block text-body-secondary">CREF {{ teacher.cref }}</span>
-        </a>
-      {% endfor %}
+  {% url 'backoffice:teacher_create' as create_url %}
+  <div class="list-head mb-3">
+    <h1 class="app-page-title h3 fw-bold mb-0">Professores</h1>
+    {% if perms.accounts.change_teacherprofile %}<a class="btn btn-primary" href="{{ create_url }}"><i class="bi bi-plus-lg me-1 d-none d-lg-inline" aria-hidden="true"></i>Cadastrar professor</a>{% endif %}
+    {% include 'includes/list_search.html' with target='list-results' placeholder='Nome, e-mail, CREF, telefone ou endereço da página' param_name='status' param_value=status %}
+  </div>
+
+  <div id="list-results" aria-live="polite">
+    {% include 'includes/list_tabs.html' with current=status %}
+
+    {# Computador: tabela. #}
+    <div class="dash-card list-card mb-3 d-none d-lg-block">
+      <table class="table dash-table list-table">
+        <thead>
+          <tr>
+            <th scope="col">Professor</th>
+            <th scope="col">CREF</th>
+            <th scope="col">Telefone</th>
+            <th scope="col">Endereço da página</th>
+            {% if status == 'approved' %}<th class="text-end" scope="col">Alunos</th>{% endif %}
+            <th class="text-end" scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for teacher in teachers %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  {% include 'includes/avatar.html' with person=teacher.user %}
+                  <div class="text-break"><span class="d-block fw-semibold">{{ teacher.user.name }}</span><span class="d-block dash-muted">{{ teacher.user.email }}</span></div>
+                </div>
+              </td>
+              <td>{{ teacher.cref }}</td>
+              <td>{{ teacher.user.phone }}</td>
+              <td class="text-break">{{ teacher.subdomain }}{{ domain_suffix }}</td>
+              {% if status == 'approved' %}<td class="text-end">{{ teacher.student_count }}</td>{% endif %}
+              <td class="text-end text-nowrap">
+                <a class="btn btn-icon" href="{% url 'backoffice:teacher_detail' teacher.pk %}" aria-label="Ver {{ teacher.user.name }}" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                {% if perms.accounts.change_teacherprofile %}<a class="btn btn-icon" href="{% url 'backoffice:teacher_update' teacher.pk %}" aria-label="Editar {{ teacher.user.name }}" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if not teachers %}
+        {% if query %}
+          {% url 'backoffice:teacher_list' as list_url %}
+          {% include 'includes/list_no_results.html' with clear_url=list_url|add:'?status='|add:status %}
+        {% elif status == 'pending' %}
+          {% include 'includes/empty_state.html' with icon='check2-circle' title='Nenhum cadastro para analisar' text='Quando um professor se cadastrar pelo site, o pedido aparece aqui.' %}
+        {% elif status == 'approved' %}
+          {% include 'includes/empty_state.html' with icon='person-badge' title='Nenhum professor aprovado ainda' text='Aprove um cadastro pendente ou cadastre o primeiro professor.' url=create_url label='Cadastrar professor' %}
+        {% else %}
+          {% include 'includes/empty_state.html' with icon='archive' title='Nenhum cadastro recusado' text='Os recusados ficam guardados aqui, com o motivo, e podem ser aprovados depois.' %}
+        {% endif %}
+      {% endif %}
     </div>
-    {% if is_paginated %}
-      {% with 'status='|add:status as extra %}{% bootstrap_pagination page_obj extra=extra %}{% endwith %}
-    {% endif %}
-  {% else %}
-    <p>Nenhum professor nesta situação.</p>
-  {% endif %}
+
+    {# Celular e tablet: lista. #}
+    <div class="d-lg-none">
+      {% if teachers %}
+        <div class="list-group mb-3">
+          {% for teacher in teachers %}
+            <a class="list-group-item list-group-item-action d-sm-flex justify-content-between" href="{% url 'backoffice:teacher_detail' teacher.pk %}">
+              <span class="d-block fw-semibold">{{ teacher.user.name }}</span>
+              <span class="d-block text-body-secondary">CREF {{ teacher.cref }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>Nenhum professor nesta situação.</p>
+      {% endif %}
+    </div>
+
+    {% include 'includes/list_foot.html' %}
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% static 'js/htmx-setup.js' %}"></script>
 {% endblock %}

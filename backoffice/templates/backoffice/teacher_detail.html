@@ -6,29 +6,21 @@
   <p><a href="{% url 'backoffice:teacher_list' %}?status={{ teacher.status }}">Voltar para professores</a></p>
   <h1 class="h3 fw-bold mb-3">{{ teacher.user.name }}</h1>
   <div class="app-panel mb-3">
-    <dl class="row mb-0">
-      <dt class="col-sm-3">Situação</dt>
-      <dd class="col-sm-9">{{ teacher.get_status_display }}</dd>
+    <dl class="detail-list mb-0">
+      <div><dt>Situação</dt><dd>{{ teacher.get_status_display }}</dd></div>
       {% if teacher.status == 'rejected' %}
-        <dt class="col-sm-3">Motivo da recusa</dt>
-        <dd class="col-sm-9">{{ teacher.rejection_reason|linebreaksbr }}</dd>
+        <div><dt>Motivo da recusa</dt><dd>{{ teacher.rejection_reason|linebreaksbr }}</dd></div>
       {% endif %}
-      <dt class="col-sm-3">CREF</dt>
-      <dd class="col-sm-9">{{ teacher.cref }}</dd>
-      <dt class="col-sm-3">Endereço da página</dt>
-      <dd class="col-sm-9 text-break">
+      <div><dt>CREF</dt><dd>{{ teacher.cref }}</dd></div>
+      <div><dt>Endereço da página</dt><dd>
         {% if teacher.is_approved %}<a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a>{% else %}{{ page_url }}{% endif %}
         {% if perms.accounts.change_teacherprofile %}<a class="ms-2" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">Trocar</a>{% endif %}
-      </dd>
-      <dt class="col-sm-3">E-mail</dt>
-      <dd class="col-sm-9 text-break">{{ teacher.user.email }}</dd>
-      <dt class="col-sm-3">Telefone</dt>
-      <dd class="col-sm-9">{{ teacher.user.phone }}</dd>
+      </dd></div>
+      <div><dt>E-mail</dt><dd>{{ teacher.user.email }}</dd></div>
+      <div><dt>Telefone</dt><dd>{{ teacher.user.phone }}</dd></div>
       {% if teacher.is_approved %}
-        <dt class="col-sm-3">Alunos</dt>
-        <dd class="col-sm-9">{{ teacher.student_count }}</dd>
-        <dt class="col-sm-3">Senha</dt>
-        <dd class="col-sm-9">{% if teacher.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd>
+        <div><dt>Alunos</dt><dd>{{ teacher.student_count }}</dd></div>
+        <div><dt>Senha</dt><dd>{% if teacher.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd></div>
       {% endif %}
     </dl>
   </div>
@@ -48,6 +40,7 @@
       {% if teacher.status == 'pending' %}
         <a class="btn btn-outline-danger" href="{% url 'backoffice:teacher_reject' teacher.pk %}">Recusar</a>
       {% endif %}
+      <a class="btn btn-outline-primary" href="{% url 'backoffice:teacher_update' teacher.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</a>
     </div>
   {% endif %}
 {% endblock %}

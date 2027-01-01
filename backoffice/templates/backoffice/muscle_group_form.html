@@ -8,10 +8,14 @@
     <h1 class="h3 fw-bold mb-3">{% if object %}Editar grupo muscular{% else %}Novo grupo muscular{% endif %}</h1>
     <form method="post">
       {% csrf_token %}
-      {% bootstrap_form form %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      <div class="row gx-3">
+        <div class="col-lg-6 col-xxl-4">{% bootstrap_field form.name placeholder='' %}</div>
+        <div class="col-12">{% bootstrap_field form.is_active placeholder='' %}</div>
+      </div>
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">Salvar grupo muscular</button>
-        <a class="btn btn-link" href="{% url 'backoffice:muscle_group_list' %}">Cancelar</a>
+        <a class="btn btn-outline-danger" href="{% url 'backoffice:muscle_group_list' %}">Cancelar</a>
       </div>
     </form>
   </div>

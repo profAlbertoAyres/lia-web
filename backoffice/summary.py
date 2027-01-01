@@ -1,0 +1,108 @@
+"""Números do Início da administração."""
+from django.db.models import Count, Q
+from django.urls import reverse
+
+from accounts.models import ApprovalStatus, Modality, TeacherProfile
+from workouts.models import Exercise, MuscleGroup
+
+
+def build_summary():
+    # Só a biblioteca comum: os exercícios dos professores ficam de fora.
+    library = Exercise.objects.filter(teacher=None)
+    return {
+        'cards': [
+            _teacher_card(),
+            _active_card('Exercícios', 'collection-play', library, 'exercise'),
+            _active_card(
+                'Grupos musculares',
+                'person-arms-up',
+                MuscleGroup.objects.all(),
+                'muscle_group',
+            ),
+            _active_card(
+                'Modalidades',
+                'tags',
+                Modality.objects.all(),
+                'modality',
+                ending='as',
+            ),
+        ],
+        'pending_teachers': TeacherProfile.objects.filter(
+            status=ApprovalStatus.PENDING
+        ).select_related('user').order_by('pk')[:5],
+        'muscle_groups': _exercises_by_muscle_group(),
+    }
+
+
+def _teacher_card():
+    counts = TeacherProfile.objects.aggregate(
+        **{
+            status.value: Count('pk', filter=Q(status=status))
+            for status in ApprovalStatus
+        }
+    )
+    url = reverse('backoffice:teacher_list')
+    figures = [
+        ('Pendentes', ApprovalStatus.PENDING, 'attention'),
+        ('Aprovados', ApprovalStatus.APPROVED, 'good'),
+        ('Recusados', ApprovalStatus.REJECTED, 'bad'),
+    ]
+    return {
+        'title': 'Professores',
+        'icon': 'person-badge',
+        'url': url,
+        'new_url': reverse('backoffice:teacher_create'),
+        'figures': [
+            {
+                'label': label,
+                'value': counts[status],
+                'tone': tone,
+                'url': f'{url}?status={status}',
+            }
+            for label, status, tone in figures
+        ],
+    }
+
+
+def _active_card(title, icon, queryset, url_name, ending='os'):
+    counts = queryset.aggregate(
+        active=Count('pk', filter=Q(is_active=True)),
+        inactive=Count('pk', filter=Q(is_active=False)),
+    )
+    return {
+        'title': title,
+        'icon': icon,
+        'url': reverse(f'backoffice:{url_name}_list'),
+        'new_url': reverse(f'backoffice:{url_name}_create'),
+        'figures': [
+            {
+                'label': f'Ativ{ending}',
+                'value': counts['active'],
+                'tone': 'good',
+            },
+            {
+                'label': f'Desativad{ending}',
+                'value': counts['inactive'],
+                'tone': 'off',
+            },
+        ],
+    }
+
+
+def _exercises_by_muscle_group():
+    groups = list(
+        MuscleGroup.objects.filter(is_active=True)
+        .annotate(
+            exercise_count=Count(
+                'exercises',
+                filter=Q(exercises__teacher=None, exercises__is_active=True),
+            )
+        )
+        .order_by('-exercise_count', 'name')[:6]
+    )
+    highest = groups[0].exercise_count if groups else 0
+    for group in groups:
+        group.percent = (
+            round(100 * group.exercise_count / highest) if highest else 0
+        )
+    return groups

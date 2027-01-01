@@ -7,9 +7,19 @@ app_name = 'backoffice'
 urlpatterns = [
     path('teachers/', views.TeacherListView.as_view(), name='teacher_list'),
     path(
+        'teachers/new/',
+        views.TeacherCreateView.as_view(),
+        name='teacher_create',
+    ),
+    path(
         'teachers/<int:pk>/',
         views.TeacherDetailView.as_view(),
         name='teacher_detail',
+    ),
+    path(
+        'teachers/<int:pk>/edit/',
+        views.TeacherUpdateView.as_view(),
+        name='teacher_update',
     ),
     path(
         'teachers/<int:pk>/approve/',

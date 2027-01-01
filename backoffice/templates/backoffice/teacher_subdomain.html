@@ -9,10 +9,10 @@
     <p>O endereço atual deixa de funcionar depois da troca.</p>
     <form method="post">
       {% csrf_token %}
-      {% bootstrap_field form.subdomain addon_after=domain_suffix %}
+      <div class="row"><div class="col-lg-6">{% bootstrap_field form.subdomain addon_after=domain_suffix %}</div></div>
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">Trocar endereço</button>
-        <a class="btn btn-link" href="{% url 'backoffice:teacher_detail' teacher.pk %}">Cancelar</a>
+        <a class="btn btn-outline-danger" href="{% url 'backoffice:teacher_detail' teacher.pk %}">Cancelar</a>
       </div>
     </form>
   </div>

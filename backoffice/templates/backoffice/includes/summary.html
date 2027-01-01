@@ -1,0 +1,58 @@
+{% include 'includes/dash_cards.html' with cards=summary.cards %}
+
+<div class="row g-3">
+  <section class="col-xl-8">
+    <div class="dash-card">
+      <div class="dash-card-head">
+        <h2>Cadastros aguardando aprovação</h2>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'backoffice:teacher_list' %}?status=pending">Ver todos</a>
+      </div>
+      {% if summary.pending_teachers %}
+        <div class="table-responsive">
+          <table class="table dash-table">
+            <thead><tr><th scope="col">Professor</th><th scope="col">CREF</th><th scope="col">Telefone</th><th scope="col"><span class="visually-hidden">Ação</span></th></tr></thead>
+            <tbody>
+              {% for teacher in summary.pending_teachers %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      {% include 'includes/avatar.html' with person=teacher.user %}
+                      <div class="text-break"><span class="d-block fw-semibold">{{ teacher.user.name }}</span><span class="d-block dash-muted">{{ teacher.user.email }}</span></div>
+                    </div>
+                  </td>
+                  <td>{{ teacher.cref }}</td>
+                  <td>{{ teacher.user.phone }}</td>
+                  <td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'backoffice:teacher_detail' teacher.pk %}" aria-label="Analisar {{ teacher.user.name }}">Analisar</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="dash-empty"><i class="bi bi-check2-circle" aria-hidden="true"></i><p>Nenhum cadastro aguardando aprovação.</p></div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="col-xl-4">
+    <div class="dash-card">
+      <div class="dash-card-head"><h2>Exercícios por grupo muscular</h2></div>
+      {% if summary.muscle_groups %}
+        <ul class="dash-bars">
+          {% for group in summary.muscle_groups %}
+            <li>
+              <span class="text-truncate">{{ group.name }}</span><span class="fw-semibold">{{ group.exercise_count }}</span>
+              <span class="dash-bar" aria-hidden="true"><span style="width: {{ group.percent }}%"></span></span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="dash-empty">
+          <i class="bi bi-person-arms-up" aria-hidden="true"></i>
+          <p>Nenhum grupo muscular cadastrado.</p>
+          <a class="btn btn-sm btn-primary" href="{% url 'backoffice:muscle_group_create' %}">Cadastrar o primeiro</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>

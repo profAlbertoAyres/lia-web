@@ -8,10 +8,13 @@
     <h1 class="h3 fw-bold mb-3">Recusar cadastro de {{ teacher.user.name }}</h1>
     <form method="post">
       {% csrf_token %}
-      {% bootstrap_form form %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      <div class="row gx-3">
+        <div class="col-lg-8">{% bootstrap_field form.reason placeholder='' %}</div>
+      </div>
       <div class="form-actions">
         <button class="btn btn-danger" type="submit">Recusar cadastro</button>
-        <a class="btn btn-link" href="{% url 'backoffice:teacher_detail' teacher.pk %}">Cancelar</a>
+        <a class="btn btn-outline-primary" href="{% url 'backoffice:teacher_detail' teacher.pk %}">Cancelar</a>
       </div>
     </form>
   </div>

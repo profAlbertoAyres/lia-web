@@ -1,7 +1,11 @@
+from collections import Counter
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -21,10 +25,18 @@ from accounts.services import (
     reject_teacher,
     send_teacher_approved_email,
 )
+from core.text import fold_text, matches, only_digits
 from core.subdomains import build_tenant_url
 from workouts.forms import ExerciseForm
 from workouts.models import Exercise, MuscleGroup
 from workouts.views import ExerciseFilterMixin
+
+from .forms import TeacherCreateForm, TeacherUpdateForm
+
+STUDENT_COUNT = Count(
+    'student_links',
+    filter=Q(student_links__status=LinkStatus.APPROVED),
+)
 
 
 class TeacherListView(PermissionRequiredMixin, ListView):
@@ -37,22 +49,94 @@ class TeacherListView(PermissionRequiredMixin, ListView):
         self.status = self.request.GET.get('status')
         if self.status not in ApprovalStatus.values:
             self.status = ApprovalStatus.PENDING
-        return (
-            TeacherProfile.objects.filter(status=self.status)
-            .select_related('user')
-            .order_by('user__name', 'pk')
+        self.query = self.request.GET.get('q', '').strip()
+        teachers = [
+            teacher
+            for teacher in TeacherProfile.objects.select_related(
+                'user'
+            ).annotate(student_count=STUDENT_COUNT)
+            if self.is_match(teacher)
+        ]
+        self.counts = Counter(teacher.status for teacher in teachers)
+        return sorted(
+            (t for t in teachers if t.status == self.status),
+            key=lambda t: (fold_text(t.user.name), t.pk),
         )
 
+    def is_match(self, teacher):
+        user = teacher.user
+        return matches(
+            self.query,
+            user.name,
+            user.email,
+            user.phone,
+            only_digits(user.phone),
+            teacher.cref,
+            teacher.subdomain,
+        )
+
+    def get_query_string(self, status):
+        params = {'status': status}
+        if self.query:
+            params['q'] = self.query
+        return urlencode(params)
+
     def get_context_data(self, **kwargs):
+        labels = [
+            (ApprovalStatus.PENDING, 'Pendentes'),
+            (ApprovalStatus.APPROVED, 'Aprovados'),
+            (ApprovalStatus.REJECTED, 'Recusados'),
+        ]
         return super().get_context_data(
             status=self.status,
+            query=self.query,
+            page_extra=self.get_query_string(self.status),
+            domain_suffix=f'.{settings.SITE_DOMAIN}',
             tabs=[
-                (ApprovalStatus.PENDING, 'Pendentes'),
-                (ApprovalStatus.APPROVED, 'Aprovados'),
-                (ApprovalStatus.REJECTED, 'Recusados'),
+                {
+                    'value': status,
+                    'label': label,
+                    'count': self.counts[status],
+                    'query': self.get_query_string(status),
+                }
+                for status, label in labels
             ],
             **kwargs,
         )
+
+
+class TeacherCreateView(PermissionRequiredMixin, CreateView):
+    """Cadastrado pela administração, o professor já sai aprovado."""
+
+    permission_required = 'accounts.change_teacherprofile'
+    form_class = TeacherCreateForm
+    template_name = 'backoffice/teacher_form.html'
+    extra_context = {'domain_suffix': f'.{settings.SITE_DOMAIN}'}
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            teacher = form.save().teacher_profile
+            approve_teacher(teacher, self.request)
+        messages.success(
+            self.request,
+            'Professor cadastrado. O link para criar a senha foi enviado.',
+        )
+        return redirect('backoffice:teacher_detail', pk=teacher.pk)
+
+
+class TeacherUpdateView(
+    PermissionRequiredMixin, SuccessMessageMixin, UpdateView
+):
+    permission_required = 'accounts.change_teacherprofile'
+    queryset = TeacherProfile.objects.select_related('user')
+    form_class = TeacherUpdateForm
+    template_name = 'backoffice/teacher_form.html'
+    context_object_name = 'teacher'
+    success_message = 'Dados do professor salvos.'
+    extra_context = {'domain_suffix': f'.{settings.SITE_DOMAIN}'}
+
+    def get_success_url(self):
+        return reverse('backoffice:teacher_detail', args=[self.object.pk])
 
 
 class TeacherDetailView(PermissionRequiredMixin, DetailView):
@@ -62,10 +146,7 @@ class TeacherDetailView(PermissionRequiredMixin, DetailView):
     template_name = 'backoffice/teacher_detail.html'
     context_object_name = 'teacher'
     queryset = TeacherProfile.objects.select_related('user').annotate(
-        student_count=Count(
-            'student_links',
-            filter=Q(student_links__status=LinkStatus.APPROVED),
-        )
+        student_count=STUDENT_COUNT
     )
 
     def get_context_data(self, **kwargs):
@@ -144,11 +225,52 @@ class TeacherResendLinkView(PermissionRequiredMixin, View):
         return redirect('backoffice:teacher_detail', pk=pk)
 
 
-class ModalityListView(PermissionRequiredMixin, ListView):
+class CatalogListView(PermissionRequiredMixin, ListView):
+    """Lista simples da administração: nome, uso e situação."""
+
+    template_name = 'backoffice/catalog_list.html'
+    context_object_name = 'items'
+    paginate_by = 20
+
+    def get_queryset(self):
+        self.query = self.request.GET.get('q', '').strip()
+        return sorted(
+            (
+                item
+                for item in super().get_queryset()
+                if matches(self.query, item.name)
+            ),
+            key=lambda item: fold_text(item.name),
+        )
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            query=self.query,
+            page_extra=urlencode({'q': self.query}),
+            can_add=self.request.user.has_perm(self.add_permission),
+            **kwargs,
+        )
+
+
+class ModalityListView(CatalogListView):
     permission_required = 'accounts.view_modality'
-    model = Modality
-    template_name = 'backoffice/modality_list.html'
-    context_object_name = 'modalities'
+    add_permission = 'accounts.add_modality'
+    queryset = Modality.objects.annotate(
+        use_count=Count(
+            'teachers', filter=Q(teachers__status=ApprovalStatus.APPROVED)
+        )
+    )
+    extra_context = {
+        'title': 'Modalidades',
+        'icon': 'tags',
+        'new_label': 'Nova modalidade',
+        'use_label': 'Professores',
+        'status_labels': 'Ativa,Desativada',
+        'empty_title': 'Nenhuma modalidade cadastrada.',
+        'empty_text': 'Cada professor marca no perfil as que atende.',
+        'create_url': reverse_lazy('backoffice:modality_create'),
+        'update_url_name': 'backoffice:modality_update',
+    }
 
 
 class ModalityCreateView(
@@ -173,11 +295,24 @@ class ModalityUpdateView(
     success_message = 'Modalidade salva.'
 
 
-class MuscleGroupListView(PermissionRequiredMixin, ListView):
+class MuscleGroupListView(CatalogListView):
     permission_required = 'workouts.view_musclegroup'
-    model = MuscleGroup
-    template_name = 'backoffice/muscle_group_list.html'
-    context_object_name = 'muscle_groups'
+    add_permission = 'workouts.add_musclegroup'
+    # Só a biblioteca comum: os exercícios dos professores ficam de fora.
+    queryset = MuscleGroup.objects.annotate(
+        use_count=Count('exercises', filter=Q(exercises__teacher=None))
+    )
+    extra_context = {
+        'title': 'Grupos musculares',
+        'icon': 'person-arms-up',
+        'new_label': 'Novo grupo muscular',
+        'use_label': 'Exercícios',
+        'status_labels': 'Ativo,Desativado',
+        'empty_title': 'Nenhum grupo muscular cadastrado.',
+        'empty_text': 'Todo exercício precisa de um grupo muscular.',
+        'create_url': reverse_lazy('backoffice:muscle_group_create'),
+        'update_url_name': 'backoffice:muscle_group_update',
+    }
 
 
 class MuscleGroupCreateView(
