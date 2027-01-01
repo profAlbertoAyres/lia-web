@@ -2,7 +2,9 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.db import transaction
 from django.db.models import Q
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import format_html
 
 from .models import (
     LinkStatus,
@@ -73,6 +75,24 @@ class TeacherSignupForm(SignupForm):
             subdomain=self.cleaned_data['subdomain'],
         )
         return user
+
+
+class TeacherPublicSignupForm(TeacherSignupForm):
+    """Cadastro pelo site, que depende da confirmação do e-mail."""
+
+    def clean_email(self):
+        email = User.objects.normalize_email(self.cleaned_data['email'])
+        awaiting = TeacherProfile.objects.awaiting_email()
+        if awaiting.filter(user__email=email).exists():
+            raise forms.ValidationError(
+                format_html(
+                    'Este e-mail já tem um cadastro aguardando confirmação. '
+                    '<a class="text-reset fw-semibold" href="{}">'
+                    'Pedir outro link</a>',
+                    reverse('teacher_email_resend'),
+                )
+            )
+        return email
 
 
 def clean_birth_date(birth_date):

@@ -44,8 +44,8 @@ from .forms import (
     StudentSignupForm,
     TeacherLinkForm,
     TeacherProfileForm,
+    TeacherPublicSignupForm,
     TeacherRequestForm,
-    TeacherSignupForm,
     UserPhotoForm,
 )
 from .models import (
@@ -150,7 +150,7 @@ class SignupCleanupMixin:
 class TeacherSignupView(SignupCleanupMixin, CreateView):
     """Link geral de cadastro do professor."""
 
-    form_class = TeacherSignupForm
+    form_class = TeacherPublicSignupForm
     template_name = 'accounts/teacher_signup.html'
     extra_context = {'domain_suffix': f'.{settings.SITE_DOMAIN}'}
     success_url = reverse_lazy('teacher_signup_done')
