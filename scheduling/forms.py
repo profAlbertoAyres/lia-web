@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from accounts.models import LinkStatus, TeacherStudent
+from accounts.forms import limit_student_link, student_link_field
 
 from .models import (
     ScheduleSettings,
@@ -94,28 +94,14 @@ class TimeOffForm(forms.ModelForm):
         labels = {'reason': _('Motivo (opcional)')}
 
 
-class TeacherLinkField(forms.ModelChoiceField):
-    def label_from_instance(self, link):
-        return str(link.student)
-
-
 class LinkForm(forms.Form):
     """Base dos formulários em que o professor escolhe um aluno dele."""
 
-    link = TeacherLinkField(
-        label=_('Aluno'),
-        queryset=TeacherStudent.objects.none(),
-        empty_label=_('Selecione'),
-    )
+    link = student_link_field()
 
     def __init__(self, *args, teacher, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['link'].queryset = (
-            TeacherStudent.objects.for_teacher(teacher)
-            .filter(status=LinkStatus.APPROVED)
-            .select_related('student__user', 'teacher__user')
-            .order_by('student__user__name')
-        )
+        limit_student_link(self, teacher)
 
 
 class LessonForm(LinkForm):

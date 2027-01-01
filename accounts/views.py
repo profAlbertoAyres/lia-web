@@ -32,6 +32,7 @@ from core.mixins import StudentRequiredMixin, TeacherRequiredMixin
 from core.navigation import build_navigation, get_current_area
 from core.subdomains import build_site_url, build_tenant_url
 from core.text import fold_text, matches
+from core.views import RecordSearchView
 from scheduling.models import Lesson, LessonStatus, get_lesson_minutes
 from scheduling.services import create_fixed_lessons
 from workouts.models import WorkoutSession
@@ -447,6 +448,13 @@ class StudentLinkMixin(TeacherRequiredMixin):
         return get_object_or_404(
             self.get_links(), pk=self.kwargs['pk'], **filters
         )
+
+
+class StudentSearchView(TeacherRequiredMixin, RecordSearchView):
+    """Alunos do professor, para a janela de pesquisa."""
+
+    def get_records(self):
+        return TeacherStudent.objects.active_for(self.teacher)
 
 
 class StudentListView(StudentLinkMixin, ListView):

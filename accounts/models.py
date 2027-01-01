@@ -361,6 +361,16 @@ class TeacherStudentQuerySet(TenantQuerySet):
     teacher_lookup = 'teacher'
     student_lookup = 'student'
 
+    def active_for(self, teacher):
+        """Alunos com que o professor pode trabalhar."""
+        return (
+            self.for_teacher(teacher)
+            .filter(status=LinkStatus.APPROVED)
+            .select_related(
+                'student__user', 'teacher__user', 'modality', 'service_mode'
+            )
+        )
+
     def pending_requests(self):
         """Pedidos de alunos que esperam a resposta do professor."""
         return self.filter(
@@ -461,6 +471,14 @@ class TeacherStudent(models.Model):
 
     def __str__(self):
         return f'{self.teacher} / {self.student}'
+
+    def as_option(self):
+        """Opção da janela de pesquisa (core/pickers.py)."""
+        return {
+            'pk': self.pk,
+            'name': str(self.student),
+            'detail': f'{self.modality}, {self.service_mode}',
+        }
 
     @property
     def service_display(self):

@@ -44,6 +44,11 @@ urlpatterns = [
     ),
     path('students/', views.StudentListView.as_view(), name='students'),
     path(
+        'students/search/',
+        views.StudentSearchView.as_view(),
+        name='student_search',
+    ),
+    path(
         'students/new/',
         views.StudentCreateView.as_view(),
         name='student_create',

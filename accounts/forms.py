@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 from core.forms import address_formfields, require_address
 from core.models import ADDRESS_FIELDS
+from core.pickers import RecordPicker
 
 from .models import (
     ApprovalStatus,
@@ -27,6 +28,26 @@ class LoginForm(AuthenticationForm):
         **AuthenticationForm.error_messages,
         'invalid_login': _('E-mail ou senha incorretos.'),
     }
+
+
+def student_link_field():
+    """Aluno do professor. O formulário limita com `limit_student_link()`."""
+    return forms.ModelChoiceField(
+        label=_('Aluno'),
+        queryset=TeacherStudent.objects.none(),
+        widget=RecordPicker(
+            'student_search', _('Escolher aluno'), _('Nome do aluno')
+        ),
+    )
+
+
+def limit_student_link(form, teacher):
+    """Só os alunos do professor. Se houver um só, ele já vem escolhido."""
+    links = TeacherStudent.objects.active_for(teacher)
+    form.fields['link'].queryset = links
+    if not form.is_bound and not form.initial.get('link'):
+        keys = links.values_list('pk', flat=True)[:2]
+        form.initial['link'] = keys[0] if len(keys) == 1 else None
 
 
 class SignupForm(forms.ModelForm):
