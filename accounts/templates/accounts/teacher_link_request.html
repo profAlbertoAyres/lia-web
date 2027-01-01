@@ -9,7 +9,7 @@
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
-      <div class="row gx-3">{% for field in form %}<div class="col-lg-6">{% bootstrap_field field %}</div>{% endfor %}</div>
+      <div class="row gx-3">{% for field in form %}{% if field.name == 'plan' %}<div class="col-12 order-last">{% include 'includes/plan_choice.html' %}</div>{% else %}<div class="col-lg-6">{% bootstrap_field field %}</div>{% endif %}{% endfor %}</div>
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% translate "Enviar pedido" %}</button>
         <a class="btn btn-outline-danger" href="{% url 'teacher_link_choice' %}">{% translate "Cancelar" %}</a>

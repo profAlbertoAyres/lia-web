@@ -19,10 +19,11 @@
                 <div class="text-break">
                   <a class="fw-semibold" href="{% url 'student_detail' link.pk %}">{{ link.student }}</a>
                   <span class="d-block text-body-secondary">{{ link.service_display }} · {% blocktranslate count age=link.student.age %}{{ age }} ano{% plural %}{{ age }} anos{% endblocktranslate %}</span>
+                  {% if link.interest_plan %}<span class="d-block">{% blocktranslate with plan=link.interest_plan price=link.interest_plan.price_display %}Plano: {{ plan }} · {{ price }}{% endblocktranslate %}</span>{% endif %}
                 </div>
               </div>
               <div class="student-answer d-flex gap-2">
-                <form class="flex-fill" method="post" action="{% url 'student_approve' link.pk %}" hx-post="{% url 'student_approve' link.pk %}" hx-target=".app-main" hx-select=".app-main" hx-swap="outerHTML show:window:top" hx-disabled-elt="find button">
+                <form class="flex-fill" method="post" action="{% url 'student_approve' link.pk %}">
                   {% csrf_token %}
                   <button class="btn btn-primary w-100" type="submit">{% translate "Aprovar" %}</button>
                 </form>

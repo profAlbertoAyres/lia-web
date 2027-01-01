@@ -447,6 +447,15 @@ class TeacherStudent(models.Model):
         max_length=10,
         choices=RequestedBy,
     )
+    # Escolhido pelo aluno no pedido; o combinado fica em billing.BillingPlan.
+    interest_plan = models.ForeignKey(
+        'showcase.Plan',
+        on_delete=models.SET_NULL,
+        related_name='interested_links',
+        verbose_name=_('plano de interesse'),
+        null=True,
+        blank=True,
+    )
     rejection_reason = models.TextField(_('motivo da recusa'), blank=True)
     # O convite recusado pelo aluno pode ser repetido uma vez.
     invites_sent = models.PositiveSmallIntegerField(_('convites'), default=0)

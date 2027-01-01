@@ -18,10 +18,10 @@
         <section class="app-panel h-100">
           <h2 class="h5 fw-bold">{% translate "Forma de cobrança" %}</h2>
           {% if plan %}
-            <p class="mb-3"><strong>{{ plan.get_kind_display }}</strong>{% if plan.amount and plan.kind != 'package' %}: R$ {{ plan.amount }}{% endif %}</p>
+            <p class="mb-3 fw-semibold">{{ plan }}</p>
             <a class="btn btn-outline-primary" href="{% url 'billing_plan' link.pk %}">{% translate "Mudar" %}</a>
           {% else %}
-            <p>{% translate "Ainda não definida." %}</p>
+            <p class="text-break">{% translate "Ainda não definida." %}{% if link.interest_plan %} {% translate "Plano que o aluno escolheu:" %} <strong>{{ link.interest_plan }} · {{ link.interest_plan.price_display }}</strong>{% endif %}</p>
             <a class="btn btn-primary" href="{% url 'billing_plan' link.pk %}">{% translate "Definir" %}</a>
           {% endif %}
           <a class="btn btn-outline-primary" href="{% url 'charge_create' link.pk %}">{% translate "Nova cobrança avulsa" %}</a>

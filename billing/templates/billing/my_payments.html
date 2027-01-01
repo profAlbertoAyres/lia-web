@@ -10,6 +10,7 @@
     <section class="app-panel mb-3">
       <h2 class="h5 fw-bold text-break">{{ link.teacher }}</h2>
       {% if link.access.reason %}<div class="alert alert-warning" role="note">{{ link.access.reason }}</div>{% endif %}
+      {% if link.status == 'approved' %}<p>{% if link.plan %}{% translate "Forma de cobrança:" %} <strong>{{ link.plan }}</strong>{% else %}{% translate "Forma de cobrança ainda não definida pelo professor." %}{% endif %}</p>{% endif %}
       {% if link.balance is not None %}<p>{% translate "Saldo do pacote:" %} <strong>{% blocktranslate count number=link.balance %}{{ number }} aula{% plural %}{{ number }} aulas{% endblocktranslate %}</strong></p>{% endif %}
       {% if link.unpaid or link.paid %}
         <ul class="app-list list-unstyled mb-0">

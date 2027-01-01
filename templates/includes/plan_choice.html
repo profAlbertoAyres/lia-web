@@ -1,0 +1,10 @@
+{# Um plano só, em botões de largura inteira (add_plan_field). #}
+<fieldset class="mb-3">
+  <legend class="form-label fs-6">{{ field.label }}</legend>
+  <div class="d-grid gap-2">
+    {% for option in field %}
+      {{ option.tag }}<label class="btn btn-outline-primary text-center text-break" for="{{ option.id_for_label }}">{{ option.choice_label }}</label>
+    {% endfor %}
+  </div>
+  {% for error in field.errors %}<p class="text-danger small mt-2 mb-0" role="alert">{{ error }}</p>{% endfor %}
+</fieldset>

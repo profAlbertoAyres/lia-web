@@ -204,6 +204,27 @@ def limit_services(form, teacher):
     )
 
 
+class PlanField(forms.ModelChoiceField):
+    """Planos do professor, com o preço (includes/plan_choice.html)."""
+
+    def label_from_instance(self, plan):
+        return f'{plan.name} · {plan.price_display}'
+
+
+def add_plan_field(form, teacher):
+    """O aluno pode indicar um plano; sem planos, nada é perguntado."""
+    plans = teacher.plans.all()
+    if plans:
+        form.fields['plan'] = PlanField(
+            label=_('Qual plano interessa?'),
+            queryset=plans,
+            required=False,
+            blank=True,
+            empty_label=_('Quero conversar antes'),
+            widget=forms.RadioSelect({'class': 'btn-check'}),
+        )
+
+
 class StudentAccountForm(SignupForm):
     birth_date = birth_date_field()
 
@@ -241,6 +262,7 @@ class StudentSignupForm(StudentAccountForm):
         super().__init__(*args, **kwargs)
         self.teacher = teacher
         limit_services(self, teacher)
+        add_plan_field(self, teacher)
 
     @transaction.atomic
     def save(self):
@@ -250,6 +272,7 @@ class StudentSignupForm(StudentAccountForm):
             student=user.student_profile,
             modality=self.cleaned_data['modality'],
             service_mode=self.cleaned_data['service_mode'],
+            interest_plan=self.cleaned_data.get('plan'),
             requested_by=TeacherStudent.RequestedBy.STUDENT,
         )
         return user
@@ -272,6 +295,11 @@ class StudentCreateForm(StudentSignupForm):
             'pode ser aprovado em “Ver pedidos recusados”.'
         ),
     }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Quem cadastra é o professor, que já define a cobrança.
+        self.fields.pop('plan', None)
 
     def validate_unique(self):
         # O e-mail repetido não é erro aqui. O modelo já o deixou minúsculo.
@@ -305,6 +333,7 @@ class StudentCreateForm(StudentSignupForm):
         link.status = LinkStatus.PENDING
         link.modality = self.cleaned_data['modality']
         link.service_mode = self.cleaned_data['service_mode']
+        link.interest_plan = None
         link.requested_by = TeacherStudent.RequestedBy.TEACHER
         link.rejection_reason = ''
         link.save()
@@ -320,6 +349,7 @@ class TeacherLinkForm(forms.Form):
     def __init__(self, *args, teacher, student, **kwargs):
         super().__init__(*args, **kwargs)
         limit_services(self, teacher)
+        add_plan_field(self, teacher)
         if student is None:
             self.fields['birth_date'] = birth_date_field()
 

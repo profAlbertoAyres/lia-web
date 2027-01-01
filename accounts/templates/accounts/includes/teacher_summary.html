@@ -37,6 +37,17 @@
       {% endif %}
     </div>
   </section>
+  {% if unbilled_links %}
+    <section class="col-12">
+      <div class="dash-card">
+        <div class="dash-card-head"><h2>{% translate "Cobranças a definir" %} <span class="badge text-bg-primary">{{ unbilled_count }}</span></h2></div>
+        <table class="table dash-table">
+          <thead><tr><th scope="col">{% translate "Aluno" %}</th><th scope="col">{% translate "Plano que o aluno escolheu" %}</th><th class="text-end" scope="col">{% translate "Ações" %}</th></tr></thead>
+          <tbody>{% for link in unbilled_links %}<tr><td class="fw-semibold text-break">{{ link.student }}</td><td>{% if link.interest_plan %}{{ link.interest_plan }} · {{ link.interest_plan.price_display }}{% else %}–{% endif %}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'billing_plan' link.pk %}" aria-label="{% blocktranslate with student=link.student %}Definir cobrança de {{ student }}{% endblocktranslate %}">{% translate "Definir" %}</a></td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
   <section class="col-xl-8">
     <div class="dash-card">
       <div class="dash-card-head"><h2>{% translate "Treinos que vencem primeiro" %}</h2></div>

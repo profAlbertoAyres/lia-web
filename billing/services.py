@@ -190,6 +190,34 @@ def set_plan(plan, previous_kind, first_due_date=None):
     use_packages(plan.link)
 
 
+def get_suggested_plan(link):
+    """Valores iniciais da cobrança, a partir do plano que o aluno escolheu.
+
+    "Por aula" pode ser avulsa ou por aula atendida: o professor decide.
+    """
+    interest = link.interest_plan
+    if interest is None:
+        return {}
+    kinds = {
+        interest.Period.MONTH: BillingKind.MONTHLY,
+        interest.Period.PACKAGE: BillingKind.PACKAGE,
+    }
+    kind = kinds.get(interest.period, '')
+    # No pacote, o valor entra na tela seguinte.
+    amount = None if kind == BillingKind.PACKAGE else interest.amount
+    return {'kind': kind, 'amount': amount}
+
+
+def notify_plan(plan):
+    """O aluno não precisa aceitar: só fica sabendo do combinado."""
+    notify(
+        plan.link.student.user,
+        gettext('%(teacher)s registrou sua forma de cobrança. %(plan)s.')
+        % {'teacher': plan.link.teacher, 'plan': plan},
+        reverse('my_payments'),
+    )
+
+
 def has_open_monthly_charge(link):
     return Charge.objects.unpaid().filter(
         link=link, kind=BillingKind.MONTHLY

@@ -44,7 +44,9 @@ from .services import (
     create_package,
     get_access,
     get_balance,
+    get_suggested_plan,
     is_released,
+    notify_plan,
     pay_charge,
     set_plan,
     undo_payment,
@@ -224,13 +226,41 @@ class PlanUpdateView(LinkFormMixin, UpdateView):
     def get_object(self):
         return get_plan(self.link) or BillingPlan(link=self.link)
 
+    def get_initial(self):
+        return {} if self.object.pk else get_suggested_plan(self.link)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.object.pk is None:
+            context.update(
+                text=gettext(
+                    'Registre o que vocês combinaram. Enquanto não definir, '
+                    'o aluno treina e marca aula normalmente.'
+                ),
+                interest=self.link.interest_plan,
+                later_url=reverse('student_detail', args=[self.link.pk]),
+            )
+        return context
+
     def form_valid(self, form):
+        # Regra e dia de vencimento não mudam o que o aluno paga.
+        is_news = form.previous_kind is None or {'kind', 'amount'} & set(
+            form.changed_data
+        )
+        plan = form.save(commit=False)
         set_plan(
-            form.save(commit=False),
+            plan,
             form.previous_kind,
             form.cleaned_data.get('first_due_date'),
         )
+        if is_news:
+            notify_plan(plan)
         messages.success(self.request, gettext('Forma de cobrança salva.'))
+        if (
+            plan.kind == BillingKind.PACKAGE
+            and not self.link.packages.exists()
+        ):
+            return redirect('package_create', pk=self.link.pk)
         return redirect(self.get_success_url())
 
 
@@ -249,6 +279,16 @@ class ReleaseUpdateView(LinkFormMixin, UpdateView):
 class PackageCreateView(LinkFormMixin, CreateView):
     form_class = PackageCreateForm
     title = _('Novo pacote')
+
+    def get_initial(self):
+        interest = self.link.interest_plan
+        if (
+            interest is None
+            or interest.period != interest.Period.PACKAGE
+            or self.link.packages.exists()
+        ):
+            return {}
+        return {'amount': interest.amount}
 
     def form_valid(self, form):
         package = form.save(commit=False)

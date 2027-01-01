@@ -3,6 +3,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Count, F, Q
 from django.utils import timezone
+from django.utils.formats import number_format
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
@@ -93,6 +94,15 @@ class BillingPlan(models.Model):
     class Meta:
         verbose_name = _('forma de cobrança do aluno')
         verbose_name_plural = _('formas de cobrança dos alunos')
+
+    def __str__(self):
+        """Forma e valor; no pacote, o valor fica em cada um."""
+        if self.kind == BillingKind.PACKAGE or not self.amount:
+            return self.get_kind_display()
+        return gettext('%(kind)s: R$ %(amount)s') % {
+            'kind': self.get_kind_display(),
+            'amount': number_format(self.amount, 2),
+        }
 
 
 class BillingRelease(models.Model):

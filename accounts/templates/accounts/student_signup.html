@@ -13,7 +13,7 @@
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
       {% for field in form %}
-        {% if field.name == 'email' %}{% include 'includes/checked_field.html' %}{% else %}{% bootstrap_field field %}{% endif %}
+        {% if field.name == 'email' %}{% include 'includes/checked_field.html' %}{% elif field.name == 'plan' %}{% include 'includes/plan_choice.html' %}{% else %}{% bootstrap_field field %}{% endif %}
       {% endfor %}
       <button class="btn btn-primary w-100" type="submit">{% translate "Enviar cadastro" %}</button>
     </form>

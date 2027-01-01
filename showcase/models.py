@@ -4,6 +4,8 @@ from urllib.parse import urlsplit
 
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils.formats import number_format
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import TeacherProfile
@@ -159,7 +161,7 @@ class Video(CaptionModel):
 
 
 class Plan(models.Model):
-    """Só divulgação: não tem ligação com a cobrança dos alunos."""
+    """Divulgação na página. Também sugere a cobrança de quem o escolhe."""
 
     MAX_PER_TEACHER = 4
 
@@ -196,6 +198,16 @@ class Plan(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def price_display(self):
+        if self.amount is None:
+            return gettext('Consulte')
+        # Espaço fixo, para o valor não se separar do "R$".
+        price = f'R$\N{NO-BREAK SPACE}{number_format(self.amount, 2)}'
+        if self.period == self.Period.PACKAGE:
+            return price
+        return f'{price} {self.get_period_display()}'
 
     @property
     def included_items(self):

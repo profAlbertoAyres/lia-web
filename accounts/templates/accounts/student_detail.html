@@ -22,6 +22,7 @@
           {% endif %}
           <div><dt>{% translate "Modalidade" %}</dt><dd>{{ link.modality }}</dd></div>
           <div><dt>{% translate "Atendimento" %}</dt><dd>{{ link.service_mode }}</dd></div>
+          {% if link.interest_plan %}<div><dt>{% translate "Plano que o aluno escolheu" %}</dt><dd>{{ link.interest_plan }} · {{ link.interest_plan.price_display }}</dd></div>{% endif %}
           <div><dt>{% translate "Idade" %}</dt><dd>{% blocktranslate count age=student.age %}{{ age }} ano{% plural %}{{ age }} anos{% endblocktranslate %}</dd></div>
           <div><dt>{% translate "Telefone" %}</dt><dd>{{ student.user.phone_display }}</dd></div>
           <div><dt>{% translate "E-mail" %}</dt><dd>{{ student.user.email }}</dd></div>
@@ -33,6 +34,9 @@
       {% endwith %}
     {% endif %}
   </div>
+  {% if link.status == 'approved' and not billing_plan %}
+    <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2" role="note"><span>{% translate "A cobrança deste aluno ainda não foi definida." %}</span><a class="btn btn-primary" href="{% url 'billing_plan' link.pk %}">{% translate "Definir cobrança" %}</a></div>
+  {% endif %}
   <div class="d-flex flex-wrap gap-2">
     {% if link.can_be_approved %}
       <form method="post" action="{% url 'student_approve' link.pk %}">

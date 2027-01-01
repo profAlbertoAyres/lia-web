@@ -26,7 +26,7 @@ from django.views.generic import (
 
 from backoffice.services import notify_platform_charges
 from backoffice.summary import build_summary
-from billing.models import Charge
+from billing.models import Charge, get_plan
 from billing.services import notify_student_charges, notify_teacher_charges
 from core.enums import Role
 from core.mixins import StudentRequiredMixin, TeacherRequiredMixin
@@ -126,6 +126,16 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 .overdue()
                 .select_related('link__student__user')[:5]
             )
+            unbilled = (
+                TeacherStudent.objects.active_for(
+                    self.request.user.teacher_profile
+                )
+                .filter(billing_plan=None)
+                .select_related('student__user', 'interest_plan')
+                .order_by('-pk')
+            )
+            context['unbilled_count'] = unbilled.count()
+            context['unbilled_links'] = unbilled[:3]
             context['lessons_today'] = self.get_lessons_today(
                 self.request.user.teacher_profile
             )
@@ -563,7 +573,11 @@ class StudentLinkMixin(TeacherRequiredMixin):
 
     def get_links(self):
         return TeacherStudent.objects.for_teacher(self.teacher).select_related(
-            'teacher__user', 'student__user', 'modality', 'service_mode'
+            'teacher__user',
+            'student__user',
+            'modality',
+            'service_mode',
+            'interest_plan',
         )
 
     def get_link(self, **filters):
@@ -816,6 +830,7 @@ class TeacherLinkRequestView(TeacherLinkMixin, FormView):
                 self.teacher,
                 data['modality'],
                 data['service_mode'],
+                data.get('plan'),
             )
         messages.success(
             self.request,
@@ -930,6 +945,7 @@ class StudentDetailView(StudentLinkMixin, DetailView):
             sessions=sessions,
             shared_sessions=shared_sessions,
             lesson_minutes=get_lesson_minutes(self.object),
+            billing_plan=get_plan(self.object),
             **kwargs,
         )
 
@@ -946,8 +962,9 @@ class StudentApproveView(StudentLinkMixin, View):
                 gettext('%(student)s aprovado. O e-mail foi enviado.')
                 % {'student': link.student},
             )
-        else:
-            messages.info(request, gettext('Este pedido já foi respondido.'))
+            # Logo depois de aprovar, o professor registra o combinado.
+            return redirect('billing_plan', pk=link.pk)
+        messages.info(request, gettext('Este pedido já foi respondido.'))
         return redirect('students')
 
 
