@@ -4,7 +4,6 @@
 {% block title %}{% translate "Configurar agenda" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'schedule' %}">{% translate "Voltar para a agenda" %}</a>
   <h1 class="h3 fw-bold mb-3">{% translate "Configurar agenda" %}</h1>
   <div class="row g-3">
     <div class="col-lg-6">
@@ -12,7 +11,10 @@
         <h2 class="h5 fw-bold mb-3">{% translate "Regras" %}</h2>
         <form method="post">
           {% csrf_token %}
-          {% bootstrap_form form %}
+          {% bootstrap_form_errors form type='non_fields' %}
+          <div class="row row-cols-3 gx-2 gx-sm-3 align-items-end">
+            {% for field in form %}<div class="col">{% bootstrap_field field %}</div>{% endfor %}
+          </div>
           <button class="btn btn-primary" type="submit">{% translate "Salvar regras" %}</button>
         </form>
       </section>
@@ -63,4 +65,5 @@
       </section>
     </div>
   </div>
+  <a class="btn btn-outline-primary mt-3" href="{% url 'schedule' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para a agenda" %}</a>
 {% endblock %}
