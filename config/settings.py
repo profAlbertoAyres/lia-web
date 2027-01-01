@@ -218,3 +218,26 @@ DEFAULT_FROM_EMAIL = env(
     'DEFAULT_FROM_EMAIL', default='Lia Movimento <noreply@localhost>'
 )
 SERVER_EMAIL = env('SERVER_EMAIL', default='root@localhost')
+
+
+# Registro de erros: sem DEBUG, o Django não mostra os erros 500. Saem no
+# registro do servidor, sem os e-mails das pessoas.
+
+if not DEBUG:
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'formatters': {
+            'line': {
+                '()': 'core.utils.logs.PrivateFormatter',
+                'format': '{asctime} {levelname} {name}: {message}',
+                'style': '{',
+            },
+        },
+        'handlers': {
+            'server': {'class': 'logging.StreamHandler', 'formatter': 'line'},
+        },
+        'root': {'handlers': ['server'], 'level': 'WARNING'},
+        # Só os erros 500: endereço inexistente encheria o registro.
+        'loggers': {'django.request': {'level': 'ERROR'}},
+    }
