@@ -8,11 +8,11 @@ urlpatterns = [
 
 # Cada endereço sai daqui quando a tela de verdade for criada no app dela.
 UNDER_CONSTRUCTION = {
-    'workouts': 'Treinos',
     'schedule': 'Agenda',
     'payments': 'Mensalidades',
     'my-workout': 'Treino',
     'progress': 'Evolução',
+    'notifications': 'Notificações',
 }
 
 urlpatterns += [

@@ -57,6 +57,11 @@ MORE_MENU = {
 
 PASSWORD = MenuItem('Alterar senha', 'key', 'password_change')
 
+# No computador, ficam no botão da conta, na barra de título.
+ACCOUNT_MENU = {
+    Role.TEACHER: [MenuItem('Meu perfil', 'person', 'profile_edit'), PASSWORD],
+}
+
 
 def get_areas(user):
     """Áreas que a pessoa pode usar; quem tem mais de uma alterna entre elas."""
@@ -98,7 +103,10 @@ def build_navigation(request):
             'active': request.path.startswith(url),
         }
 
+    main = [entry(item) for item in MAIN_MENU.get(area, [HOME])]
     more = [entry(item) for item in [*MORE_MENU.get(area, []), PASSWORD]]
+    account = [entry(item) for item in ACCOUNT_MENU.get(area, [PASSWORD])]
+    account_urls = {item['url'] for item in account}
     teacher_page_url = ''
     if area == Role.TEACHER:
         teacher_page_url = build_tenant_url(
@@ -106,8 +114,13 @@ def build_navigation(request):
         )
     return {
         'area': area,
-        'main': [entry(item) for item in MAIN_MENU.get(area, [HOME])],
+        'main': main,
         'more': more,
+        'side': [item for item in more if item['url'] not in account_urls],
+        'account': account,
+        'title': next(
+            (item['label'] for item in [*main, *more] if item['active']), ''
+        ),
         'more_active': any(item['active'] for item in more),
         'other_areas': [a for a in get_areas(request.user) if a != area],
         'teacher_page_url': teacher_page_url,

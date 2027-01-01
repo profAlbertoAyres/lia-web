@@ -1,0 +1,5 @@
+<div class="list-no-results">
+  <p>Nada encontrado{% if query %} para “{{ query }}”{% endif %}{% if tabs %} nesta aba{% endif %}.</p>
+  {% for item in tabs %}{% if item.count %}<a class="btn btn-sm btn-primary" href="?{{ item.query }}">Ver em {{ item.label }} ({{ item.count }})</a> {% endif %}{% endfor %}
+  <a class="btn btn-sm btn-outline-primary" href="{{ clear_url }}">Limpar pesquisa</a>
+</div>

@@ -1,0 +1,21 @@
+<div class="dash-cards dash-cards-{{ cards|length }} mb-3">
+  {% for card in cards %}
+    <section>
+      <div class="dash-card">
+        <h2 class="dash-card-title"><span class="dash-icon"><i class="bi bi-{{ card.icon }}" aria-hidden="true"></i></span>{{ card.title }}</h2>
+        <dl class="dash-figures">
+          {% for figure in card.figures %}
+            <div>
+              <dt><span class="dash-dot dash-dot-{{ figure.tone }}"></span>{{ figure.label }}</dt>
+              <dd>{% if figure.url %}<a href="{{ figure.url }}">{{ figure.value }}</a>{% else %}{{ figure.value }}{% endif %}</dd>
+            </div>
+          {% endfor %}
+        </dl>
+        <div class="dash-card-actions">
+          <a class="btn btn-sm btn-outline-primary flex-fill" href="{{ card.url }}" aria-label="Ver {{ card.title|lower }}"><i class="bi bi-eye me-1" aria-hidden="true"></i>Ver</a>
+          {% if card.new_url %}<a class="btn btn-sm btn-primary flex-fill" href="{{ card.new_url }}" aria-label="Cadastrar em {{ card.title|lower }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Cadastrar</a>{% endif %}
+        </div>
+      </div>
+    </section>
+  {% endfor %}
+</div>

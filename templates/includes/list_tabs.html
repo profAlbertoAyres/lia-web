@@ -1,0 +1,7 @@
+<ul class="nav nav-pills mb-3">
+  {% for item in tabs %}
+    <li class="nav-item">
+      <a class="nav-link{% if item.value == current %} active{% endif %}" {% if item.value == current %}aria-current="page"{% endif %} href="?{{ item.query }}">{{ item.label }}<span class="list-count">{{ item.count }}</span></a>
+    </li>
+  {% endfor %}
+</ul>

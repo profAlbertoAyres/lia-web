@@ -1,0 +1,25 @@
+{# Barra de título do computador. No celular, a conta fica no painel "Mais". #}
+<header class="app-header d-none d-lg-flex">
+  <button class="app-header-button app-sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true" aria-label="Menu lateral" title="Esconder ou mostrar o menu"><i class="bi bi-list" aria-hidden="true"></i></button>
+  <p class="h5 fw-bold mb-0 me-auto text-truncate">{{ nav.title }}</p>
+  <a class="app-header-button" href="{% url 'notifications' %}" aria-label="Notificações" title="Notificações"><i class="bi bi-bell" aria-hidden="true"></i></a>
+  <div class="dropdown">
+    <button class="app-account" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      {% include 'includes/avatar.html' with person=user %}
+      <span class="app-account-name text-truncate">{{ user.name }}</span>
+      <i class="bi bi-chevron-down" aria-hidden="true"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      {% for item in nav.account %}
+        <li><a class="dropdown-item" href="{{ item.url }}"><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i>{{ item.label }}</a></li>
+      {% endfor %}
+      <li><hr class="dropdown-divider"></li>
+      <li>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair</button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</header>

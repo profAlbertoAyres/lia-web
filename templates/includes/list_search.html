@@ -1,0 +1,9 @@
+{# Pesquisa das listagens, só no computador. Recebe target, placeholder e, quando há abas, param_name e param_value. #}
+<form class="list-search" method="get" role="search" hx-get="{{ request.path }}" hx-trigger="input delay:300ms, submit" hx-target="#{{ target }}" hx-select="#{{ target }}" hx-swap="outerHTML" hx-replace-url="true" hx-sync="this:replace">
+  {% if param_name %}<input type="hidden" name="{{ param_name }}" value="{{ param_value }}">{% endif %}
+  <label class="visually-hidden" for="list-search">Pesquisar</label>
+  <div class="input-group">
+    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+    <input class="form-control" type="search" name="q" id="list-search" value="{{ query }}" placeholder="{{ placeholder }}" autocomplete="off" enterkeyhint="search">
+  </div>
+</form>
