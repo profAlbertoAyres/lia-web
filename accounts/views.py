@@ -863,6 +863,7 @@ class TeacherPageView(TenantPageMixin, DetailView):
             for name in ['instagram', 'youtube', 'tiktok', 'facebook']
             if (url := getattr(self.object, name))
         ]
+        educations = self.object.educations.all()
         return super().get_context_data(
             modalities=self.object.modalities.filter(is_active=True),
             service_modes=self.object.service_modes.filter(is_active=True),
@@ -872,7 +873,10 @@ class TeacherPageView(TenantPageMixin, DetailView):
             )
             .exclude(description='', differential='')
             .select_related('modality'),
-            educations=self.object.educations.all(),
+            educations=educations,
+            about_filled=bool(
+                self.object.bio or self.object.extra_info or educations
+            ),
             work_steps=self.object.work_steps.all(),
             photos=self.object.page_photos.all(),
             videos=self.object.page_videos.all(),

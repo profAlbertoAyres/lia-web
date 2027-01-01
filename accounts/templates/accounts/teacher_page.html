@@ -4,181 +4,209 @@
 {% block title %}{{ teacher.user.name }}{% endblock %}
 
 {% block page %}
-  <main class="teacher-page container-md pb-4 py-md-4">
-    {% if page_theme.logo %}
-      <p class="text-center text-md-start py-3 pt-md-0 mb-0"><img class="page-logo" src="{{ page_theme.logo.url }}" alt="{{ teacher }}"></p>
-    {% else %}
-      <p class="h5 mb-3 d-none d-md-flex align-items-center gap-2">{% include 'includes/brand.html' %}</p>
-    {% endif %}
-    <img class="teacher-cover{% if page_theme.cover %} is-custom{% endif %} w-100 object-fit-cover mb-md-3" src="{% if page_theme.cover %}{{ page_theme.cover.url }}{% else %}{% static 'img/training.jpg' %}{% endif %}" alt="">
-    <div class="row g-3">
-      <section class="col-md">
-        <div class="teacher-card teacher-intro d-flex flex-column flex-lg-row align-items-center align-items-md-start gap-3 gap-lg-4">
-          {% if teacher.user.photo %}
-            <img class="teacher-photo object-fit-cover flex-shrink-0" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}">
-          {% endif %}
-          <div class="text-center text-md-start">
-            <h1 class="fw-bold mb-1">{{ teacher.user.name }}</h1>
-            <p class="text-body-secondary">{% blocktranslate with cref=teacher.cref_display %}CREF {{ cref }}{% endblocktranslate %}{% if teacher.city_display %}<span class="d-block"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ teacher.city_display }}</span>{% endif %}</p>
-            {% if teacher.headline %}<p class="lead text-break">{{ teacher.headline }}</p>{% endif %}
-            <a class="btn btn-primary d-none d-md-inline-block" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>{% translate "Quero treinar" %}</a>
-          </div>
-        </div>
-      </section>
-      {% if modalities or service_modes or social_links %}
-        <div class="col-md-5 col-lg-4">
-          <div class="teacher-card teacher-details text-center text-md-start">
-            {% if modalities %}
-              <section class="mb-4">
-                <h2 class="h5 fw-bold">{% translate "Modalidades" %}</h2>
-                <ul class="list-unstyled d-flex flex-wrap justify-content-center justify-content-md-start gap-2 mb-0">
-                  {% for modality in modalities %}
-                    <li class="teacher-modality"><i class="bi bi-check2 me-2" aria-hidden="true"></i>{{ modality.name }}</li>
-                  {% endfor %}
-                </ul>
-              </section>
-            {% endif %}
-            {% if service_modes %}
-              <section class="mb-4">
-                <h2 class="h5 fw-bold">{% translate "Atendimento" %}</h2>
-                <ul class="list-unstyled d-flex flex-wrap justify-content-center justify-content-md-start gap-2 mb-0">
-                  {% for mode in service_modes %}
-                    <li class="teacher-modality"><i class="bi bi-check2 me-2" aria-hidden="true"></i>{{ mode.name }}</li>
-                  {% endfor %}
-                </ul>
-              </section>
-            {% endif %}
-            {% if social_links %}
-              <section>
-                <h2 class="h5 fw-bold">{% translate "Redes sociais" %}</h2>
-                <ul class="list-unstyled d-flex flex-wrap justify-content-center justify-content-md-start column-gap-4 mb-0">
-                  {% for label, url in social_links %}
-                    <li><a class="teacher-social" href="{{ url }}" target="_blank" rel="noopener"><i class="bi bi-{{ label|lower }} me-2" aria-hidden="true"></i>{{ label }}</a></li>
-                  {% endfor %}
-                </ul>
-              </section>
-            {% endif %}
-          </div>
-        </div>
-      {% endif %}
-      {% if teacher.bio or teacher.since_year or educations or teacher.extra_info %}
-        <section class="col-12">
-          <div class="teacher-card teacher-section text-break">
-            <h2 class="h4 fw-bold mb-3">{% translate "Sobre" %}</h2>
-            {{ teacher.bio|linebreaks }}
-            {% if teacher.since_year %}<p><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>{% blocktranslate with since_year=teacher.since_year|stringformat:'d' %}Atende desde {{ since_year }}{% endblocktranslate %}</p>{% endif %}
-            {% if educations %}
-              <h3 class="h6 fw-bold">{% translate "Formação" %}</h3>
-              <ul class="list-unstyled">
-                {% for item in educations %}<li class="mb-2"><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>{{ item.course }}<span class="d-block text-body-secondary">{{ item.institution }}, {{ item.year|stringformat:'d' }}</span></li>{% endfor %}
-              </ul>
-            {% endif %}
-            {{ teacher.extra_info|linebreaks }}
-          </div>
-        </section>
-      {% endif %}
-      {% if described_modalities %}
-        <section class="col-12">
-          <div class="teacher-card teacher-section text-break">
-            <h2 class="h4 fw-bold mb-3">{% translate "O que eu ensino" %}</h2>
-            <div class="row g-4">
-              {% for item in described_modalities %}
-                <div class="col-md-6">
-                  <h3 class="h5 fw-bold">{{ item.modality }}</h3>
-                  {{ item.description|linebreaks }}
-                  {% if item.differential %}<div class="teacher-differential"><strong>{% translate "Diferencial" %}</strong>{{ item.differential|linebreaks }}</div>{% endif %}
-                </div>
-              {% endfor %}
-            </div>
-          </div>
-        </section>
-      {% endif %}
-      {% if work_steps %}
-        <section class="col-12">
-          <div class="teacher-card teacher-section text-break">
-            <h2 class="h4 fw-bold mb-3">{% translate "Como trabalho" %}</h2>
-            <ol class="form-steps teacher-steps">
-              {% for step in work_steps %}<li><strong>{{ step.title }}</strong>{{ step.text|linebreaksbr }}</li>{% endfor %}
-            </ol>
-          </div>
-        </section>
-      {% endif %}
-      {% if photos or videos %}
-        <section class="col-12">
-          <div class="teacher-card teacher-section">
-            <h2 class="h4 fw-bold mb-3">{% translate "Fotos e vídeos" %}</h2>
-            {% if photos %}
-              <ul class="teacher-gallery list-unstyled">
-                {% for item in photos %}<li><a href="{{ item.photo.url }}" target="_blank" rel="noopener"><img src="{{ item.photo.url }}" alt="{% blocktranslate with counter=forloop.counter name=teacher.user.name %}Foto {{ counter }} de {{ name }}{% endblocktranslate %}" loading="lazy"></a></li>{% endfor %}
-              </ul>
-            {% endif %}
-            <div class="row g-3">
-              {% for video in videos %}
-                <div class="col-md-6">
-                  {# O YouTube só toca se souber de que site vem o pedido. #}
-                  <div class="ratio ratio-16x9"><iframe class="rounded-3" src="{{ video.embed_url }}" title="{{ video.title }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-                  <p class="fw-semibold text-break mt-2 mb-0">{{ video.title }}</p>
-                </div>
-              {% endfor %}
-            </div>
-          </div>
-        </section>
-      {% endif %}
-      {% if gyms or teacher.other_locations or schedule %}
-        <section class="col-12">
-          <div class="teacher-card teacher-section text-break">
-            <div class="row g-4">
-              {% if gyms or teacher.other_locations %}
-                <div class="col-md">
-                  <h2 class="h4 fw-bold mb-3">{% translate "Onde atendo" %}</h2>
-                  <ul class="list-unstyled mb-0">
-                    {% for gym in gyms %}
-                      <li class="mb-4">
-                        <h3 class="h6 fw-bold mb-1">{{ gym.name }}</h3>
-                        <p class="mb-2">{{ gym.address_display }}</p>
-                        <a class="btn btn-outline-primary" href="{{ gym.directions_url }}" target="_blank" rel="noopener" aria-label="{% blocktranslate with name=gym.name %}Como chegar: {{ name }}{% endblocktranslate %}"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{% translate "Como chegar" %}</a>
-                      </li>
-                    {% endfor %}
-                  </ul>
-                  {% if teacher.other_locations %}<h3 class="h6 fw-bold mb-1">{% translate "Outros locais" %}</h3>{{ teacher.other_locations|linebreaks }}{% endif %}
-                </div>
-              {% endif %}
-              {% if schedule %}
-                <div class="col-md">
-                  <h2 class="h4 fw-bold mb-3">{% translate "Horários" %}</h2>
-                  <dl class="teacher-hours mb-0">
-                    {% for day, periods in schedule %}<div><dt>{{ day }}</dt><dd>{% for period in periods %}<span class="d-block">{% blocktranslate with start_time=period.start_time|time:'H:i' end_time=period.end_time|time:'H:i' %}{{ start_time }} às {{ end_time }}{% endblocktranslate %}</span>{% endfor %}</dd></div>{% endfor %}
-                  </dl>
-                </div>
-              {% endif %}
-            </div>
-          </div>
-        </section>
-      {% endif %}
-      {% if plans %}
-        <section class="col-12">
-          <div class="teacher-card teacher-section text-break">
-            <h2 class="h4 fw-bold mb-3">{% translate "Planos" %}</h2>
-            <div class="row g-3">
-              {% for plan in plans %}<div class="col-md-6">{% include 'showcase/plan_card.html' %}</div>{% endfor %}
-            </div>
-          </div>
-        </section>
-      {% endif %}
-      <section class="col-12">
-        <div class="teacher-card teacher-section">
-          <h2 class="h4 fw-bold mb-3">{% translate "Fale comigo" %}</h2>
-          <div class="d-grid d-sm-flex gap-2">
-            {% if teacher.show_whatsapp %}<a class="btn btn-outline-primary" href="https://wa.me/55{{ teacher.user.phone }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>WhatsApp</a>{% endif %}
-            <a class="btn btn-outline-primary" href="{% url 'contact' %}"><i class="bi bi-chat-left-text me-2" aria-hidden="true"></i>{% translate "Enviar mensagem" %}</a>
-          </div>
-        </div>
-      </section>
+  {# As seções vazias não aparecem; section_tone alterna o fundo das que sobram. #}
+  {% cycle 'is-surface' 'is-plain' as section_tone silent %}
+  <header class="teacher-header">
+    <div class="teacher-container container-xl">
+      <a class="teacher-brand plain-link" href="{% url 'teacher_page' %}">{% if page_theme.logo %}<img src="{{ page_theme.logo.url }}" alt="{{ teacher }}">{% else %}{{ teacher.user.name }}{% endif %}</a>
+      <nav class="d-none d-xl-block" aria-label="{% translate "Seções da página" %}">
+        <ul class="list-unstyled d-flex mb-0">
+          {% if about_filled %}<li><a class="plain-link" href="#about">{% translate "Sobre" %}</a></li>{% endif %}
+          {% if described_modalities %}<li><a class="plain-link" href="#teaching">{% translate "O que ensino" %}</a></li>{% endif %}
+          {% if photos %}<li><a class="plain-link" href="#photos">{% translate "Fotos" %}</a></li>{% endif %}
+          {% if videos %}<li><a class="plain-link" href="#videos">{% translate "Vídeos" %}</a></li>{% endif %}
+          {% if plans %}<li><a class="plain-link" href="#plans">{% translate "Planos" %}</a></li>{% endif %}
+          {% if gyms or teacher.other_locations %}<li><a class="plain-link" href="#places">{% translate "Onde atendo" %}</a></li>{% endif %}
+        </ul>
+      </nav>
+      <a class="btn btn-primary d-none d-md-inline-block" href="{% url 'student_signup' %}">{% translate "Quero treinar" %}</a>
     </div>
-    <p class="text-center mt-4 mb-0 d-none d-md-block"><a class="btn btn-primary btn-lg" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>{% translate "Quero treinar" %}</a></p>
+  </header>
+  <main class="teacher-page text-break">
+    <section class="teacher-hero">
+      <img class="teacher-hero-cover" src="{% if page_theme.cover %}{{ page_theme.cover.url }}{% else %}{% static 'img/training.jpg' %}{% endif %}" alt="">
+      <div class="teacher-container container-xl">
+        <div class="teacher-hero-text">
+          {% if teacher.user.photo and not about_filled %}<img class="teacher-hero-photo" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}">{% endif %}
+          <p class="fw-semibold mb-2">{% blocktranslate with cref=teacher.cref_display %}CREF {{ cref }}{% endblocktranslate %}</p>
+          <h1>{{ teacher.user.name }}</h1>
+          {% if teacher.headline %}<p class="teacher-headline">{{ teacher.headline }}</p>{% endif %}
+          <div class="teacher-buttons">
+            <a class="btn btn-accent" href="{% url 'student_signup' %}">{% translate "Quero treinar" %}</a>
+            {% if teacher.show_whatsapp %}
+              <a class="btn teacher-btn-outline" href="https://wa.me/55{{ teacher.user.phone }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>WhatsApp</a>
+            {% else %}
+              <a class="btn teacher-btn-outline" href="{% url 'contact' %}"><i class="bi bi-chat-left-text me-2" aria-hidden="true"></i>{% translate "Enviar mensagem" %}</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </section>
+    {% if teacher.since_year or modalities or service_modes or teacher.city_display %}
+      <div class="teacher-facts">
+        <ul class="teacher-container container-xl list-unstyled mb-0">
+          {% if teacher.since_year %}<li><strong>{% blocktranslate with since_year=teacher.since_year|stringformat:'d' %}Desde {{ since_year }}{% endblocktranslate %}</strong>{% translate "atendendo alunos" %}</li>{% endif %}
+          {% if modalities %}<li><strong>{{ modalities|join:', ' }}</strong>{% translate "modalidades" %}</li>{% endif %}
+          {% if service_modes %}<li><strong>{{ service_modes|join:', ' }}</strong>{% translate "atendimento" %}</li>{% endif %}
+          {% if teacher.city_display %}<li><strong>{{ teacher.city_display }}</strong>{% translate "cidade" %}</li>{% endif %}
+        </ul>
+      </div>
+    {% endif %}
+    {% if about_filled %}
+      {% cycle section_tone %}
+      <section class="teacher-section {{ section_tone }}" id="about">
+        <div class="teacher-container container-xl">
+          <div class="row g-4 g-lg-5 align-items-center">
+            {% if teacher.user.photo %}<div class="col-md-5 col-lg-4"><img class="teacher-portrait" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}"></div>{% endif %}
+            <div class="col-md{% if not teacher.user.photo %} teacher-text{% endif %}">
+              <h2>{% translate "Sobre" %}</h2>
+              {{ teacher.bio|linebreaks }}
+              {% if educations %}
+                <h3>{% translate "Formação" %}</h3>
+                <ul class="teacher-lines list-unstyled">
+                  {% for item in educations %}<li><strong>{{ item.course }}</strong><span>{{ item.institution }}, {{ item.year|stringformat:'d' }}</span></li>{% endfor %}
+                </ul>
+              {% endif %}
+              {{ teacher.extra_info|linebreaks }}
+            </div>
+          </div>
+        </div>
+      </section>
+    {% endif %}
+    {% if described_modalities %}
+      {% cycle section_tone %}
+      <section class="teacher-section {{ section_tone }}" id="teaching">
+        <div class="teacher-container container-xl">
+          <h2>{% translate "O que eu ensino" %}</h2>
+          <div class="row g-4 gx-lg-5">
+            {% for item in described_modalities %}
+              <div class="col-md-6">
+                <div class="teacher-modality">
+                  <h3>{{ item.modality }}</h3>
+                  {{ item.description|linebreaks }}
+                  {% if item.differential %}<p class="fw-semibold mb-0"><i class="bi bi-star-fill me-2" aria-hidden="true"></i><span class="visually-hidden">{% translate "Diferencial" %}: </span>{{ item.differential|linebreaksbr }}</p>{% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+    {% if work_steps %}
+      <section class="teacher-section is-dark">
+        <div class="teacher-container container-xl">
+          <h2>{% translate "Como trabalho" %}</h2>
+          <ol class="teacher-steps list-unstyled mb-0">
+            {% for step in work_steps %}<li><span class="teacher-step-number" aria-hidden="true">{{ forloop.counter }}</span><div><h3>{{ step.title }}</h3>{{ step.text|linebreaksbr }}</div></li>{% endfor %}
+          </ol>
+        </div>
+      </section>
+    {% endif %}
+    {% if photos %}
+      {% cycle section_tone %}
+      <section class="teacher-section {{ section_tone }}" id="photos">
+        <div class="teacher-container container-xl">
+          <h2>{% translate "Fotos" %}</h2>
+          <ul class="teacher-gallery list-unstyled mb-0{% if photos|length < 3 %} is-short{% endif %}">
+            {% for item in photos %}
+              <li>
+                <a href="{{ item.photo.url }}" target="_blank" rel="noopener"><img src="{{ item.photo.url }}" alt="{% if item.title %}{{ item.title }}{% else %}{% blocktranslate with counter=forloop.counter name=teacher.user.name %}Foto {{ counter }} de {{ name }}{% endblocktranslate %}{% endif %}" loading="lazy"></a>
+                {% if item.title %}<h3>{{ item.title }}</h3>{% endif %}
+                {% if item.text %}<p>{{ item.text }}</p>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+    {% endif %}
+    {% if videos %}
+      {% cycle section_tone %}
+      <section class="teacher-section {{ section_tone }}" id="videos">
+        <div class="teacher-container container-xl">
+          <h2>{% translate "Vídeos" %}</h2>
+          {% for video in videos %}
+            <div class="teacher-video{% if video.is_vertical %} is-vertical{% endif %}">
+              {# O YouTube só toca se souber de que site vem o pedido. #}
+              <iframe src="{{ video.embed_url }}" title="{% if video.title %}{{ video.title }}{% else %}{% blocktranslate with counter=forloop.counter name=teacher.user.name %}Vídeo {{ counter }} de {{ name }}{% endblocktranslate %}{% endif %}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+              {% if video.title or video.text %}
+                <div>
+                  {% if video.title %}<h3>{{ video.title }}</h3>{% endif %}
+                  {% if video.text %}<p class="mb-0">{{ video.text }}</p>{% endif %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+    {% if plans %}
+      {% cycle section_tone %}
+      <section class="teacher-section {{ section_tone }}" id="plans">
+        <div class="teacher-container container-xl">
+          <h2>{% translate "Planos" %}</h2>
+          <div class="row g-3 g-lg-4">
+            {% url 'student_signup' as signup_url %}
+            {% for plan in plans %}<div class="col-md-6 {% if plans|length == 4 %}col-xl-3{% else %}col-lg-4{% endif %}">{% include 'showcase/plan_card.html' %}</div>{% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+    {% if gyms or teacher.other_locations or schedule %}
+      {% cycle section_tone %}
+      <section class="teacher-section {{ section_tone }}" id="places">
+        <div class="teacher-container container-xl">
+          <div class="row g-5">
+            {% if gyms or teacher.other_locations %}
+              <div class="col-lg">
+                <h2>{% translate "Onde atendo" %}</h2>
+                <ul class="teacher-lines list-unstyled mb-0">
+                  {% for gym in gyms %}
+                    <li>
+                      <div><h3>{{ gym.name }}</h3>{{ gym.address_display }}</div>
+                      <a class="btn btn-outline-primary flex-shrink-0" href="{{ gym.directions_url }}" target="_blank" rel="noopener" aria-label="{% blocktranslate with name=gym.name %}Como chegar: {{ name }}{% endblocktranslate %}"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{% translate "Como chegar" %}</a>
+                    </li>
+                  {% endfor %}
+                  {% if teacher.other_locations %}<li><div><h3>{% translate "Outros locais" %}</h3>{{ teacher.other_locations|linebreaksbr }}</div></li>{% endif %}
+                </ul>
+              </div>
+            {% endif %}
+            {% if schedule %}
+              <div class="col-lg-5">
+                <h2>{% translate "Horários" %}</h2>
+                <dl class="teacher-hours mb-0">
+                  {% for day, periods in schedule %}<div><dt>{{ day }}</dt><dd>{% for period in periods %}<span class="d-block">{% blocktranslate with start_time=period.start_time|time:'H:i' end_time=period.end_time|time:'H:i' %}{{ start_time }} às {{ end_time }}{% endblocktranslate %}</span>{% endfor %}</dd></div>{% endfor %}
+                </dl>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+    <section class="teacher-contact">
+      <div class="teacher-container container-xl">
+        <div>
+          <h2 class="mb-2">{% translate "Fale comigo" %}</h2>
+          <p class="mb-0">{% translate "Tire suas dúvidas antes de começar." %}</p>
+        </div>
+        <div class="teacher-buttons">
+          <a class="btn btn-accent d-none d-md-inline-block" href="{% url 'student_signup' %}">{% translate "Quero treinar" %}</a>
+          {% if teacher.show_whatsapp %}<a class="btn teacher-btn-outline" href="https://wa.me/55{{ teacher.user.phone }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>WhatsApp</a>{% endif %}
+          <a class="btn teacher-btn-outline" href="{% url 'contact' %}"><i class="bi bi-chat-left-text me-2" aria-hidden="true"></i>{% translate "Enviar mensagem" %}</a>
+        </div>
+      </div>
+    </section>
   </main>
-  {# Com a logo do professor, a marca do Lia fica só aqui. #}
-  <footer class="teacher-footer{% if not page_theme.logo %} d-md-none{% endif %} p-3"><div class="d-flex align-items-center justify-content-center gap-2">{% include 'includes/brand.html' %}</div></footer>
+  <footer class="teacher-footer">
+    <div class="teacher-container container-xl">
+      <span>{{ teacher.user.name }}</span>
+      {% if social_links %}
+        <ul class="list-unstyled d-flex flex-wrap justify-content-center mb-0">
+          {% for label, url in social_links %}<li><a class="plain-link" href="{{ url }}" target="_blank" rel="noopener"><i class="bi bi-{{ label|lower }} me-2" aria-hidden="true"></i>{{ label }}</a></li>{% endfor %}
+        </ul>
+      {% endif %}
+      <span>{% translate "Feito com Lia Movimento" %}</span>
+    </div>
+  </footer>
   {# No celular, o botão principal fica sempre à vista. #}
-  <div class="teacher-action d-md-none"><a class="btn btn-primary w-100" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>{% translate "Quero treinar" %}</a></div>
+  <div class="teacher-action d-md-none"><a class="btn btn-primary w-100" href="{% url 'student_signup' %}">{% translate "Quero treinar" %}</a></div>
 {% endblock %}

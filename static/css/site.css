@@ -258,11 +258,6 @@
   --bs-dropdown-link-active-bg: var(--lia-primary);
 }
 
-.teacher-footer {
-  background-color: var(--lia-dark);
-  color: #fff;
-}
-
 .access-form,
 .narrow-form {
   width: 100%;
@@ -447,43 +442,6 @@
 .signup-form legend .bi {
   margin-right: 0.5rem;
   color: var(--lia-primary);
-}
-
-.teacher-page {
-  --bs-gutter-x: 1.5rem;
-}
-
-.teacher-cover {
-  height: 18rem;
-  object-position: 45% 20%;
-}
-
-.teacher-card {
-  padding: 1rem 1.5rem 0;
-}
-
-.teacher-photo {
-  position: relative;
-  width: 9.75rem;
-  height: 9.75rem;
-  margin-top: -5.875rem;
-  border: 5px solid var(--lia-light);
-  border-radius: 50%;
-}
-
-.teacher-modality {
-  padding: 0.6rem 1rem;
-  background-color: var(--lia-surface);
-  border-radius: var(--bs-border-radius);
-  color: var(--lia-title);
-  font-weight: 600;
-}
-
-.teacher-social {
-  display: inline-block;
-  padding: 0.65rem 0;
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .teacher-option {
@@ -2284,36 +2242,6 @@
     object-position: 50% 8%;
   }
 
-  .teacher-card {
-    height: 100%;
-    padding: 1.75rem;
-    border-radius: 1.75rem;
-  }
-
-  .teacher-intro {
-    background-color: #fff;
-  }
-
-  .teacher-details {
-    --bs-heading-color: var(--lia-light);
-    background-color: var(--lia-dark);
-  }
-
-  .teacher-photo {
-    height: 12rem;
-    margin-top: 0;
-    border: 0;
-    border-radius: 1.25rem;
-  }
-
-  .teacher-modality {
-    background-color: var(--lia-accent);
-  }
-
-  .teacher-social,
-  .teacher-social:hover {
-    color: var(--lia-accent);
-  }
 }
 
 /* Mapa da academia */
@@ -2356,31 +2284,379 @@
   font-weight: 700;
 }
 
-/* Página pública do professor */
+/* Página pública do professor: faixas na largura toda, com o conteúdo no
+   centro. --teacher-band é a cor escura da abertura, do "Como trabalho" e do
+   rodapé; com 45% da cor principal, a letra branca se lê em qualquer cor. */
+:root {
+  --teacher-band: var(--lia-dark);
+}
+
+.page-theme {
+  --teacher-band: color-mix(in srgb, var(--page-primary) 45%, #000);
+}
+
+/* No fundo escuro, a cor principal é clara e viraria marrom. */
+[data-bs-theme="dark"] > .page-theme {
+  --teacher-band: color-mix(in srgb, var(--page-primary) 18%, #000);
+}
+
+.teacher-container {
+  --bs-gutter-x: 2.5rem;
+  max-width: 74.5rem;
+}
+
+.plain-link,
+.plain-link:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.plain-link:hover {
+  text-decoration: underline;
+}
+
+.teacher-header {
+  background-color: var(--lia-surface);
+  border-bottom: 1px solid var(--lia-line);
+}
+
+.teacher-header .teacher-container {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  min-height: 4.5rem;
+}
+
+.teacher-header nav ul {
+  gap: 0.25rem;
+}
+
+.teacher-header nav a {
+  display: block;
+  padding: 0.75rem 0.625rem;
+  font-weight: 600;
+}
+
+.teacher-brand {
+  margin-right: auto;
+  color: var(--lia-title);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.teacher-brand img {
+  display: block;
+  max-width: 13rem;
+  height: 3.5rem;
+  object-fit: contain;
+  object-position: left;
+}
+
+.teacher-page {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.teacher-page h1,
+.teacher-page h2,
+.teacher-page h3 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.teacher-page h2 {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.125rem);
+}
+
+.teacher-page h3 {
+  font-size: 1.1875rem;
+}
+
+.teacher-hero,
+.teacher-section.is-dark,
+.teacher-contact {
+  --bs-heading-color: currentColor;
+}
+
+.teacher-hero {
+  position: relative;
+  background-color: var(--teacher-band);
+  color: #fff;
+}
+
+.teacher-hero-cover {
+  display: block;
+  width: 100%;
+  height: clamp(14rem, 40vw, 24rem);
+  object-fit: cover;
+}
+
+.teacher-hero-text {
+  padding: 1.75rem 0 2.25rem;
+}
+
+.teacher-hero-photo {
+  width: 7rem;
+  height: 7rem;
+  margin-bottom: 1rem;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+.teacher-hero h1 {
+  font-size: clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem);
+  line-height: 1.05;
+}
+
+.teacher-headline {
+  margin: 1rem 0 0;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  line-height: 1.45;
+}
+
+.teacher-buttons {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.teacher-hero .teacher-buttons {
+  margin-top: 1.75rem;
+}
+
+.teacher-buttons .btn {
+  padding-inline: 1.5rem;
+}
+
+.teacher-btn-outline {
+  --bs-btn-color: currentColor;
+  --bs-btn-border-color: currentColor;
+  --bs-btn-hover-color: currentColor;
+  --bs-btn-hover-border-color: currentColor;
+  --bs-btn-active-color: currentColor;
+  --bs-btn-active-border-color: currentColor;
+  color: inherit;
+}
+
+.teacher-btn-outline:hover {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.teacher-facts {
+  background-color: var(--lia-surface);
+  border-bottom: 1px solid var(--lia-line);
+}
+
+.teacher-facts ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding-block: 1.25rem;
+}
+
+.teacher-facts li {
+  font-size: 0.9375rem;
+}
+
+.teacher-facts strong {
+  display: block;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.teacher-section {
+  padding: 3.25rem 0;
+}
+
+.teacher-section.is-surface {
+  --plan-background: var(--lia-light);
+  background-color: var(--lia-surface);
+}
+
+.teacher-section.is-plain {
+  --plan-background: var(--lia-surface);
+}
+
+.teacher-section.is-dark {
+  background-color: var(--teacher-band);
+  color: #fff;
+}
+
+.teacher-text {
+  max-width: 50rem;
+}
+
+.teacher-portrait {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+h3:has(+ .teacher-lines) {
+  margin: 1.75rem 0 0.75rem;
+}
+
+.teacher-lines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--lia-line);
+}
+
+.teacher-lines h3 {
+  margin-bottom: 0.125rem;
+}
+
+.teacher-lines .btn {
+  margin-top: 0.5rem;
+}
+
+.teacher-modality {
+  height: 100%;
+  padding-top: 1.25rem;
+  border-top: 3px solid var(--lia-accent);
+}
+
+.teacher-modality .bi {
+  color: var(--lia-accent);
+}
+
+.teacher-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 1.75rem;
+}
+
 .teacher-steps li {
-  font-size: 1rem;
+  display: flex;
+  gap: 1rem;
 }
 
-.teacher-steps li:not(:last-child)::after {
-  content: none;
+.teacher-step-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background-color: var(--lia-accent);
+  border-radius: 0.625rem;
+  color: var(--lia-on-accent);
+  font-size: 1.375rem;
+  font-weight: 800;
 }
 
-.teacher-differential {
-  padding: 0.75rem 1rem;
-  border-left: 3px solid var(--lia-accent);
-  background-color: var(--lia-light);
+/* No celular, as fotos passam para o lado, e a ponta da próxima aparece. */
+.teacher-gallery {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
 }
 
-.teacher-differential p:last-child {
+.teacher-gallery li {
+  flex: 0 0 84%;
+  scroll-snap-align: start;
+}
+
+.teacher-gallery li:only-child {
+  flex-basis: 100%;
+}
+
+.teacher-gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.875rem;
+}
+
+.teacher-gallery h3 {
+  margin: 0.875rem 0 0.25rem;
+}
+
+.teacher-gallery a + p {
+  margin-top: 0.875rem;
+}
+
+.teacher-gallery p {
   margin-bottom: 0;
+}
+
+.teacher-video {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.teacher-video + .teacher-video {
+  margin-top: 2.5rem;
+}
+
+.teacher-video iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 1rem;
+}
+
+.teacher-video.is-vertical iframe {
+  max-width: 20rem;
+  aspect-ratio: 9 / 16;
+}
+
+.teacher-section .plan-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.75rem;
+  background-color: var(--plan-background);
+  border: 1px solid var(--lia-line);
+  border-radius: 1rem;
+}
+
+.teacher-section .plan-card .btn {
+  margin-top: auto;
+}
+
+.teacher-section .plan-card ul {
+  margin-bottom: 1.5rem !important;
+}
+
+.plan-card li {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.125rem 0;
+}
+
+.plan-card li .bi {
+  color: var(--lia-primary);
+}
+
+.plan-price {
+  color: var(--lia-primary);
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.plan-price span {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--bs-body-color);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .teacher-hours > div {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--bs-border-color);
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--lia-line);
 }
 
 .teacher-hours dd {
@@ -2388,67 +2664,149 @@
   text-align: right;
 }
 
+.teacher-contact {
+  padding: 3.25rem 0;
+  background-color: var(--lia-primary);
+  color: var(--lia-on-dark);
+}
+
+.teacher-contact .teacher-container {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.teacher-footer {
+  padding: 1rem 0;
+  background-color: var(--teacher-band);
+  color: #fff;
+}
+
+.teacher-footer .teacher-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem 2rem;
+}
+
+.teacher-footer ul {
+  column-gap: 1.5rem;
+}
+
+.teacher-footer a {
+  display: inline-block;
+  padding: 0.75rem 0;
+}
+
 .teacher-action {
   position: sticky;
   bottom: 0;
   z-index: 2;
-  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-  background-color: #fff;
-  border-top: 1px solid var(--bs-border-color);
+  padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+  background-color: var(--lia-surface);
+  border-top: 1px solid var(--lia-line);
 }
 
 @media (min-width: 768px) {
-  .teacher-section {
-    background-color: #fff;
+  .teacher-buttons {
+    display: flex;
+    flex-wrap: wrap;
   }
 
-  .teacher-steps {
+  .teacher-section,
+  .teacher-contact {
+    padding: 5rem 0;
+  }
+
+  .teacher-facts ul {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+
+  .teacher-facts li + li {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--lia-line);
+  }
+
+  .teacher-portrait {
+    aspect-ratio: 4 / 5;
+  }
+
+  .teacher-gallery {
     display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem 1.5rem;
+    overflow: visible;
+  }
+
+  .teacher-gallery.is-short {
     grid-template-columns: repeat(2, 1fr);
-    gap: 0 2rem;
+  }
+
+  .teacher-video {
+    grid-template-columns: 3fr 2fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .teacher-video.is-vertical {
+    grid-template-columns: 20rem minmax(0, 1fr);
+  }
+
+  .teacher-contact .teacher-container,
+  .teacher-footer .teacher-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }
 
-.teacher-gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: 0.75rem;
+/* O texto ocupa a metade esquerda, toda na cor cheia; a capa surge depois. */
+@media (min-width: 992px) {
+  .teacher-hero-cover {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 62%;
+    height: 100%;
+  }
+
+  .teacher-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, var(--teacher-band) 50%, transparent 80%);
+  }
+
+  .teacher-hero .teacher-container {
+    position: relative;
+    z-index: 2;
+  }
+
+  .teacher-hero-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    width: 50%;
+    min-height: 27.5rem;
+    padding: 4rem 2rem 4rem 0;
+  }
 }
 
-.teacher-gallery img {
+/* Fotos na área do professor */
+.photo-thumb {
   width: 100%;
-  aspect-ratio: 1;
+  max-width: 24rem;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: var(--bs-border-radius);
-}
-
-.teacher-section .plan-card {
-  height: 100%;
-  padding: 1.25rem;
-  background-color: #fff;
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
-}
-
-.plan-price {
-  color: var(--lia-primary);
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.plan-price span {
-  font-size: 1rem;
-  font-weight: 400;
 }
 
 /* Cores do professor (includes/page_theme.html): só no endereço dele. */
 .page-logo {
   max-width: min(15rem, 100%);
   max-height: 5rem;
-}
-
-.teacher-cover.is-custom {
-  object-position: center;
 }
 
 /* A página e o painel usam as cores do professor. */
@@ -2561,7 +2919,7 @@
   --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23000'/%3e%3c/svg%3e");
 }
 
-.page-theme a:not(.btn, .teacher-social) {
+.page-theme a:not(.btn, .plain-link) {
   color: var(--page-primary);
 }
 
@@ -2579,7 +2937,6 @@
   --bs-btn-active-color: var(--page-on-primary);
 }
 
-.page-theme .teacher-footer,
 .page-theme .form-steps li::before {
   background-color: var(--page-primary);
   color: var(--page-on-primary);
@@ -2590,14 +2947,7 @@
   color: var(--page-text);
 }
 
-.page-theme .teacher-modality {
-  background-color: var(--page-accent);
-  color: var(--page-on-accent);
-}
-
-.page-theme .teacher-action,
-.page-theme .access-form,
-.page-theme .teacher-section .plan-card {
+.page-theme .access-form {
   background-color: var(--page-surface);
 }
 
@@ -2623,20 +2973,8 @@
 }
 
 @media (min-width: 768px) {
-  .page-theme .access-page,
-  .page-theme .teacher-intro,
-  .page-theme .teacher-section {
+  .page-theme .access-page {
     background-color: var(--page-surface);
-  }
-
-  .page-theme .teacher-details {
-    --bs-heading-color: var(--page-on-primary);
-    background-color: var(--page-primary);
-  }
-
-  .page-theme .teacher-social,
-  .page-theme .teacher-social:hover {
-    color: var(--page-on-primary);
   }
 }
 
