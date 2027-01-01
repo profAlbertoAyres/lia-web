@@ -167,6 +167,6 @@ BOOTSTRAP5 = {'set_placeholder': False}
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': 'core.mail.ReadableConsoleBackend',
     },
 }
