@@ -1,3 +1,5 @@
+from itertools import groupby
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -177,6 +179,13 @@ class Workout(models.Model):
             and self.end_date < timezone.localdate()
         )
 
+    @property
+    def is_scheduled(self):
+        return (
+            self.start_date is not None
+            and self.start_date > timezone.localdate()
+        )
+
 
 class WorkoutSheet(models.Model):
     """Ficha do treino, como A, B ou C."""
@@ -238,6 +247,40 @@ class SheetExercise(models.Model):
             raise ValidationError({
                 'exercise': 'Este exercício não está disponível.',
             })
+
+    def get_sets(self):
+        """Séries planejadas; cada uma é a lista das etapas (meta, carga)."""
+        return [
+            [(stage.target, stage.load) for stage in stages]
+            for _, stages in groupby(
+                self.prescribed_sets.all(), key=lambda item: item.set_number
+            )
+        ]
+
+    def describe_sets(self):
+        """Resumo das séries: uma linha se iguais ou uma linha por série."""
+        sets = self.get_sets()
+        texts = [
+            ' + '.join(self._describe_stage(*stage) for stage in stages)
+            for stages in sets
+        ]
+        if len(sets) > 1 and all(stages == sets[0] for stages in sets):
+            return [f'{len(sets)} séries: {texts[0]}']
+        return [
+            f'Série {number}: {text}' for number, text in enumerate(texts, 1)
+        ]
+
+    def _describe_stage(self, target, load):
+        units = {
+            Measure.REPS: 'repetição' if target == 1 else 'repetições',
+            Measure.TIME: 's',
+            Measure.DISTANCE: 'm',
+        }
+        text = f'{target} {units[self.exercise.measure]}'
+        if load is None:
+            return text
+        load = f'{load:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
+        return f'{text} com {load} kg'
 
 
 class PrescribedSet(models.Model):

@@ -3,10 +3,18 @@
   <h1 class="h3 fw-bold mb-3">{% if object %}Editar exercício{% else %}Novo exercício{% endif %}</h1>
   <form method="post">
     {% csrf_token %}
-    {% bootstrap_form form %}
+    {% bootstrap_form_errors form type='non_fields' %}
+    <div class="row gx-3">
+      <div class="col-lg-5">{% bootstrap_field form.name placeholder='' %}</div>
+      <div class="col-lg-4">{% bootstrap_field form.muscle_group placeholder='' %}</div>
+      <div class="col-lg-3">{% bootstrap_field form.measure placeholder='' %}</div>
+      <div class="col-lg-7">{% bootstrap_field form.instructions placeholder='' %}</div>
+      <div class="col-lg-5">{% bootstrap_field form.video_url placeholder='' %}</div>
+      {% if form.is_active %}<div class="col-12">{% bootstrap_field form.is_active placeholder='' %}</div>{% endif %}
+    </div>
     <div class="form-actions">
       <button class="btn btn-primary" type="submit">Salvar exercício</button>
-      <a class="btn btn-link" href="{{ cancel_url }}">Cancelar</a>
+      <a class="btn btn-outline-danger" href="{{ cancel_url }}">Cancelar</a>
     </div>
   </form>
 </div>

@@ -1,0 +1,49 @@
+{% extends 'base_app.html' %}
+
+{% block title %}{{ workout.name }}{% endblock %}
+
+{% block content %}
+  <a class="app-link" href="{% url 'workouts' %}{% if workout.is_template %}?tab=templates{% endif %}">Voltar para treinos</a>
+  <div class="app-panel mb-4">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <h1 class="h3 fw-bold mb-1 text-break">{{ workout.name }}</h1>
+      {% include 'workouts/includes/workout_status.html' %}
+    </div>
+    {% if workout.link_id %}
+      <p class="mb-0"><a class="text-break" href="{% url 'student_detail' workout.link_id %}">{{ workout.link.student }}</a></p>
+      <p class="mb-0 text-body-secondary">{{ workout.start_date|date:'d/m/Y' }} a {{ workout.end_date|date:'d/m/Y' }}</p>
+    {% endif %}
+    <a class="btn btn-outline-primary mt-3" href="{% url 'workout_update' workout.pk %}">{% if workout.is_template %}Mudar nome{% else %}Mudar nome ou datas{% endif %}</a>
+  </div>
+
+  <h2 class="h5 fw-bold mb-3">Fichas</h2>
+  {% if sheets %}
+    <div class="list-group mb-3">
+      {% for sheet in sheets %}
+        <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% url 'sheet_detail' sheet.pk %}">
+          <span class="flex-grow-1 text-break">
+            <span class="d-block fw-semibold">{{ sheet.name }}</span>
+            <span class="d-block text-body-secondary">{% if sheet.exercise_count %}{{ sheet.exercise_count }} exercício{{ sheet.exercise_count|pluralize }}{% else %}Sem exercícios{% endif %}</span>
+          </span>
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>Nenhuma ficha.</p>
+  {% endif %}
+  <form class="mb-4" method="post" action="{% url 'sheet_create' workout.pk %}">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Nova ficha</button>
+  </form>
+
+  <div class="d-flex flex-wrap gap-2">
+    {% if workout.is_template %}
+      <a class="btn btn-outline-primary" href="{% url 'workout_create' %}?source={{ workout.pk }}">Usar com um aluno</a>
+    {% else %}
+      <a class="btn btn-outline-primary" href="{% url 'workout_create' %}?source={{ workout.pk }}">Copiar para outro treino</a>
+      <a class="btn btn-outline-primary" href="{% url 'workout_template_create' %}?source={{ workout.pk }}">Salvar como modelo</a>
+    {% endif %}
+    <a class="btn btn-outline-danger" href="{% url 'workout_delete' workout.pk %}">Excluir treino</a>
+  </div>
+{% endblock %}

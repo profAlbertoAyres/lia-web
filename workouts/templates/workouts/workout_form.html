@@ -1,0 +1,27 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <div class="app-form app-panel">
+    <h1 class="h3 fw-bold mb-3">{{ title }}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      <div class="row gx-3">
+        {% if form.link %}<div class="col-lg-6">{% bootstrap_field form.link placeholder='' %}</div>{% endif %}
+        <div class="col-lg-6">{% bootstrap_field form.name placeholder='' %}</div>
+        {% if form.start_date %}
+          <div class="col-lg-3">{% bootstrap_field form.start_date placeholder='' %}</div>
+          <div class="col-lg-3">{% bootstrap_field form.end_date placeholder='' %}</div>
+        {% endif %}
+        {% if form.source %}<div class="col-lg-6">{% bootstrap_field form.source placeholder='' %}</div>{% endif %}
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{% if object %}Salvar treino{% else %}Criar e montar{% endif %}</button>
+        <a class="btn btn-outline-danger" href="{% if object %}{% url 'workout_detail' object.pk %}{% else %}{% url 'workouts' %}{% endif %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

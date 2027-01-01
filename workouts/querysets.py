@@ -1,5 +1,6 @@
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 from accounts.models import LinkStatus
 from core.querysets import TenantQuerySet
@@ -31,6 +32,16 @@ class WorkoutQuerySet(TenantQuerySet):
 
     def templates(self):
         return self.filter(link=None)
+
+    def active(self):
+        today = timezone.localdate()
+        return self.filter(start_date__lte=today, end_date__gte=today)
+
+    def scheduled(self):
+        return self.filter(start_date__gt=timezone.localdate())
+
+    def expired(self):
+        return self.filter(end_date__lt=timezone.localdate())
 
 
 class WorkoutSessionQuerySet(TenantQuerySet):

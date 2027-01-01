@@ -1,0 +1,9 @@
+{# Uma etapa é a série comum; mais de uma, drop-set. Usa static/js/stage-formset.js. #}
+<div class="stage-formset mb-3" data-prefix="{{ formset.prefix }}" data-max="{{ formset.max_num }}">
+  {{ formset.management_form }}
+  <div class="stages">
+    {% for form in formset %}{% include 'workouts/includes/stage.html' with number=forloop.counter %}{% endfor %}
+  </div>
+  <template>{% include 'workouts/includes/stage.html' with form=formset.empty_form number='' %}</template>
+  <button class="btn btn-outline-primary mt-2" type="button" data-add-stage><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Etapa sem descanso (drop-set)</button>
+</div>

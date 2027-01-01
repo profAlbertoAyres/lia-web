@@ -1,0 +1,21 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Mudar nome da ficha{% endblock %}
+
+{% block content %}
+  <div class="app-form app-panel">
+    <h1 class="h3 fw-bold mb-3">Mudar nome da ficha</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      <div class="row gx-3">
+        <div class="col-lg-6 col-xxl-4">{% bootstrap_field form.name placeholder='' %}</div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar ficha</button>
+        <a class="btn btn-outline-danger" href="{% url 'sheet_detail' sheet.pk %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

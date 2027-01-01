@@ -1,0 +1,1 @@
+{% if workout.is_template %}<span class="badge text-bg-secondary">Modelo</span>{% elif workout.is_expired %}<span class="badge text-bg-danger">Vencido</span>{% elif workout.is_scheduled %}<span class="badge text-bg-secondary">Programado</span>{% else %}<span class="badge text-bg-success">Ativo</span>{% endif %}

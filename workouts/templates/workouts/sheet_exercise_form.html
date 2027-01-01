@@ -1,0 +1,33 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}{{ item.exercise }}{% endblock %}
+
+{% block content %}
+  <div class="app-form app-panel">
+    <p class="mb-1 text-body-secondary text-break">{{ item.sheet.workout }} · {{ item.sheet }}</p>
+    <h1 class="h3 fw-bold mb-3 text-break">{{ item.exercise }}</h1>
+    {% if has_different_sets %}
+      <div class="alert alert-light" role="note">As séries deste exercício são diferentes entre si. Mudar a meta ou a carga aqui deixa todas iguais.</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      <div class="row gx-4">
+        <div class="col-lg-3">{% bootstrap_field form.sets placeholder='' %}</div>
+        <div class="col-lg-9">{% include 'workouts/includes/stage_formset.html' with formset=stages %}</div>
+        <div class="col-lg-3">{% bootstrap_field form.rest_seconds placeholder='' %}</div>
+        <div class="col-lg-9">{% bootstrap_field form.notes placeholder='' %}</div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar exercício</button>
+        <a class="btn btn-outline-danger" href="{% url 'sheet_detail' item.sheet_id %}">Cancelar</a>
+      </div>
+      {# Depois do principal: a tecla Enter usa o primeiro botão. #}
+      <button class="btn btn-outline-primary my-2" type="submit" name="adjust" value="1">Salvar e ajustar cada série</button>
+    </form>
+    {% if item.pk %}<a class="app-link link-danger" href="{% url 'sheet_exercise_delete' item.pk %}">Tirar da ficha</a>{% endif %}
+  </div>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/stage-formset.js' %}"></script>{% endblock %}

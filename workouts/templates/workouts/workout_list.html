@@ -1,0 +1,26 @@
+{% extends 'base_app.html' %}
+{% load static %}
+
+{% block title %}Treinos{% endblock %}
+
+{% block content %}
+  <div class="list-head mb-3">
+    <h1 class="app-page-title h3 fw-bold mb-0">Treinos</h1>
+    {% if tab == 'templates' %}
+      <a class="btn btn-primary" href="{% url 'workout_template_create' %}"><i class="bi bi-plus-lg me-1 d-none d-lg-inline" aria-hidden="true"></i>Novo modelo</a>
+    {% else %}
+      <a class="btn btn-primary" href="{% url 'workout_create' %}"><i class="bi bi-plus-lg me-1 d-none d-lg-inline" aria-hidden="true"></i>Novo treino</a>
+    {% endif %}
+    {% include 'includes/list_search.html' with target='list-results' placeholder='Aluno ou nome do treino' param_name='tab' param_value=tab %}
+  </div>
+  <div id="list-results" aria-live="polite">
+    {% include 'includes/list_tabs.html' with current=tab %}
+    {% include 'workouts/includes/workout_rows.html' with show_student=True %}
+    {% include 'includes/list_foot.html' %}
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% static 'js/htmx-setup.js' %}"></script>
+{% endblock %}

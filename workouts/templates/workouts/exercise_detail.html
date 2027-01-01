@@ -7,14 +7,11 @@
   <div class="app-panel mb-3">
     <h1 class="h3 fw-bold mb-1 text-break">{{ exercise.name }}</h1>
     <p class="text-body-secondary">{% if exercise.teacher_id %}Meu exercício{% else %}Biblioteca comum{% endif %}{% if not exercise.is_active %} · Desativado{% endif %}</p>
-    <dl class="row mb-0">
-      <dt class="col-sm-3">Grupo muscular</dt>
-      <dd class="col-sm-9">{{ exercise.muscle_group }}</dd>
-      <dt class="col-sm-3">Medido por</dt>
-      <dd class="col-sm-9">{{ exercise.get_measure_display }}</dd>
+    <dl class="detail-list mb-0">
+      <div><dt>Grupo muscular</dt><dd>{{ exercise.muscle_group }}</dd></div>
+      <div><dt>Medido por</dt><dd>{{ exercise.get_measure_display }}</dd></div>
       {% if exercise.instructions %}
-        <dt class="col-sm-3">Instruções</dt>
-        <dd class="col-sm-9 text-break">{{ exercise.instructions|linebreaksbr }}</dd>
+        <div><dt>Instruções</dt><dd>{{ exercise.instructions|linebreaksbr }}</dd></div>
       {% endif %}
     </dl>
   </div>
