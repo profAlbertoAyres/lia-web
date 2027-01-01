@@ -15,22 +15,16 @@
     {# Encerrado o vínculo, o professor vê só o nome e as cobranças. #}
     {% if link.status != 'ended' %}
       {% with student=link.student %}
-        <dl class="row mt-4 mb-0">
+        <dl class="detail-list mt-4 mb-0">
           {% if link.status == 'rejected' and link.rejection_reason %}
-            <dt class="col-sm-3">Motivo da recusa</dt>
-            <dd class="col-sm-9 text-break">{{ link.rejection_reason|linebreaksbr }}</dd>
+            <div><dt>Motivo da recusa</dt><dd>{{ link.rejection_reason|linebreaksbr }}</dd></div>
           {% endif %}
-          <dt class="col-sm-3">Modalidade</dt>
-          <dd class="col-sm-9">{{ link.modality }}</dd>
-          <dt class="col-sm-3">Idade</dt>
-          <dd class="col-sm-9">{{ student.age }} ano{{ student.age|pluralize }}</dd>
-          <dt class="col-sm-3">Telefone</dt>
-          <dd class="col-sm-9">{{ student.user.phone }}</dd>
-          <dt class="col-sm-3">E-mail</dt>
-          <dd class="col-sm-9 text-break">{{ student.user.email }}</dd>
+          <div><dt>Modalidade</dt><dd>{{ link.modality }}</dd></div>
+          <div><dt>Idade</dt><dd>{{ student.age }} ano{{ student.age|pluralize }}</dd></div>
+          <div><dt>Telefone</dt><dd>{{ student.user.phone }}</dd></div>
+          <div><dt>E-mail</dt><dd>{{ student.user.email }}</dd></div>
           {% if link.status == 'approved' %}
-            <dt class="col-sm-3">Senha</dt>
-            <dd class="col-sm-9">{% if student.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd>
+            <div><dt>Senha</dt><dd>{% if student.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd></div>
           {% endif %}
         </dl>
       {% endwith %}
@@ -50,4 +44,13 @@
       </form>
     {% endif %}
   </div>
+  {% if link.status == 'approved' %}
+    <section class="mt-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0">Treinos</h2>
+        <a class="btn btn-primary" href="{% url 'workout_create' %}?link={{ link.pk }}">Novo treino</a>
+      </div>
+      {% include 'workouts/includes/workout_rows.html' %}
+    </section>
+  {% endif %}
 {% endblock %}

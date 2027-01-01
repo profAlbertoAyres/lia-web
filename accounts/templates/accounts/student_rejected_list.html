@@ -1,15 +1,10 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
 
 {% block title %}Pedidos recusados{% endblock %}
 
 {% block content %}
   <a class="app-link" href="{% url 'students' %}">Voltar para alunos</a>
   <h1 class="h3 fw-bold mb-3">Pedidos recusados</h1>
-  {% if links %}
-    {% include 'accounts/includes/student_rows.html' %}
-    {% if is_paginated %}{% bootstrap_pagination page_obj %}{% endif %}
-  {% else %}
-    <p>Nenhum pedido recusado.</p>
-  {% endif %}
+  {% include 'accounts/includes/student_rows.html' with empty_title='Nenhum pedido recusado' empty_text='Os pedidos recusados ficam guardados aqui e podem ser aprovados depois.' %}
+  {% include 'includes/list_foot.html' %}
 {% endblock %}

@@ -1,12 +1,51 @@
-<div class="list-group mb-3">
-  {% for link in links %}
-    <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% url 'student_detail' link.pk %}">
-      {% include 'accounts/includes/student_avatar.html' %}
-      <span class="flex-grow-1 text-break">
-        <span class="d-block fw-semibold">{{ link.student }}</span>
-        <span class="d-block text-body-secondary">{{ link.modality }}</span>
-      </span>
-      <i class="bi bi-chevron-right" aria-hidden="true"></i>
-    </a>
-  {% endfor %}
+{# Computador: tabela. #}
+<div class="dash-card list-card mb-3 d-none d-lg-block">
+  <table class="table dash-table list-table">
+    <thead><tr><th scope="col">Aluno</th><th scope="col">Modalidade</th><th scope="col">Telefone</th><th scope="col">Idade</th><th class="text-end" scope="col">Ações</th></tr></thead>
+    <tbody>
+      {% for link in links %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% include 'includes/avatar.html' with person=link.student.user %}
+              <div class="text-break"><span class="d-block fw-semibold">{{ link.student }}</span><span class="d-block dash-muted">{{ link.student.user.email }}</span></div>
+            </div>
+          </td>
+          <td>{{ link.modality }}</td>
+          <td>{{ link.student.user.phone }}</td>
+          <td>{{ link.student.age }} ano{{ link.student.age|pluralize }}</td>
+          <td class="text-end"><a class="btn btn-icon" href="{% url 'student_detail' link.pk %}" aria-label="Ver {{ link.student }}" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if not links %}
+    {% if query %}
+      {% include 'includes/list_no_results.html' with clear_url=request.path %}
+    {% else %}
+      {% include 'includes/empty_state.html' with icon='people' title=empty_title text=empty_text %}
+    {% endif %}
+  {% endif %}
+</div>
+
+{# Celular e tablet: lista. #}
+<div class="d-lg-none">
+  {% if links %}
+    <div class="list-group mb-3">
+      {% for link in links %}
+        <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% url 'student_detail' link.pk %}">
+          {% include 'accounts/includes/student_avatar.html' %}
+          <span class="flex-grow-1 text-break">
+            <span class="d-block fw-semibold">{{ link.student }}</span>
+            <span class="d-block text-body-secondary">{{ link.modality }}</span>
+          </span>
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+      {% endfor %}
+    </div>
+  {% elif query %}
+    <p>Nenhum aluno encontrado para “{{ query }}”. <a href="{{ request.path }}">Limpar busca</a></p>
+  {% else %}
+    <p>{{ empty_title }}.</p>
+  {% endif %}
 </div>

@@ -1,18 +1,18 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 static %}
+{% load static %}
 
 {% block title %}Alunos{% endblock %}
 
 {# Os envios devolvem a tela inteira; o htmx troca só a parte indicada em hx-select. #}
 {% block content %}
-  <h1 class="h3 fw-bold mb-3">Alunos</h1>
+  <h1 class="app-page-title h3 fw-bold mb-3">Alunos</h1>
 
   {% if requests %}
     <section class="mb-4">
       <h2 class="h5 fw-bold mb-3">Pedidos <span class="badge text-bg-primary">{{ requests|length }}</span></h2>
       <div class="row g-3">
         {% for link in requests %}
-          <div class="col-md-6">
+          <div class="col-md-6 col-xxl-4">
             <div class="app-panel h-100">
               <div class="d-flex align-items-center gap-3 mb-3">
                 {% include 'accounts/includes/student_avatar.html' %}
@@ -37,25 +37,17 @@
 
   <h2 class="h5 fw-bold mb-3">Alunos ativos</h2>
   {% if links or query %}
-    <form class="mb-3" method="get" role="search" hx-get="{% url 'students' %}" hx-trigger="input delay:300ms, submit" hx-target="#active-students" hx-select="#active-students" hx-swap="outerHTML" hx-replace-url="true" hx-sync="this:replace">
-      <label class="form-label" for="student-search">Buscar por nome</label>
+    <form class="list-filter mb-3" method="get" role="search" hx-get="{% url 'students' %}" hx-trigger="input delay:300ms, submit" hx-target="#active-students" hx-select="#active-students" hx-swap="outerHTML" hx-replace-url="true" hx-sync="this:replace">
+      <label class="form-label" for="student-search">Buscar aluno</label>
       <div class="input-group">
         <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-        <input class="form-control" type="search" name="q" id="student-search" value="{{ query }}" autocomplete="off" enterkeyhint="search">
+        <input class="form-control" type="search" name="q" id="student-search" placeholder="Nome, e-mail, telefone ou modalidade" value="{{ query }}" autocomplete="off" enterkeyhint="search">
       </div>
     </form>
   {% endif %}
   <div id="active-students" aria-live="polite">
-    {% if links %}
-      {% include 'accounts/includes/student_rows.html' %}
-      {% if is_paginated %}
-        {% bootstrap_pagination page_obj extra=search_extra %}
-      {% endif %}
-    {% elif query %}
-      <p>Nenhum aluno encontrado para “{{ query }}”. <a href="{% url 'students' %}">Limpar busca</a></p>
-    {% else %}
-      <p>Nenhum aluno ativo.</p>
-    {% endif %}
+    {% include 'accounts/includes/student_rows.html' with empty_title='Nenhum aluno ativo' empty_text='Os alunos aprovados aparecem aqui.' %}
+    {% include 'includes/list_foot.html' %}
   </div>
 
   {% if rejected_count %}

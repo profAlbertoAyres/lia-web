@@ -3,12 +3,13 @@
 {% block title %}Início{% endblock %}
 
 {% block content %}
-  <h1 class="h3 fw-bold mb-1">Olá, {{ user.name }}</h1>
+  <h1 class="app-page-title h3 fw-bold mb-1">Olá, {{ user.name }}</h1>
   {% now 'l, j \d\e F' as today %}
-  <p class="mb-4">{{ today|lower|capfirst }}</p>
+  <p class="app-date mb-4">{{ today|lower|capfirst }}</p>
 
   {% if area == 'teacher' %}
-    <div class="row g-3">
+    <div class="d-none d-lg-block">{% include 'accounts/includes/teacher_summary.html' %}</div>
+    <div class="row g-3 d-lg-none">
       {# Aulas, treinos e mensalidades ficam vazios até as funções existirem. #}
       <section class="col-lg-7">
         <div class="app-panel app-panel-dark h-100">
@@ -50,15 +51,19 @@
     {% elif user.teacher_profile.status == 'rejected' %}
       <div class="alert alert-light" role="note">Seu pedido para ser professor foi recusado. Motivo: {{ user.teacher_profile.rejection_reason }}</div>
     {% endif %}
-    <div class="row g-3">
+    {% if summary %}
+      <div class="d-none d-lg-block">{% include 'backoffice/includes/summary.html' %}</div>
+    {% endif %}
+    {# Na administração, os atalhos ficam só no celular. #}
+    <div class="row g-3{% if summary %} d-lg-none{% endif %}">
       {% for item in shortcuts %}
-        <div class="col-sm-6">
+        <div class="col-sm-6 col-lg-4">
           <a class="app-panel app-shortcut" href="{{ item.url }}"><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i><span class="h5 fw-bold mb-0">{{ item.label }}</span></a>
         </div>
       {% endfor %}
     </div>
     {% if not user.teacher_profile %}
-      <p class="mt-4 mb-0"><a href="{% url 'teacher_request' %}">Quero ser professor</a></p>
+      <p class="mt-4 mb-0{% if summary %} d-lg-none{% endif %}"><a href="{% url 'teacher_request' %}">Quero ser professor</a></p>
     {% endif %}
   {% endif %}
 {% endblock %}

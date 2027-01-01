@@ -16,11 +16,12 @@ from django.views.generic import (
     View,
 )
 
+from backoffice.summary import build_summary
 from core.enums import Role
 from core.mixins import TeacherRequiredMixin
 from core.navigation import build_navigation, get_current_area
 from core.subdomains import build_site_url, build_tenant_url
-from core.text import fold_text
+from core.text import fold_text, matches, only_digits
 
 from .forms import (
     RejectionForm,
@@ -37,6 +38,7 @@ from .services import (
     send_student_approved_email,
     suggest_subdomain,
 )
+from .summary import build_teacher_summary
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):
@@ -59,9 +61,14 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             )
             context['requests_count'] = requests.count()
             context['requests'] = requests[:5]
+            context['teacher_summary'] = build_teacher_summary(
+                self.request.user.teacher_profile, context['requests_count']
+            )
         else:
             # O primeiro item é o próprio Início.
             context['shortcuts'] = build_navigation(self.request)['main'][1:]
+        if area == Role.PLATFORM_ADMIN:
+            context['summary'] = build_summary()
         return context
 
 
@@ -173,19 +180,27 @@ class StudentListView(StudentLinkMixin, ListView):
     def get_queryset(self):
         self.query = self.request.GET.get('q', '').strip()
         links = self.get_links().filter(status=LinkStatus.APPROVED)
-        # O SQLite não ordena nem busca bem nomes com acento. Como a lista é
-        # só dos alunos de um professor, isso é feito aqui.
-        term = fold_text(self.query)
         return sorted(
-            (link for link in links if term in fold_text(str(link.student))),
+            (link for link in links if self.is_match(link)),
             key=lambda link: (fold_text(str(link.student)), link.pk),
+        )
+
+    def is_match(self, link):
+        user = link.student.user
+        return matches(
+            self.query,
+            user.name,
+            user.email,
+            user.phone,
+            only_digits(user.phone),
+            link.modality.name,
         )
 
     def get_context_data(self, **kwargs):
         links = self.get_links()
         return super().get_context_data(
             query=self.query,
-            search_extra=urlencode({'q': self.query}),
+            page_extra=urlencode({'q': self.query}),
             requests=links.pending_requests().order_by('pk'),
             rejected_count=links.rejected_requests().count(),
             **kwargs,
@@ -207,6 +222,11 @@ class StudentDetailView(StudentLinkMixin, DetailView):
 
     def get_object(self):
         return self.get_link()
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            workouts=self.object.workouts.order_by('-start_date'), **kwargs
+        )
 
 
 class StudentApproveView(StudentLinkMixin, View):

@@ -4,7 +4,7 @@
 {% block title %}Editar perfil{% endblock %}
 
 {% block content %}
-  <h1 class="h3 fw-bold mb-3">Editar perfil</h1>
+  <h1 class="app-page-title h3 fw-bold mb-3">Editar perfil</h1>
   <p class="text-break mb-1">Sua página: <a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a></p>
   <p>Todos os campos são opcionais.</p>
   <form method="post" enctype="multipart/form-data">
@@ -41,7 +41,7 @@
     </div>
     <div class="form-actions">
       <button class="btn btn-primary" type="submit">Salvar perfil</button>
-      <a class="btn btn-link" href="{% url 'dashboard' %}">Cancelar</a>
+      <a class="btn btn-outline-danger" href="{% url 'dashboard' %}">Cancelar</a>
     </div>
   </form>
 {% endblock %}
