@@ -12,7 +12,7 @@
             </div>
           </td>
           <td>{{ link.modality }}</td>
-          <td>{{ link.student.user.phone }}</td>
+          <td>{{ link.student.user.phone_display }}</td>
           <td>{{ link.student.age }} ano{{ link.student.age|pluralize }}</td>
           <td class="text-end"><a class="btn btn-icon" href="{% url 'student_detail' link.pk %}" aria-label="Ver {{ link.student }}" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
         </tr>

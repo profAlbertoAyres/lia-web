@@ -21,7 +21,7 @@
           {% endif %}
           <div><dt>Modalidade</dt><dd>{{ link.modality }}</dd></div>
           <div><dt>Idade</dt><dd>{{ student.age }} ano{{ student.age|pluralize }}</dd></div>
-          <div><dt>Telefone</dt><dd>{{ student.user.phone }}</dd></div>
+          <div><dt>Telefone</dt><dd>{{ student.user.phone_display }}</dd></div>
           <div><dt>E-mail</dt><dd>{{ student.user.email }}</dd></div>
           {% if link.status == 'approved' %}
             <div><dt>Duração da aula</dt><dd>{{ lesson_minutes }} minutos <a class="ms-1" href="{% url 'student_duration' link.pk %}">Mudar</a></dd></div>

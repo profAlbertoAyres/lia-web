@@ -67,4 +67,7 @@
   </div>
 {% endblock %}
 
-{% block scripts %}{% if not teacher %}<script src="{% static 'js/subdomain-suggest.js' %}"></script>{% endif %}{% endblock %}
+{% block scripts %}
+  {% if not teacher %}<script src="{% static 'js/subdomain-suggest.js' %}"></script>{% endif %}
+  <script src="{% static 'js/input-mask.js' %}"></script>
+{% endblock %}

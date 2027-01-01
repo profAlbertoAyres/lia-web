@@ -1,5 +1,5 @@
 {% extends 'base_app.html' %}
-{% load django_bootstrap5 %}
+{% load django_bootstrap5 static %}
 
 {% block title %}Cadastrar aluno{% endblock %}
 
@@ -45,3 +45,5 @@
     </aside>
   </div>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/input-mask.js' %}"></script>{% endblock %}

@@ -20,8 +20,8 @@
                       <div class="text-break"><span class="d-block fw-semibold">{{ teacher.user.name }}</span><span class="d-block dash-muted">{{ teacher.user.email }}</span></div>
                     </div>
                   </td>
-                  <td>{{ teacher.cref }}</td>
-                  <td>{{ teacher.user.phone }}</td>
+                  <td>{{ teacher.cref_display }}</td>
+                  <td>{{ teacher.user.phone_display }}</td>
                   <td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'backoffice:teacher_detail' teacher.pk %}" aria-label="Analisar {{ teacher.user.name }}">Analisar</a></td>
                 </tr>
               {% endfor %}

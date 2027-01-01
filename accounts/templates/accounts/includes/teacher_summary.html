@@ -14,7 +14,7 @@
               <tr>
                 <td><div class="d-flex align-items-center gap-2">{% include 'includes/avatar.html' with person=link.student.user %}<a class="fw-semibold text-break" href="{% url 'student_detail' link.pk %}">{{ link.student }}</a></div></td>
                 <td>{{ link.modality }}</td>
-                <td>{{ link.student.user.phone }}</td>
+                <td>{{ link.student.user.phone_display }}</td>
               </tr>
             {% endfor %}
           </tbody>

@@ -25,7 +25,7 @@ from accounts.services import (
     reject_teacher,
     send_teacher_approved_email,
 )
-from core.text import fold_text, matches, only_digits
+from core.text import fold_text, matches
 from core.subdomains import build_tenant_url
 from workouts.forms import ExerciseForm
 from workouts.models import Exercise, MuscleGroup
@@ -71,8 +71,9 @@ class TeacherListView(PermissionRequiredMixin, ListView):
             user.name,
             user.email,
             user.phone,
-            only_digits(user.phone),
+            user.phone_display,
             teacher.cref,
+            teacher.cref_display,
             teacher.subdomain,
         )
 

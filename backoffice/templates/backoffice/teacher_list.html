@@ -36,8 +36,8 @@
                   <div class="text-break"><span class="d-block fw-semibold">{{ teacher.user.name }}</span><span class="d-block dash-muted">{{ teacher.user.email }}</span></div>
                 </div>
               </td>
-              <td>{{ teacher.cref }}</td>
-              <td>{{ teacher.user.phone }}</td>
+              <td>{{ teacher.cref_display }}</td>
+              <td>{{ teacher.user.phone_display }}</td>
               <td class="text-break">{{ teacher.subdomain }}{{ domain_suffix }}</td>
               {% if status == 'approved' %}<td class="text-end">{{ teacher.student_count }}</td>{% endif %}
               <td class="text-end text-nowrap">
@@ -69,7 +69,7 @@
           {% for teacher in teachers %}
             <a class="list-group-item list-group-item-action d-sm-flex justify-content-between" href="{% url 'backoffice:teacher_detail' teacher.pk %}">
               <span class="d-block fw-semibold">{{ teacher.user.name }}</span>
-              <span class="d-block text-body-secondary">CREF {{ teacher.cref }}</span>
+              <span class="d-block text-body-secondary">CREF {{ teacher.cref_display }}</span>
             </a>
           {% endfor %}
         </div>

@@ -11,13 +11,13 @@
       {% if teacher.status == 'rejected' %}
         <div><dt>Motivo da recusa</dt><dd>{{ teacher.rejection_reason|linebreaksbr }}</dd></div>
       {% endif %}
-      <div><dt>CREF</dt><dd>{{ teacher.cref }}</dd></div>
+      <div><dt>CREF</dt><dd>{{ teacher.cref_display }}</dd></div>
       <div><dt>Endereço da página</dt><dd>
         {% if teacher.is_approved %}<a href="{{ page_url }}" target="_blank" rel="noopener">{{ page_url }}</a>{% else %}{{ page_url }}{% endif %}
         {% if perms.accounts.change_teacherprofile %}<a class="ms-2" href="{% url 'backoffice:teacher_subdomain' teacher.pk %}">Trocar</a>{% endif %}
       </dd></div>
       <div><dt>E-mail</dt><dd>{{ teacher.user.email }}</dd></div>
-      <div><dt>Telefone</dt><dd>{{ teacher.user.phone }}</dd></div>
+      <div><dt>Telefone</dt><dd>{{ teacher.user.phone_display }}</dd></div>
       {% if teacher.is_approved %}
         <div><dt>Alunos</dt><dd>{{ teacher.student_count }}</dd></div>
         <div><dt>Senha</dt><dd>{% if teacher.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd></div>

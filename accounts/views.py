@@ -28,7 +28,7 @@ from core.enums import Role
 from core.mixins import StudentRequiredMixin, TeacherRequiredMixin
 from core.navigation import build_navigation, get_current_area
 from core.subdomains import build_site_url, build_tenant_url
-from core.text import fold_text, matches, only_digits
+from core.text import fold_text, matches
 from scheduling.models import Lesson, LessonStatus, get_lesson_minutes
 from scheduling.services import create_fixed_lessons
 from workouts.models import WorkoutSession
@@ -309,7 +309,7 @@ class StudentListView(StudentLinkMixin, ListView):
             user.name,
             user.email,
             user.phone,
-            only_digits(user.phone),
+            user.phone_display,
             link.modality.name,
         )
 
