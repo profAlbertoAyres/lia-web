@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.views import View
 from django.views.generic import (
     CreateView,
@@ -55,14 +56,16 @@ class LimitedCreateView(TeacherRequiredMixin, CreateView):
             count = model.objects.filter(teacher=self.teacher).count()
             if count >= model.MAX_PER_TEACHER:
                 messages.error(
-                    request, f'O limite é de {model.MAX_PER_TEACHER}.'
+                    request,
+                    gettext('O limite é de %(max_per_teacher)s.')
+                    % {'max_per_teacher': model.MAX_PER_TEACHER},
                 )
                 return redirect(self.success_url)
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         form.instance.teacher = self.teacher
-        messages.success(self.request, 'Página atualizada.')
+        messages.success(self.request, gettext('Página atualizada.'))
         return super().form_valid(form)
 
 
@@ -74,7 +77,7 @@ class PhotoCreateView(LimitedCreateView):
     def form_valid(self, form):
         form.instance.teacher = self.teacher
         save_photo(form.save(commit=False))
-        messages.success(self.request, 'Foto adicionada.')
+        messages.success(self.request, gettext('Foto adicionada.'))
         return redirect(self.success_url)
 
 
@@ -90,10 +93,10 @@ class MediaDeleteView(TeacherRequiredMixin, View):
     def post(self, request, kind, pk):
         if kind == 'photo':
             delete_photo(get_object_or_404(self.teacher.page_photos, pk=pk))
-            messages.success(request, 'Foto removida.')
+            messages.success(request, gettext('Foto removida.'))
         else:
             get_object_or_404(self.teacher.page_videos, pk=pk).delete()
-            messages.success(request, 'Vídeo removido.')
+            messages.success(request, gettext('Vídeo removido.'))
         return redirect('my_page_media')
 
 
@@ -121,7 +124,7 @@ class PlanUpdateView(TeacherRequiredMixin, UpdateView):
         return self.teacher.plans.all()
 
     def form_valid(self, form):
-        messages.success(self.request, 'Página atualizada.')
+        messages.success(self.request, gettext('Página atualizada.'))
         return super().form_valid(form)
 
 
@@ -130,7 +133,7 @@ class PlanDeleteView(TeacherRequiredMixin, View):
 
     def post(self, request, pk):
         get_object_or_404(self.teacher.plans, pk=pk).delete()
-        messages.success(request, 'Plano removido.')
+        messages.success(request, gettext('Plano removido.'))
         return redirect('my_page_plans')
 
 
@@ -161,7 +164,7 @@ class PageThemeView(TeacherRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         save_theme(form, self.teacher)
-        messages.success(self.request, 'Página atualizada.')
+        messages.success(self.request, gettext('Página atualizada.'))
         return redirect(self.success_url)
 
 
@@ -201,7 +204,10 @@ class ContactView(TenantPageMixin, CreateView):
     def form_valid(self, form):
         if not count_message(self.request):
             form.add_error(
-                None, 'Você já enviou várias mensagens. Tente daqui a uma hora.'
+                None,
+                gettext(
+                    'Você já enviou várias mensagens. Tente daqui a uma hora.'
+                ),
             )
             return self.form_invalid(form)
         form.instance.teacher = self.teacher

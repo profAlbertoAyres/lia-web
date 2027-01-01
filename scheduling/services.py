@@ -5,9 +5,11 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from accounts.models import LinkStatus, TeacherProfile
 from billing.services import check_can_schedule, sync_lesson, use_packages
+from core.dates import format_when
 from notifications.services import notify
 
 from .models import (
@@ -95,7 +97,10 @@ def check_slot(link, starts_at, minutes, ignore=None):
     ends_at = starts_at + datetime.timedelta(minutes=minutes)
     day = timezone.localtime(starts_at)
     if is_day_off(teacher, day.date()):
-        raise ValidationError(f'Não há atendimento em {day:%d/%m/%Y}.')
+        raise ValidationError(
+            gettext('Não há atendimento em %(day)s.')
+            % {'day': f'{day:%d/%m/%Y}'}
+        )
     lessons = Lesson.objects.busy().filter(
         starts_at__lt=ends_at, ends_at__gt=starts_at
     )
@@ -103,12 +108,14 @@ def check_slot(link, starts_at, minutes, ignore=None):
         lessons = lessons.exclude(pk=ignore.pk)
     if lessons.filter(link__student=link.student_id).exists():
         raise ValidationError(
-            f'O aluno já tem aula em {day:%d/%m/%Y às %H:%M}.'
+            gettext('O aluno já tem aula em %(when)s.')
+            % {'when': format_when(day)}
         )
     same_teacher = list(lessons.for_teacher(teacher))
     if _count_overlap(same_teacher) >= get_settings(teacher).capacity:
         raise ValidationError(
-            f'O horário de {day:%d/%m/%Y às %H:%M} já está ocupado.'
+            gettext('O horário de %(when)s já está ocupado.')
+            % {'when': format_when(day)}
         )
 
 
@@ -174,13 +181,14 @@ def request_lesson(link, starts_at, user, replaces=None):
     date = timezone.localdate(starts_at)
     limit = timezone.localdate() + datetime.timedelta(STUDENT_DAYS_AHEAD)
     if date > limit or starts_at not in get_free_slots(link, date, replaces):
-        raise ValidationError('Este horário não está mais livre.')
+        raise ValidationError(gettext('Este horário não está mais livre.'))
     lesson = _create_lesson(
         link, starts_at, user, LessonStatus.REQUESTED, replaces
     )
     notify(
         link.teacher.user,
-        f'{link.student} pediu aula em {lesson.when}.',
+        gettext('%(student)s pediu aula em %(when)s.')
+        % {'student': link.student, 'when': lesson.when},
         reverse('lesson_detail', args=[lesson.pk]),
     )
     return lesson
@@ -196,7 +204,9 @@ def book_lesson(link, starts_at, user):
     sync_lesson(lesson)
     # Aula passada é só registro do que já aconteceu.
     if not lesson.is_past:
-        _notify_student(lesson, f'marcou aula em {lesson.when}')
+        _notify_student(
+            lesson, gettext('%(teacher)s marcou aula em %(when)s.')
+        )
     return lesson
 
 
@@ -216,9 +226,9 @@ def _create_lesson(link, starts_at, user, status, replaces=None):
 def answer_lesson(lesson, accepted, user):
     lesson = Lesson.objects.select_for_update().get(pk=lesson.pk)
     if lesson.status != LessonStatus.REQUESTED:
-        raise ValidationError('Este pedido já foi respondido.')
+        raise ValidationError(gettext('Este pedido já foi respondido.'))
     if accepted and lesson.starts_at <= timezone.now():
-        raise ValidationError('O horário deste pedido já passou.')
+        raise ValidationError(gettext('O horário deste pedido já passou.'))
     lesson.status = (
         LessonStatus.CONFIRMED if accepted else LessonStatus.REJECTED
     )
@@ -230,9 +240,9 @@ def answer_lesson(lesson, accepted, user):
     sync_lesson(lesson)
     _notify_student(
         lesson,
-        f'confirmou sua aula de {lesson.when}'
+        gettext('%(teacher)s confirmou sua aula de %(when)s.')
         if accepted
-        else f'recusou sua aula de {lesson.when}',
+        else gettext('%(teacher)s recusou sua aula de %(when)s.'),
     )
     return lesson
 
@@ -242,11 +252,14 @@ def cancel_lesson(lesson, user, is_charged=False):
     """Cancelamento por qualquer um dos dois, com aviso ao outro."""
     _set_cancelled(lesson, user, is_charged)
     if user == lesson.link.teacher.user:
-        _notify_student(lesson, f'cancelou a aula de {lesson.when}')
+        _notify_student(
+            lesson, gettext('%(teacher)s cancelou a aula de %(when)s.')
+        )
     else:
         notify(
             lesson.link.teacher.user,
-            f'{lesson.link.student} cancelou a aula de {lesson.when}.',
+            gettext('%(student)s cancelou a aula de %(when)s.')
+            % {'student': lesson.link.student, 'when': lesson.when},
             reverse('lesson_detail', args=[lesson.pk]),
         )
 
@@ -301,14 +314,16 @@ def add_fixed_lessons(link, slots, start_date, requested=False):
     if requested:
         notify(
             link.teacher.user,
-            f'{link.student} pediu horário fixo: {days}.',
+            gettext('%(student)s pediu horário fixo: %(days)s.')
+            % {'student': link.student, 'days': days},
             reverse('schedule'),
         )
     else:
         create_fixed_lessons(link.teacher)
         notify(
             link.student.user,
-            f'{link.teacher} marcou seu horário fixo: {days}.',
+            gettext('%(teacher)s marcou seu horário fixo: %(days)s.')
+            % {'teacher': link.teacher, 'days': days},
             reverse('my_schedule'),
         )
     return created
@@ -335,7 +350,7 @@ def answer_fixed_lesson(fixed, accepted):
     """O professor responde uma vez para todas as semanas."""
     lock_teacher(fixed.link.teacher)
     if fixed.status != RequestStatus.REQUESTED:
-        raise ValidationError('Este pedido já foi respondido.')
+        raise ValidationError(gettext('Este pedido já foi respondido.'))
     if accepted:
         _check_fixed(fixed)
     fixed.status = (
@@ -344,10 +359,14 @@ def answer_fixed_lesson(fixed, accepted):
     fixed.save()
     if accepted:
         create_fixed_lessons(fixed.link.teacher)
+    text = (
+        gettext('%(teacher)s confirmou seu horário fixo: %(fixed)s.')
+        if accepted
+        else gettext('%(teacher)s recusou seu horário fixo: %(fixed)s.')
+    )
     notify(
         fixed.link.student.user,
-        f'{fixed.link.teacher} '
-        f'{"confirmou" if accepted else "recusou"} seu horário fixo: {fixed}.',
+        text % {'teacher': fixed.link.teacher, 'fixed': fixed},
         reverse('my_schedule'),
     )
 
@@ -361,7 +380,8 @@ def end_fixed_lesson(fixed, user):
         _set_cancelled(lesson, user)
     notify(
         fixed.link.student.user,
-        f'{fixed.link.teacher} encerrou seu horário fixo: {fixed}.',
+        gettext('%(teacher)s encerrou seu horário fixo: %(fixed)s.')
+        % {'teacher': fixed.link.teacher, 'fixed': fixed},
         reverse('my_schedule'),
     )
 
@@ -411,6 +431,6 @@ def _notify_student(lesson, text):
     if link.status == LinkStatus.APPROVED:
         notify(
             link.student.user,
-            f'{link.teacher} {text}.',
+            text % {'teacher': link.teacher, 'when': lesson.when},
             reverse('my_schedule'),
         )

@@ -8,6 +8,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView, FormView, TemplateView, View
 
 from accounts.models import LinkStatus, TeacherStudent
@@ -152,23 +154,31 @@ class LessonActionView(TeacherScheduleMixin, View):
         if action in ('confirm', 'reject'):
             answer_lesson(lesson, action == 'confirm', user)
             return (
-                'Aula confirmada.' if action == 'confirm' else 'Aula recusada.'
+                gettext(
+                    'Aula confirmada.'
+                ) if action == 'confirm' else gettext(
+                    'Aula recusada.'
+                )
             )
         if action == 'cancel':
             if lesson.status != LessonStatus.CONFIRMED:
-                raise ValidationError('Esta aula não pode ser cancelada.')
+                raise ValidationError(
+                    gettext('Esta aula não pode ser cancelada.')
+                )
             cancel_lesson(lesson, user, 'is_charged' in self.request.POST)
-            return 'Aula cancelada.'
+            return gettext('Aula cancelada.')
         if action == 'missed':
             if lesson.status != LessonStatus.CONFIRMED or not lesson.is_past:
-                raise ValidationError('A falta é marcada depois da aula.')
+                raise ValidationError(
+                    gettext('A falta é marcada depois da aula.')
+                )
             set_missed(lesson, True, user)
-            return 'Falta marcada.'
+            return gettext('Falta marcada.')
         if action == 'attended':
             if lesson.status != LessonStatus.MISSED:
-                raise ValidationError('Esta aula não está com falta.')
+                raise ValidationError(gettext('Esta aula não está com falta.'))
             set_missed(lesson, False, user)
-            return 'Falta desfeita.'
+            return gettext('Falta desfeita.')
         raise Http404
 
 
@@ -193,7 +203,7 @@ class TeacherFormMixin(TeacherScheduleMixin):
 class LessonCreateView(TeacherFormMixin, FormView):
     form_class = LessonForm
     template_name = 'scheduling/lesson_form.html'
-    success_message = 'Aula marcada.'
+    success_message = _('Aula marcada.')
 
     def get_initial(self):
         return {
@@ -211,7 +221,7 @@ class LessonCreateView(TeacherFormMixin, FormView):
 class FixedLessonCreateView(TeacherFormMixin, FormView):
     form_class = FixedLessonForm
     template_name = 'scheduling/fixed_lesson_form.html'
-    success_message = 'Horário fixo criado.'
+    success_message = _('Horário fixo criado.')
 
     def get_initial(self):
         return {
@@ -235,14 +245,17 @@ class FixedLessonActionView(TeacherScheduleMixin, View):
             except ValidationError as error:
                 messages.error(request, error.message)
             else:
-                messages.success(request, 'Pedido respondido.')
+                messages.success(request, gettext('Pedido respondido.'))
             return redirect('schedule')
         if action != 'end':
             raise Http404
         if fixed.status == RequestStatus.ACTIVE:
             end_fixed_lesson(fixed, request.user)
             messages.success(
-                request, 'Horário encerrado. As próximas aulas saíram da agenda.'
+                request,
+                gettext(
+                    'Horário encerrado. As próximas aulas saíram da agenda.'
+                ),
             )
         return redirect('schedule_settings')
 
@@ -257,7 +270,7 @@ class ScheduleSettingsView(TeacherScheduleMixin, TemplateView):
         if not form.is_valid():
             return self.render_to_response(self.get_context_data(form=form))
         form.save()
-        messages.success(request, 'Regras da agenda salvas.')
+        messages.success(request, gettext('Regras da agenda salvas.'))
         return redirect('schedule_settings')
 
     def build_form(self, data=None):
@@ -281,7 +294,7 @@ class WorkingHoursCreateView(TeacherFormMixin, FormView):
     form_class = WorkingHoursForm
     template_name = 'scheduling/working_hours_form.html'
     success_url = reverse_lazy('schedule_settings')
-    success_message = 'Horário de atendimento salvo.'
+    success_message = _('Horário de atendimento salvo.')
 
     def save(self, form):
         form.save()
@@ -294,7 +307,7 @@ class WorkingHoursDeleteView(TeacherRequiredMixin, View):
 
     def post(self, request, pk):
         get_object_or_404(self.teacher.working_hours, pk=pk).delete()
-        messages.success(request, 'Horário de atendimento excluído.')
+        messages.success(request, gettext('Horário de atendimento excluído.'))
         return redirect('schedule_settings')
 
 
@@ -314,7 +327,7 @@ class TimeOffCreateView(TeacherRequiredMixin, View):
         if lessons and 'confirm' not in request.POST:
             return self.render_form(form, lessons)
         save_time_off(time_off, request.user)
-        messages.success(request, 'Dias sem atendimento salvos.')
+        messages.success(request, gettext('Dias sem atendimento salvos.'))
         return redirect('schedule_settings')
 
     def render_form(self, form, lessons=()):
@@ -330,7 +343,10 @@ class TimeOffDeleteView(TeacherRequiredMixin, View):
 
     def post(self, request, pk):
         delete_time_off(get_object_or_404(self.teacher.time_off, pk=pk))
-        messages.success(request, 'O período voltou a ter atendimento.')
+        messages.success(
+            request,
+            gettext('O período voltou a ter atendimento.'),
+        )
         return redirect('schedule_settings')
 
 
@@ -364,6 +380,7 @@ class StudentDurationView(TeacherRequiredMixin, FormView):
     def form_valid(self, form):
         form.save()
         messages.success(
-            self.request, 'Duração salva. Ela vale para as próximas marcações.'
+            self.request,
+            gettext('Duração salva. Ela vale para as próximas marcações.'),
         )
         return redirect('student_detail', pk=self.link.pk)

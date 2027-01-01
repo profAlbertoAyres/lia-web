@@ -2,6 +2,7 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from core.dates import add_month
 from notifications.services import notify
@@ -33,7 +34,7 @@ def pay_platform_charge(charge, paid_on, user):
     """Marca como paga e gera a do mês seguinte."""
     charge = PlatformCharge.objects.select_for_update().get(pk=charge.pk)
     if charge.paid_on:
-        raise ValidationError('Esta cobrança já está paga.')
+        raise ValidationError(gettext('Esta cobrança já está paga.'))
     charge.paid_on = paid_on
     charge.recorded_by = user
     charge.save()
@@ -54,7 +55,7 @@ def undo_platform_payment(charge):
     )
     if following.paid().exists():
         raise ValidationError(
-            'Desfaça primeiro o pagamento da cobrança mais recente.'
+            gettext('Desfaça primeiro o pagamento da cobrança mais recente.')
         )
     following.delete()
     charge.paid_on = None
@@ -67,7 +68,8 @@ def notify_platform_charges(teacher):
     for charge in teacher.platform_charges.overdue():
         notify(
             teacher.user,
-            f'Sua assinatura do Lia venceu em {charge.due_date:%d/%m/%Y}.',
+            gettext('Sua assinatura do Lia venceu em %(due_date)s.')
+            % {'due_date': f'{charge.due_date:%d/%m/%Y}'},
             reverse('my_subscription'),
             key=f'platform-overdue-{charge.pk}-{charge.due_date}',
         )

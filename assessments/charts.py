@@ -2,6 +2,7 @@
 from decimal import Decimal
 
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from workouts.models import Exercise, PerformedSet
 
@@ -78,5 +79,8 @@ def build_load_chart(sessions, exercise):
         best[day] = max(load, best.get(day, 0))
     if not best:
         return None
-    return build_chart(f'Carga: {exercise}', 'kg', sorted(best.items()))
+    return build_chart((
+        gettext('Carga: %(exercise)s')
+        % {'exercise': exercise}
+    ), 'kg', sorted(best.items()))
 

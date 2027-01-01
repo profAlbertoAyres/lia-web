@@ -5,6 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.utils.translation import gettext
 from django.views import View
 from django.views.generic import CreateView, ListView
 
@@ -63,8 +64,10 @@ class GymRequestView(TeacherRequiredMixin, CreateView):
         request_gym(form.instance, self.teacher)
         messages.success(
             self.request,
-            'Pedido enviado. A academia aparece na sua página depois de '
-            'aprovada.',
+            gettext(
+                'Pedido enviado. A academia aparece na sua página depois de '
+                'aprovada.'
+            ),
         )
         return redirect(self.success_url)
 
@@ -75,7 +78,7 @@ class GymJoinView(TeacherRequiredMixin, View):
     def post(self, request, pk):
         gym = get_object_or_404(Gym, pk=pk, status=ApprovalStatus.APPROVED)
         gym.teachers.add(self.teacher)
-        messages.success(request, f'{gym} incluída.')
+        messages.success(request, gettext('%(gym)s incluída.') % {'gym': gym})
         return redirect('my_gyms')
 
 
@@ -85,7 +88,11 @@ class GymLeaveView(TeacherRequiredMixin, View):
     def post(self, request, pk):
         gym = get_object_or_404(self.teacher.gyms, pk=pk)
         leave_gym(gym, self.teacher)
-        messages.success(request, f'{gym} removida da sua lista.')
+        messages.success(
+            request,
+            gettext('%(gym)s removida da sua lista.')
+            % {'gym': gym},
+        )
         return redirect('my_gyms')
 
 

@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.shortcuts import redirect
+from django.utils.translation import gettext
 
 SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS']
 
@@ -21,7 +22,9 @@ class TeacherRequiredMixin(UserPassesTestMixin):
         ):
             messages.error(
                 request,
-                'Sua assinatura está em atraso: você só pode consultar.',
+                gettext(
+                    'Sua assinatura está em atraso: você só pode consultar.'
+                ),
             )
             return redirect('dashboard')
         return super().dispatch(request, *args, **kwargs)

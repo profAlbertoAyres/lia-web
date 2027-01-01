@@ -11,6 +11,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
     CreateView,
     DetailView,
@@ -229,7 +231,8 @@ class TeacherSignupEmailView(FieldCheckMixin, UpdateView):
             return redirect('teacher_signup_done')
         if not is_signup_only(self.teacher.user):
             messages.error(
-                request, 'Este cadastro não permite mais corrigir o e-mail.'
+                request,
+                gettext('Este cadastro não permite mais corrigir o e-mail.'),
             )
             return redirect('teacher_signup_done')
         self.object = self.teacher.user
@@ -241,7 +244,10 @@ class TeacherSignupEmailView(FieldCheckMixin, UpdateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         send_email_confirmation(self.teacher, self.request)
-        messages.success(self.request, 'Enviamos o link ao e-mail informado.')
+        messages.success(
+            self.request,
+            gettext('Enviamos o link ao e-mail informado.'),
+        )
         return response
 
 
@@ -263,8 +269,10 @@ class EmailConfirmationResendView(FormView):
             send_email_confirmation(teacher, self.request)
         messages.success(
             self.request,
-            'Se houver um cadastro aguardando confirmação com este e-mail, '
-            'o link foi enviado de novo.',
+            gettext(
+                'Se houver um cadastro aguardando confirmação com este e-mail, '
+                'o link foi enviado de novo.'
+            ),
         )
         return super().form_valid(form)
 
@@ -310,7 +318,10 @@ class TeacherRequestView(LoginRequiredMixin, SignupCleanupMixin, CreateView):
         form.instance.user = self.request.user
         # Quem já entra na conta provou o e-mail ao criar a senha.
         form.instance.email_confirmed_at = timezone.now()
-        messages.success(self.request, 'Pedido enviado para aprovação.')
+        messages.success(
+            self.request,
+            gettext('Pedido enviado para aprovação.'),
+        )
         return super().form_valid(form)
 
 
@@ -332,7 +343,7 @@ class AccountEditView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     form_class = AccountForm
     template_name = 'accounts/account_edit.html'
     success_url = reverse_lazy('account_edit')
-    success_message = 'Perfil salvo.'
+    success_message = _('Perfil salvo.')
 
     def get_object(self):
         # Cópia própria: com erro, o topo da tela continua com os dados salvos.
@@ -357,7 +368,11 @@ class EmailChangeView(LoginRequiredMixin, FormView):
         email = form.cleaned_data['email']
         send_email_change_link(self.request.user, email, self.request)
         messages.success(
-            self.request, f'Enviamos um link para {email}. Abra para confirmar.'
+            self.request,
+            gettext(
+                'Enviamos um link para %(email)s. Abra para confirmar.'
+            )
+            % {'email': email},
         )
         return super().form_valid(form)
 
@@ -374,7 +389,10 @@ class EmailConfirmView(View):
         if change is None:
             return self.render_page(None)
         change_email(*change)
-        messages.success(request, 'E-mail trocado. Use o novo para entrar.')
+        messages.success(
+            request,
+            gettext('E-mail trocado. Use o novo para entrar.'),
+        )
         return redirect('login')
 
     def render_page(self, email):
@@ -401,7 +419,7 @@ class ProfileEditView(TeacherRequiredMixin, View):
         with transaction.atomic():
             person_form.save()
             profile_form.save()
-        messages.success(request, 'Perfil salvo.')
+        messages.success(request, gettext('Perfil salvo.'))
         return redirect('profile_edit')
 
     def render_forms(self, person_form, profile_form):
@@ -490,10 +508,12 @@ class StudentCreateView(TeacherRequiredMixin, SignupCleanupMixin, CreateView):
             link = form.save()
             if form.existing_user:
                 invite_student(link, self.request)
-                text = 'Esta pessoa já tem conta. O convite foi enviado.'
+                text = gettext(
+                    'Esta pessoa já tem conta. O convite foi enviado.'
+                )
             else:
                 approve_student(link, self.request)
-                text = (
+                text = gettext(
                     'Aluno cadastrado. O link para criar a senha foi enviado.'
                 )
         messages.success(self.request, text)
@@ -533,9 +553,10 @@ class InviteAnswerView(LoginRequiredMixin, View):
         answer_invite(link, accepted, form.cleaned_data['reason'])
         messages.success(
             request,
-            f'{link.teacher} agora é seu professor.'
+            gettext('%(teacher)s agora é seu professor.')
+            % {'teacher': link.teacher}
             if accepted
-            else 'Convite recusado.',
+            else gettext('Convite recusado.'),
         )
         return redirect('dashboard')
 
@@ -619,7 +640,9 @@ class TeacherLinkRequestView(TeacherLinkMixin, FormView):
                 data['service_mode'],
             )
         messages.success(
-            self.request, f'Pedido enviado. Aguarde a resposta de {self.teacher}.'
+            self.request,
+            gettext('Pedido enviado. Aguarde a resposta de %(teacher)s.')
+            % {'teacher': self.teacher},
         )
         return super().form_valid(form)
 
@@ -641,7 +664,7 @@ class LinkEndView(View):
 
     def post(self, request, pk):
         end_link(self.get_active_link(), request.user)
-        messages.success(request, 'Vínculo encerrado.')
+        messages.success(request, gettext('Vínculo encerrado.'))
         return redirect(self.success_url)
 
 
@@ -731,10 +754,12 @@ class StudentApproveView(StudentLinkMixin, View):
         if link.can_be_approved:
             approve_student(link, request)
             messages.success(
-                request, f'{link.student} aprovado. O e-mail foi enviado.'
+                request,
+                gettext('%(student)s aprovado. O e-mail foi enviado.')
+                % {'student': link.student},
             )
         else:
-            messages.info(request, 'Este pedido já foi respondido.')
+            messages.info(request, gettext('Este pedido já foi respondido.'))
         return redirect('students')
 
 
@@ -764,10 +789,16 @@ class StudentRejectView(StudentLinkMixin, FormView):
             reject_student(link, form.cleaned_data['reason'])
             messages.success(
                 self.request,
-                f'Pedido de {link.student} recusado. O e-mail foi enviado.',
+                gettext(
+                    'Pedido de %(student)s recusado. O e-mail foi enviado.'
+                )
+                % {'student': link.student},
             )
         else:
-            messages.info(self.request, 'Este pedido já foi respondido.')
+            messages.info(
+                self.request,
+                gettext('Este pedido já foi respondido.'),
+            )
         return super().form_valid(form)
 
 
@@ -777,10 +808,10 @@ class StudentResendLinkView(StudentLinkMixin, View):
     def post(self, request, pk):
         link = self.get_link(status=LinkStatus.APPROVED)
         if link.student.user.has_usable_password():
-            messages.info(request, 'Este aluno já criou a senha.')
+            messages.info(request, gettext('Este aluno já criou a senha.'))
         else:
             send_student_approved_email(link, request)
-            messages.success(request, 'Link enviado novamente.')
+            messages.success(request, gettext('Link enviado novamente.'))
         return redirect('student_detail', pk=pk)
 
 

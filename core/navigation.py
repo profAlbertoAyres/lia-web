@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 from .enums import Role
 
@@ -15,54 +16,58 @@ class MenuItem:
     url_name: str
 
 
-HOME = MenuItem('Início', 'house', 'dashboard')
-ACCOUNT = MenuItem('Meu perfil', 'person', 'account_edit')
-NOTIFICATIONS = MenuItem('Notificações', 'bell', 'notifications')
+HOME = MenuItem(_('Início'), 'house', 'dashboard')
+ACCOUNT = MenuItem(_('Meu perfil'), 'person', 'account_edit')
+NOTIFICATIONS = MenuItem(_('Notificações'), 'bell', 'notifications')
 
 # Itens da barra do celular: no máximo quatro, além do "Mais".
 MAIN_MENU = {
     Role.TEACHER: [
         HOME,
-        MenuItem('Alunos', 'people', 'students'),
-        MenuItem('Treinos', 'clipboard2-check', 'workouts'),
-        MenuItem('Agenda', 'calendar-week', 'schedule'),
+        MenuItem(_('Alunos'), 'people', 'students'),
+        MenuItem(_('Treinos'), 'clipboard2-check', 'workouts'),
+        MenuItem(_('Agenda'), 'calendar-week', 'schedule'),
     ],
     Role.STUDENT: [
         HOME,
-        MenuItem('Treino', 'clipboard2-check', 'my_workout'),
-        MenuItem('Agenda', 'calendar-week', 'my_schedule'),
-        MenuItem('Evolução', 'graph-up', 'progress'),
+        MenuItem(_('Treino'), 'clipboard2-check', 'my_workout'),
+        MenuItem(_('Agenda'), 'calendar-week', 'my_schedule'),
+        MenuItem(_('Evolução'), 'graph-up', 'progress'),
     ],
     Role.PLATFORM_ADMIN: [
         HOME,
-        MenuItem('Professores', 'person-badge', 'backoffice:teacher_list'),
-        MenuItem('Exercícios', 'collection-play', 'backoffice:exercise_list'),
-        MenuItem('Modalidades', 'tags', 'backoffice:modality_list'),
+        MenuItem(_('Professores'), 'person-badge', 'backoffice:teacher_list'),
+        MenuItem(_(
+            'Exercícios'
+        ), 'collection-play', 'backoffice:exercise_list'),
+        MenuItem(_('Modalidades'), 'tags', 'backoffice:modality_list'),
     ],
 }
 
 MORE_MENU = {
     Role.TEACHER: [
-        MenuItem('Mensalidades', 'cash-coin', 'payments'),
-        MenuItem('Exercícios', 'collection-play', 'exercises'),
-        MenuItem('Minha página', 'window', 'my_page'),
-        MenuItem('Mensagens', 'chat-left-text', 'contact_messages'),
-        MenuItem('Editar perfil', 'person-gear', 'profile_edit'),
-        MenuItem('Minha assinatura', 'receipt', 'my_subscription'),
+        MenuItem(_('Mensalidades'), 'cash-coin', 'payments'),
+        MenuItem(_('Exercícios'), 'collection-play', 'exercises'),
+        MenuItem(_('Minha página'), 'window', 'my_page'),
+        MenuItem(_('Mensagens'), 'chat-left-text', 'contact_messages'),
+        MenuItem(_('Editar perfil'), 'person-gear', 'profile_edit'),
+        MenuItem(_('Minha assinatura'), 'receipt', 'my_subscription'),
     ],
     Role.STUDENT: [
-        MenuItem('Mensalidades', 'cash-coin', 'my_payments'),
-        MenuItem('Meus professores', 'person-badge', 'my_teachers'),
+        MenuItem(_('Mensalidades'), 'cash-coin', 'my_payments'),
+        MenuItem(_('Meus professores'), 'person-badge', 'my_teachers'),
         ACCOUNT,
     ],
     Role.PLATFORM_ADMIN: [
-        MenuItem('Pagamentos', 'cash-coin', 'backoffice:payment_list'),
-        MenuItem('Academias', 'building', 'backoffice:gym_list'),
+        MenuItem(_('Pagamentos'), 'cash-coin', 'backoffice:payment_list'),
+        MenuItem(_('Academias'), 'building', 'backoffice:gym_list'),
         MenuItem(
-            'Formas de atendimento', 'laptop', 'backoffice:service_mode_list'
+            _(
+                'Formas de atendimento'
+            ), 'laptop', 'backoffice:service_mode_list'
         ),
         MenuItem(
-            'Grupos musculares',
+            _('Grupos musculares'),
             'person-arms-up',
             'backoffice:muscle_group_list',
         ),
@@ -70,11 +75,13 @@ MORE_MENU = {
     ],
 }
 
-PASSWORD = MenuItem('Alterar senha', 'key', 'password_change')
+PASSWORD = MenuItem(_('Alterar senha'), 'key', 'password_change')
 
 # No computador, ficam no botão da conta, na barra de título.
 ACCOUNT_MENU = {
-    Role.TEACHER: [MenuItem('Meu perfil', 'person', 'profile_edit'), PASSWORD],
+    Role.TEACHER: [MenuItem(_(
+        'Meu perfil'
+    ), 'person', 'profile_edit'), PASSWORD],
     Role.STUDENT: [ACCOUNT, PASSWORD],
     Role.PLATFORM_ADMIN: [ACCOUNT, PASSWORD],
 }

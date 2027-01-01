@@ -5,6 +5,8 @@ from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import TemplateView, UpdateView
 
@@ -30,82 +32,82 @@ class MyPageView(TeacherRequiredMixin, TemplateView):
         # Título, ícone, tela, o que entra e se já há algo preenchido.
         sections = [
             (
-                'Modalidades e atendimento',
+                gettext('Modalidades e atendimento'),
                 'tags',
                 'my_page_services',
-                'O que você ensina, seu diferencial e como atende.',
+                gettext('O que você ensina, seu diferencial e como atende.'),
                 teacher.accepts_students,
             ),
             (
-                'Aparência',
+                gettext('Aparência'),
                 'palette',
                 'my_page_theme',
-                'Cores, capa e logo da sua página.',
+                gettext('Cores, capa e logo da sua página.'),
                 hasattr(teacher, 'page_theme'),
             ),
             (
-                'Sobre você',
+                gettext('Sobre você'),
                 'person-lines-fill',
                 'my_page_about',
-                'Frase curta e apresentação.',
+                gettext('Frase curta e apresentação.'),
                 teacher.headline or teacher.bio,
             ),
             (
-                'Experiência e formação',
+                gettext('Experiência e formação'),
                 'mortarboard',
                 'my_page_experience',
-                'Desde quando atende e seus cursos.',
+                gettext('Desde quando atende e seus cursos.'),
                 teacher.since_year
                 or teacher.extra_info
                 or teacher.educations.exists(),
             ),
             (
-                'Como trabalho',
+                gettext('Como trabalho'),
                 'list-ol',
                 'my_page_steps',
-                'Até 4 passos do seu método.',
+                gettext('Até 4 passos do seu método.'),
                 teacher.work_steps.exists(),
             ),
             (
-                'Fotos e vídeos',
+                gettext('Fotos e vídeos'),
                 'images',
                 'my_page_media',
-                'Até 8 fotos e 3 vídeos do YouTube.',
+                gettext('Até 8 fotos e 3 vídeos do YouTube.'),
                 teacher.page_photos.exists() or teacher.page_videos.exists(),
             ),
             (
-                'Onde atendo',
+                gettext('Onde atendo'),
                 'geo-alt',
                 'my_gyms',
-                'Academias e outros locais.',
+                gettext('Academias e outros locais.'),
                 teacher.other_locations or teacher.gyms.exists(),
             ),
             (
-                'Horários',
+                gettext('Horários'),
                 'clock',
                 'schedule_settings',
-                'Vêm da semana padrão da sua agenda.',
+                gettext('Vêm da semana padrão da sua agenda.'),
                 teacher.working_hours.exists(),
             ),
             (
-                'Planos',
+                gettext('Planos'),
                 'card-checklist',
                 'my_page_plans',
-                'Até 4 planos, com preço opcional.',
+                gettext('Até 4 planos, com preço opcional.'),
                 teacher.plans.exists(),
             ),
             (
                 'WhatsApp',
                 'whatsapp',
                 'my_page_whatsapp',
-                'Botão opcional para falar com você.',
+                gettext('Botão opcional para falar com você.'),
                 teacher.show_whatsapp,
             ),
             (
-                'Redes sociais',
+                gettext('Redes sociais'),
                 'share',
                 'my_page_social',
-                'Instagram, YouTube, TikTok e Facebook.',
+                gettext('Instagram, YouTube, TikTok e Facebook.'),
                 teacher.instagram
                 or teacher.youtube
                 or teacher.tiktok
@@ -136,7 +138,7 @@ class PageSectionView(TeacherRequiredMixin, SuccessMessageMixin, UpdateView):
 
     template_name = 'accounts/page/section_form.html'
     success_url = reverse_lazy('my_page')
-    success_message = 'Página atualizada.'
+    success_message = _('Página atualizada.')
 
     def get_object(self):
         return self.teacher
@@ -144,12 +146,12 @@ class PageSectionView(TeacherRequiredMixin, SuccessMessageMixin, UpdateView):
 
 class AboutView(PageSectionView):
     form_class = AboutForm
-    extra_context = {'title': 'Sobre você'}
+    extra_context = {'title': _('Sobre você')}
 
 
 class SocialView(PageSectionView):
     form_class = SocialForm
-    extra_context = {'title': 'Redes sociais'}
+    extra_context = {'title': _('Redes sociais')}
 
 
 class ServicesView(PageSectionView):
@@ -160,7 +162,7 @@ class ServicesView(PageSectionView):
 class LocationsView(PageSectionView):
     form_class = LocationsForm
     success_url = reverse_lazy('my_gyms')
-    extra_context = {'title': 'Outros locais', 'cancel_url': success_url}
+    extra_context = {'title': _('Outros locais'), 'cancel_url': success_url}
 
 
 class RowsSectionView(TeacherRequiredMixin, View):
@@ -187,7 +189,7 @@ class RowsSectionView(TeacherRequiredMixin, View):
         if form is not None:
             form.save()
         formset.save(self.teacher)
-        messages.success(request, 'Página atualizada.')
+        messages.success(request, gettext('Página atualizada.'))
         return redirect('my_page')
 
     def render_forms(self, form, formset):

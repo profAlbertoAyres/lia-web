@@ -2,6 +2,8 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from core.fields import CrefField, PhoneField, format_cref, format_phone
 from core.models import AddressModel
@@ -24,7 +26,7 @@ class UserManager(BaseUserManager):
 
     def create_user(self, email, password=None, **extra_fields):
         if not email:
-            raise ValueError('O e-mail é obrigatório.')
+            raise ValueError(gettext('O e-mail é obrigatório.'))
         user = self.model(email=self.normalize_email(email), **extra_fields)
         # Sem senha informada, o Django grava uma senha inutilizável.
         user.set_password(password)
@@ -42,14 +44,14 @@ class User(AbstractUser):
     first_name = None
     last_name = None
 
-    name = models.CharField('nome', max_length=150)
+    name = models.CharField(_('nome'), max_length=150)
     email = models.EmailField(
-        'e-mail',
+        _('e-mail'),
         unique=True,
-        error_messages={'unique': 'Já existe uma conta com este e-mail.'},
+        error_messages={'unique': _('Já existe uma conta com este e-mail.')},
     )
-    phone = PhoneField('telefone', max_length=20)
-    photo = models.ImageField('foto', upload_to='users/', blank=True)
+    phone = PhoneField(_('telefone'), max_length=20)
+    photo = models.ImageField(_('foto'), upload_to='users/', blank=True)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['name', 'phone']
@@ -57,8 +59,8 @@ class User(AbstractUser):
     objects = UserManager()
 
     class Meta:
-        verbose_name = 'usuário'
-        verbose_name_plural = 'usuários'
+        verbose_name = _('usuário')
+        verbose_name_plural = _('usuários')
 
     @property
     def phone_display(self):
@@ -74,12 +76,12 @@ class User(AbstractUser):
 class Modality(models.Model):
     """O que o professor ensina, como musculação e corrida."""
 
-    name = models.CharField('nome', max_length=50, unique=True)
-    is_active = models.BooleanField('ativa', default=True)
+    name = models.CharField(_('nome'), max_length=50, unique=True)
+    is_active = models.BooleanField(_('ativa'), default=True)
 
     class Meta:
-        verbose_name = 'modalidade'
-        verbose_name_plural = 'modalidades'
+        verbose_name = _('modalidade')
+        verbose_name_plural = _('modalidades')
         ordering = ['name']
 
     def __str__(self):
@@ -89,12 +91,12 @@ class Modality(models.Model):
 class ServiceMode(models.Model):
     """Como o professor atende: online, presencial."""
 
-    name = models.CharField('nome', max_length=50, unique=True)
-    is_active = models.BooleanField('ativa', default=True)
+    name = models.CharField(_('nome'), max_length=50, unique=True)
+    is_active = models.BooleanField(_('ativa'), default=True)
 
     class Meta:
-        verbose_name = 'forma de atendimento'
-        verbose_name_plural = 'formas de atendimento'
+        verbose_name = _('forma de atendimento')
+        verbose_name_plural = _('formas de atendimento')
         ordering = ['name']
 
     def __str__(self):
@@ -102,9 +104,9 @@ class ServiceMode(models.Model):
 
 
 class ApprovalStatus(models.TextChoices):
-    PENDING = 'pending', 'Pendente'
-    APPROVED = 'approved', 'Aprovado'
-    REJECTED = 'rejected', 'Recusado'
+    PENDING = 'pending', _('Pendente')
+    APPROVED = 'approved', _('Aprovado')
+    REJECTED = 'rejected', _('Recusado')
 
 
 class TeacherProfileQuerySet(models.QuerySet):
@@ -143,28 +145,28 @@ class TeacherProfile(AddressModel):
         User,
         on_delete=models.CASCADE,
         related_name='teacher_profile',
-        verbose_name='usuário',
+        verbose_name=_('usuário'),
     )
-    cref = CrefField('CREF', max_length=20)
+    cref = CrefField(_('CREF'), max_length=20)
     subdomain = models.CharField(
-        'endereço da página',
+        _('endereço da página'),
         max_length=63,
         unique=True,
         validators=[validate_subdomain_format, validate_subdomain_available],
         error_messages={
-            'unique': 'Este endereço já está em uso. Escolha outro.',
+            'unique': _('Este endereço já está em uso. Escolha outro.'),
         },
     )
-    headline = models.CharField('frase curta', max_length=120, blank=True)
-    bio = models.TextField('apresentação', blank=True)
+    headline = models.CharField(_('frase curta'), max_length=120, blank=True)
+    bio = models.TextField(_('apresentação'), blank=True)
     since_year = models.PositiveSmallIntegerField(
-        'atende desde (ano)', null=True, blank=True
+        _('atende desde (ano)'), null=True, blank=True
     )
-    extra_info = models.TextField('outras informações', blank=True)
+    extra_info = models.TextField(_('outras informações'), blank=True)
     show_whatsapp = models.BooleanField(
-        'mostrar o botão do WhatsApp', default=False
+        _('mostrar o botão do WhatsApp'), default=False
     )
-    other_locations = models.TextField('outros locais', blank=True)
+    other_locations = models.TextField(_('outros locais'), blank=True)
     instagram = models.URLField('Instagram', blank=True)
     youtube = models.URLField('YouTube', blank=True)
     tiktok = models.URLField('TikTok', blank=True)
@@ -174,25 +176,25 @@ class TeacherProfile(AddressModel):
         through='TeacherModality',
         blank=True,
         related_name='teachers',
-        verbose_name='modalidades',
+        verbose_name=_('modalidades'),
     )
     service_modes = models.ManyToManyField(
         ServiceMode,
         blank=True,
         related_name='teachers',
-        verbose_name='atendimento',
+        verbose_name=_('atendimento'),
     )
     status = models.CharField(
-        'situação',
+        _('situação'),
         max_length=10,
         choices=ApprovalStatus,
         default=ApprovalStatus.PENDING,
     )
-    rejection_reason = models.TextField('motivo da recusa', blank=True)
+    rejection_reason = models.TextField(_('motivo da recusa'), blank=True)
     # Vazio também em quem a administração cadastrou: esse já nasce aprovado e
     # prova o e-mail ao criar a senha.
     email_confirmed_at = models.DateTimeField(
-        'e-mail confirmado em', null=True, blank=True, editable=False
+        _('e-mail confirmado em'), null=True, blank=True, editable=False
     )
 
     AWAITING_EMAIL = 'awaiting_email'
@@ -200,14 +202,14 @@ class TeacherProfile(AddressModel):
     objects = TeacherProfileQuerySet.as_manager()
 
     class Meta:
-        verbose_name = 'professor'
-        verbose_name_plural = 'professores'
+        verbose_name = _('professor')
+        verbose_name_plural = _('professores')
         constraints = [
             models.CheckConstraint(
                 condition=~Q(status=ApprovalStatus.REJECTED)
                 | ~Q(rejection_reason=''),
                 name='teacher_rejection_needs_reason',
-                violation_error_message='Informe o motivo da recusa.',
+                violation_error_message=_('Informe o motivo da recusa.'),
             ),
         ]
 
@@ -257,20 +259,20 @@ class TeacherModality(models.Model):
         TeacherProfile,
         on_delete=models.CASCADE,
         related_name='teacher_modalities',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
     modality = models.ForeignKey(
         Modality,
         on_delete=models.PROTECT,
         related_name='teacher_modalities',
-        verbose_name='modalidade',
+        verbose_name=_('modalidade'),
     )
-    description = models.TextField('descrição', blank=True)
-    differential = models.TextField('diferencial', blank=True)
+    description = models.TextField(_('descrição'), blank=True)
+    differential = models.TextField(_('diferencial'), blank=True)
 
     class Meta:
-        verbose_name = 'modalidade do professor'
-        verbose_name_plural = 'modalidades do professor'
+        verbose_name = _('modalidade do professor')
+        verbose_name_plural = _('modalidades do professor')
         ordering = ['modality__name']
         constraints = [
             models.UniqueConstraint(
@@ -287,15 +289,15 @@ class Education(models.Model):
         TeacherProfile,
         on_delete=models.CASCADE,
         related_name='educations',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
-    course = models.CharField('curso', max_length=150)
-    institution = models.CharField('instituição', max_length=150)
-    year = models.PositiveSmallIntegerField('ano')
+    course = models.CharField(_('curso'), max_length=150)
+    institution = models.CharField(_('instituição'), max_length=150)
+    year = models.PositiveSmallIntegerField(_('ano'))
 
     class Meta:
-        verbose_name = 'formação'
-        verbose_name_plural = 'formações'
+        verbose_name = _('formação')
+        verbose_name_plural = _('formações')
         ordering = ['-year', 'pk']
 
     def __str__(self):
@@ -311,14 +313,14 @@ class WorkStep(models.Model):
         TeacherProfile,
         on_delete=models.CASCADE,
         related_name='work_steps',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
-    title = models.CharField('título', max_length=60)
-    text = models.TextField('texto', max_length=300)
+    title = models.CharField(_('título'), max_length=60)
+    text = models.TextField(_('texto'), max_length=300)
 
     class Meta:
-        verbose_name = 'passo do trabalho'
-        verbose_name_plural = 'passos do trabalho'
+        verbose_name = _('passo do trabalho')
+        verbose_name_plural = _('passos do trabalho')
         ordering = ['pk']
 
     def __str__(self):
@@ -330,13 +332,13 @@ class StudentProfile(models.Model):
         User,
         on_delete=models.CASCADE,
         related_name='student_profile',
-        verbose_name='usuário',
+        verbose_name=_('usuário'),
     )
-    birth_date = models.DateField('data de nascimento')
+    birth_date = models.DateField(_('data de nascimento'))
 
     class Meta:
-        verbose_name = 'aluno'
-        verbose_name_plural = 'alunos'
+        verbose_name = _('aluno')
+        verbose_name_plural = _('alunos')
 
     def __str__(self):
         return self.user.name
@@ -349,10 +351,10 @@ class StudentProfile(models.Model):
 
 
 class LinkStatus(models.TextChoices):
-    PENDING = 'pending', 'Pendente'
-    APPROVED = 'approved', 'Aprovado'
-    REJECTED = 'rejected', 'Recusado'
-    ENDED = 'ended', 'Encerrado'
+    PENDING = 'pending', _('Pendente')
+    APPROVED = 'approved', _('Aprovado')
+    REJECTED = 'rejected', _('Recusado')
+    ENDED = 'ended', _('Encerrado')
 
 
 class TeacherStudentQuerySet(TenantQuerySet):
@@ -390,60 +392,60 @@ class TeacherStudent(models.Model):
     """Vínculo entre um professor e um aluno."""
 
     class RequestedBy(models.TextChoices):
-        TEACHER = 'teacher', 'Professor'
-        STUDENT = 'student', 'Aluno'
+        TEACHER = 'teacher', _('Professor')
+        STUDENT = 'student', _('Aluno')
 
     teacher = models.ForeignKey(
         TeacherProfile,
         on_delete=models.PROTECT,
         related_name='student_links',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
     student = models.ForeignKey(
         StudentProfile,
         on_delete=models.PROTECT,
         related_name='teacher_links',
-        verbose_name='aluno',
+        verbose_name=_('aluno'),
     )
     modality = models.ForeignKey(
         Modality,
         on_delete=models.PROTECT,
         related_name='teacher_student_links',
-        verbose_name='modalidade',
+        verbose_name=_('modalidade'),
     )
     service_mode = models.ForeignKey(
         ServiceMode,
         on_delete=models.PROTECT,
         related_name='teacher_student_links',
-        verbose_name='atendimento',
+        verbose_name=_('atendimento'),
     )
     status = models.CharField(
-        'situação',
+        _('situação'),
         max_length=10,
         choices=LinkStatus,
         default=LinkStatus.PENDING,
     )
     requested_by = models.CharField(
-        'solicitado por',
+        _('solicitado por'),
         max_length=10,
         choices=RequestedBy,
     )
-    rejection_reason = models.TextField('motivo da recusa', blank=True)
+    rejection_reason = models.TextField(_('motivo da recusa'), blank=True)
     # O convite recusado pelo aluno pode ser repetido uma vez.
-    invites_sent = models.PositiveSmallIntegerField('convites', default=0)
+    invites_sent = models.PositiveSmallIntegerField(_('convites'), default=0)
 
     MAX_INVITES = 2
 
     objects = TeacherStudentQuerySet.as_manager()
 
     class Meta:
-        verbose_name = 'vínculo entre professor e aluno'
-        verbose_name_plural = 'vínculos entre professores e alunos'
+        verbose_name = _('vínculo entre professor e aluno')
+        verbose_name_plural = _('vínculos entre professores e alunos')
         constraints = [
             models.UniqueConstraint(
                 fields=['teacher', 'student'],
                 name='unique_teacher_student',
-                violation_error_message=(
+                violation_error_message=_(
                     'Este aluno já tem um vínculo com este professor.'
                 ),
             ),
@@ -453,7 +455,7 @@ class TeacherStudent(models.Model):
                 | Q(requested_by='teacher')
                 | ~Q(rejection_reason=''),
                 name='student_rejection_needs_reason',
-                violation_error_message='Informe o motivo da recusa.',
+                violation_error_message=_('Informe o motivo da recusa.'),
             ),
         ]
 

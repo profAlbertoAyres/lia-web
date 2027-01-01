@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils.text import slugify
+from django.utils.translation import gettext
 
 from billing.services import update_per_lesson_charges
 from core.enums import Role
@@ -59,7 +60,7 @@ def send_email_confirmation(teacher, request):
     )
     _send_email(
         user,
-        'Confirme seu e-mail no Lia Movimento',
+        gettext('Confirme seu e-mail no Lia Movimento'),
         'accounts/email/teacher_confirm_email.txt',
         {'url': request.build_absolute_uri(path)},
     )
@@ -148,7 +149,7 @@ def reject_teacher(teacher, reason):
     transaction.on_commit(
         lambda: _send_email(
             teacher.user,
-            'Seu cadastro no Lia Movimento não foi aprovado',
+            gettext('Seu cadastro no Lia Movimento não foi aprovado'),
             'accounts/email/teacher_rejected.txt',
             {'reason': reason},
         )
@@ -159,7 +160,7 @@ def send_teacher_approved_email(teacher, request):
     user = teacher.user
     _send_email(
         user,
-        'Seu cadastro no Lia Movimento foi aprovado',
+        gettext('Seu cadastro no Lia Movimento foi aprovado'),
         'accounts/email/teacher_approved.txt',
         _access_context(user, request),
     )
@@ -196,13 +197,15 @@ def invite_student(link, request):
     link.save()
     notify(
         user,
-        f'{link.teacher} convidou você para ser aluno.',
+        gettext('%(teacher)s convidou você para ser aluno.')
+        % {'teacher': link.teacher},
         reverse('dashboard'),
     )
     transaction.on_commit(
         lambda: _send_email(
             user,
-            f'Convite de {link.teacher} no Lia Movimento',
+            gettext('Convite de %(teacher)s no Lia Movimento')
+            % {'teacher': link.teacher},
             'accounts/email/student_invited.txt',
             {'teacher': link.teacher, **_access_context(user, request)},
         )
@@ -219,9 +222,12 @@ def answer_invite(link, accepted, reason=''):
     # Sem o aceite, o professor só conhece o e-mail que digitou.
     notify(
         link.teacher.user,
-        f'{link.student} aceitou seu convite.'
+        gettext('%(student)s aceitou seu convite.') % {'student': link.student}
         if accepted
-        else f'{link.student.user.email} recusou seu convite.',
+        else (
+            gettext('%(email)s recusou seu convite.')
+            % {'email': link.student.user.email}
+        ),
         reverse('student_detail', args=[link.pk])
         if accepted
         else reverse('students'),
@@ -247,7 +253,7 @@ def request_teacher(student, teacher, modality, service_mode):
 def notify_request(link):
     notify(
         link.teacher.user,
-        f'{link.student} quer ser seu aluno.',
+        gettext('%(student)s quer ser seu aluno.') % {'student': link.student},
         # No endereço do professor, as telas internas não existem.
         reverse(
             'student_detail',
@@ -266,11 +272,16 @@ def end_link(link, ended_by):
     # As aulas do mês em curso entram na última cobrança.
     update_per_lesson_charges(link, close_current=True)
     if ended_by == link.teacher.user:
-        notify(link.student.user, f'{link.teacher} encerrou o vínculo.')
+        notify(
+            link.student.user,
+            gettext('%(teacher)s encerrou o vínculo.')
+            % {'teacher': link.teacher},
+        )
     else:
         notify(
             link.teacher.user,
-            f'{link.student} encerrou o vínculo.',
+            gettext('%(student)s encerrou o vínculo.')
+            % {'student': link.student},
             reverse('student_detail', args=[link.pk]),
         )
 
@@ -288,7 +299,7 @@ def send_email_change_link(user, new_email, request):
         ),
     }
     send_mail(
-        'Confirme seu novo e-mail no Lia Movimento',
+        gettext('Confirme seu novo e-mail no Lia Movimento'),
         render_to_string('accounts/email/email_change.txt', context),
         None,
         [new_email],
@@ -318,7 +329,7 @@ def change_email(user, new_email):
     user.email = new_email
     user.save()
     send_mail(
-        'O e-mail da sua conta foi trocado',
+        gettext('O e-mail da sua conta foi trocado'),
         render_to_string(
             'accounts/email/email_changed.txt',
             {'user': user, 'new_email': new_email},
@@ -336,7 +347,7 @@ def reject_student(link, reason):
     transaction.on_commit(
         lambda: _send_email(
             link.student.user,
-            'Seu pedido no Lia Movimento não foi aprovado',
+            gettext('Seu pedido no Lia Movimento não foi aprovado'),
             'accounts/email/student_rejected.txt',
             {'teacher': link.teacher, 'reason': reason},
         )
@@ -347,9 +358,9 @@ def send_student_approved_email(link, request):
     user = link.student.user
     _send_email(
         user,
-        'Seu cadastro no Lia Movimento'
+        gettext('Seu cadastro no Lia Movimento')
         if link.requested_by == link.RequestedBy.TEACHER
-        else 'Seu pedido no Lia Movimento foi aprovado',
+        else gettext('Seu pedido no Lia Movimento foi aprovado'),
         'accounts/email/student_approved.txt',
         {'link': link, 'teacher': link.teacher, **_access_context(user, request)},
     )

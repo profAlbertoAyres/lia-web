@@ -8,6 +8,8 @@ from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import ListView, TemplateView, UpdateView, View
 
 from accounts.models import ApprovalStatus, TeacherProfile
@@ -29,7 +31,11 @@ class PlatformChargeListView(PermissionRequiredMixin, ListView):
     template_name = 'backoffice/payment_list.html'
     context_object_name = 'charges'
     paginate_by = 20
-    tabs = {'overdue': 'Em atraso', 'open': 'A vencer', 'paid': 'Pagas'}
+    tabs = {
+        'overdue': _('Em atraso'),
+        'open': _('A vencer'),
+        'paid': _('Pagas'),
+    }
 
     def get_queryset(self):
         self.tab = self.request.GET.get('tab')
@@ -98,9 +104,9 @@ class SubscriptionUpdateView(PermissionRequiredMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            title='Assinatura do professor',
+            title=gettext('Assinatura do professor'),
             subtitle=str(self.object.teacher),
-            text='O novo valor vale a partir da próxima cobrança.',
+            text=gettext('O novo valor vale a partir da próxima cobrança.'),
             cancel_url=self.get_success_url(),
             **kwargs,
         )
@@ -109,7 +115,7 @@ class SubscriptionUpdateView(PermissionRequiredMixin, UpdateView):
         save_subscription(
             form.save(commit=False), form.cleaned_data.get('first_due_date')
         )
-        messages.success(self.request, 'Assinatura salva.')
+        messages.success(self.request, gettext('Assinatura salva.'))
         return redirect(self.get_success_url())
 
 
@@ -119,7 +125,7 @@ class PlatformChargeUpdateView(
     permission_required = 'accounts.change_teacherprofile'
     form_class = PlatformChargeForm
     template_name = 'billing/form.html'
-    success_message = 'Cobrança salva.'
+    success_message = _('Cobrança salva.')
 
     def get_queryset(self):
         return PlatformCharge.objects.unpaid()
@@ -131,7 +137,7 @@ class PlatformChargeUpdateView(
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            title='Editar cobrança',
+            title=gettext('Editar cobrança'),
             subtitle=str(self.object.teacher),
             cancel_url=self.get_success_url(),
             **kwargs,
@@ -154,10 +160,13 @@ class PlatformChargeActionView(PermissionRequiredMixin, View):
                 pay_platform_charge(
                     charge, form.cleaned_data['paid_on'], request.user
                 )
-                text = f'Pagamento de {charge.teacher} anotado.'
+                text = (
+                    gettext('Pagamento de %(teacher)s anotado.')
+                    % {'teacher': charge.teacher}
+                )
             elif action == 'undo':
                 undo_platform_payment(charge)
-                text = 'Pagamento desfeito.'
+                text = gettext('Pagamento desfeito.')
             else:
                 raise Http404
         except ValidationError as error:

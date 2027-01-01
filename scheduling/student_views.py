@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
+from django.utils.translation import gettext
 from django.views.generic import FormView, ListView, TemplateView, View
 
 from accounts.models import LinkStatus, TeacherStudent
@@ -145,7 +146,9 @@ class LessonRequestView(StudentScheduleMixin, TemplateView):
             messages.error(request, error.message)
             return redirect(request.get_full_path())
         messages.success(
-            request, f'Pedido enviado. Aguarde a resposta de {link.teacher}.'
+            request,
+            gettext('Pedido enviado. Aguarde a resposta de %(teacher)s.')
+            % {'teacher': link.teacher},
         )
         return redirect('my_schedule')
 
@@ -186,7 +189,8 @@ class FixedRequestView(StudentScheduleMixin, FormView):
             return self.form_invalid(form)
         messages.success(
             self.request,
-            f'Pedido enviado. Aguarde a resposta de {self.link.teacher}.',
+            gettext('Pedido enviado. Aguarde a resposta de %(teacher)s.')
+            % {'teacher': self.link.teacher},
         )
         return super().form_valid(form)
 
@@ -198,10 +202,12 @@ class MyLessonCancelView(StudentScheduleMixin, View):
         lesson = get_object_or_404(self.get_lessons(), pk=pk)
         if lesson.can_student_change:
             cancel_lesson(lesson, request.user)
-            messages.success(request, 'Aula cancelada.')
+            messages.success(request, gettext('Aula cancelada.'))
         else:
             messages.error(
                 request,
-                'O prazo para cancelar já passou. Fale com seu professor.',
+                gettext(
+                    'O prazo para cancelar já passou. Fale com seu professor.'
+                ),
             )
         return redirect('my_schedule')

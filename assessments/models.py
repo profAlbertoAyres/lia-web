@@ -5,6 +5,8 @@ from django.core.files.storage import FileSystemStorage
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import LinkStatus, StudentProfile, TeacherStudent
 from core.querysets import TenantQuerySet
@@ -31,15 +33,15 @@ class HealthConsent(models.Model):
         StudentProfile,
         on_delete=models.CASCADE,
         related_name='health_consent',
-        verbose_name='aluno',
+        verbose_name=_('aluno'),
     )
-    version = models.CharField('versão do texto', max_length=10)
-    accepted_at = models.DateTimeField('aceito em', default=timezone.now)
-    revoked_at = models.DateTimeField('retirado em', null=True, blank=True)
+    version = models.CharField(_('versão do texto'), max_length=10)
+    accepted_at = models.DateTimeField(_('aceito em'), default=timezone.now)
+    revoked_at = models.DateTimeField(_('retirado em'), null=True, blank=True)
 
     class Meta:
-        verbose_name = 'consentimento'
-        verbose_name_plural = 'consentimentos'
+        verbose_name = _('consentimento')
+        verbose_name_plural = _('consentimentos')
 
     @property
     def is_valid(self):
@@ -53,13 +55,13 @@ class AssessmentAccess(models.Model):
         TeacherStudent,
         on_delete=models.CASCADE,
         related_name='assessment_access',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
-    granted_at = models.DateTimeField('autorizado em', auto_now_add=True)
+    granted_at = models.DateTimeField(_('autorizado em'), auto_now_add=True)
 
     class Meta:
-        verbose_name = 'acesso às avaliações'
-        verbose_name_plural = 'acessos às avaliações'
+        verbose_name = _('acesso às avaliações')
+        verbose_name_plural = _('acessos às avaliações')
 
 
 class RecordQuerySet(TenantQuerySet):
@@ -80,43 +82,53 @@ class Interview(models.Model):
         TeacherStudent,
         on_delete=models.PROTECT,
         related_name='interview',
-        verbose_name='aluno',
+        verbose_name=_('aluno'),
     )
-    goal = models.TextField('objetivo')
-    availability = models.TextField('disponibilidade para treinar', blank=True)
+    goal = models.TextField(_('objetivo'))
+    availability = models.TextField(_(
+        'disponibilidade para treinar'
+    ), blank=True)
     medical_history = models.TextField(
-        'histórico médico e doenças na família', blank=True
+        _('histórico médico e doenças na família'), blank=True
     )
-    injuries = models.TextField('lesões, dores e limitações', blank=True)
-    medication = models.TextField('medicamentos em uso', blank=True)
-    habits = models.TextField('hábitos (sono, alimentação, fumo)', blank=True)
+    injuries = models.TextField(_('lesões, dores e limitações'), blank=True)
+    medication = models.TextField(_('medicamentos em uso'), blank=True)
+    habits = models.TextField(_(
+        'hábitos (sono, alimentação, fumo)'
+    ), blank=True)
     heart_condition = models.BooleanField(
-        'Um médico já disse que você tem problema de coração e só deve fazer '
-        'atividade física com orientação?',
+        _(
+            'Um médico já disse que você tem problema de coração e só deve fazer '
+            'atividade física com orientação?'
+        ),
         default=False,
     )
     chest_pain_active = models.BooleanField(
-        'Sente dor no peito quando faz atividade física?', default=False
+        _('Sente dor no peito quando faz atividade física?'), default=False
     )
     chest_pain_rest = models.BooleanField(
-        'No último mês, sentiu dor no peito em repouso?', default=False
+        _('No último mês, sentiu dor no peito em repouso?'), default=False
     )
     dizziness = models.BooleanField(
-        'Perde o equilíbrio por tontura ou já perdeu a consciência?',
+        _('Perde o equilíbrio por tontura ou já perdeu a consciência?'),
         default=False,
     )
     bone_problem = models.BooleanField(
-        'Tem problema nos ossos ou articulações que pode piorar com a '
-        'atividade física?',
+        _(
+            'Tem problema nos ossos ou articulações que pode piorar com a '
+            'atividade física?'
+        ),
         default=False,
     )
     pressure_medication = models.BooleanField(
-        'Toma remédio para pressão ou coração?', default=False
+        _('Toma remédio para pressão ou coração?'), default=False
     )
     other_reason = models.BooleanField(
-        'Sabe de outro motivo para não fazer atividade física?', default=False
+        _(
+            'Sabe de outro motivo para não fazer atividade física?'
+        ), default=False
     )
-    updated_at = models.DateTimeField('atualizada em', auto_now=True)
+    updated_at = models.DateTimeField(_('atualizada em'), auto_now=True)
 
     PARQ_FIELDS = [
         'heart_condition',
@@ -139,8 +151,8 @@ class Interview(models.Model):
     objects = RecordQuerySet.as_manager()
 
     class Meta:
-        verbose_name = 'entrevista'
-        verbose_name_plural = 'entrevistas'
+        verbose_name = _('entrevista')
+        verbose_name_plural = _('entrevistas')
 
     @property
     def needs_medical_advice(self):
@@ -179,29 +191,29 @@ class Assessment(models.Model):
         TeacherStudent,
         on_delete=models.PROTECT,
         related_name='assessments',
-        verbose_name='aluno',
+        verbose_name=_('aluno'),
     )
-    date = models.DateField('data', default=timezone.localdate)
+    date = models.DateField(_('data'), default=timezone.localdate)
     weight = models.DecimalField(
-        'peso (kg)',
+        _('peso (kg)'),
         max_digits=4,
         decimal_places=1,
         validators=[MinValueValidator(20), MaxValueValidator(400)],
     )
     height = models.DecimalField(
-        'altura (cm)',
+        _('altura (cm)'),
         max_digits=4,
         decimal_places=1,
         validators=[MinValueValidator(80), MaxValueValidator(250)],
     )
-    chest = measure_field('tórax')
+    chest = measure_field(_('tórax'))
     waist = measure_field('cintura')
     hip = measure_field('quadril')
-    relaxed_arm = measure_field('braço relaxado')
-    flexed_arm = measure_field('braço contraído')
+    relaxed_arm = measure_field(_('braço relaxado'))
+    flexed_arm = measure_field(_('braço contraído'))
     thigh = measure_field('coxa')
     calf = measure_field('panturrilha')
-    notes = models.TextField('observações', blank=True)
+    notes = models.TextField(_('observações'), blank=True)
 
     MEASURES = [
         'chest',
@@ -216,12 +228,15 @@ class Assessment(models.Model):
     objects = RecordQuerySet.as_manager()
 
     class Meta:
-        verbose_name = 'avaliação'
-        verbose_name_plural = 'avaliações'
+        verbose_name = _('avaliação')
+        verbose_name_plural = _('avaliações')
         ordering = ['-date', '-pk']
 
     def __str__(self):
-        return f'Avaliação de {self.date:%d/%m/%Y}'
+        return (
+            gettext('Avaliação de %(date)s')
+            % {'date': f'{self.date:%d/%m/%Y}'}
+        )
 
     @property
     def bmi(self):
@@ -245,24 +260,24 @@ class Assessment(models.Model):
 
 class AssessmentPhoto(models.Model):
     class Position(models.TextChoices):
-        FRONT = 'front', 'Frente'
-        SIDE = 'side', 'Lado'
-        BACK = 'back', 'Costas'
+        FRONT = 'front', _('Frente')
+        SIDE = 'side', _('Lado')
+        BACK = 'back', _('Costas')
 
     assessment = models.ForeignKey(
         Assessment,
         on_delete=models.CASCADE,
         related_name='photos',
-        verbose_name='avaliação',
+        verbose_name=_('avaliação'),
     )
-    position = models.CharField('posição', max_length=5, choices=Position)
+    position = models.CharField(_('posição'), max_length=5, choices=Position)
     image = models.ImageField(
-        'foto', upload_to=photo_path, storage=private_storage
+        _('foto'), upload_to=photo_path, storage=private_storage
     )
 
     class Meta:
-        verbose_name = 'foto da avaliação'
-        verbose_name_plural = 'fotos da avaliação'
+        verbose_name = _('foto da avaliação')
+        verbose_name_plural = _('fotos da avaliação')
         ordering = ['pk']
         constraints = [
             models.UniqueConstraint(

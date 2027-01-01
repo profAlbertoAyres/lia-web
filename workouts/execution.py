@@ -5,6 +5,7 @@ from itertools import groupby
 from django.db import transaction
 from django.db.models import Count, Max
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from accounts.models import LinkStatus, TeacherStudent
 
@@ -138,7 +139,7 @@ def compare_session(session):
                         row.measure, row.performed, row.load
                     )
                     if row.performed
-                    else 'Não fez',
+                    else gettext('Não fez'),
                     'is_different': (row.performed, row.load)
                     != (row.target, row.target_load),
                 }

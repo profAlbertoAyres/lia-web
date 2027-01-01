@@ -2,6 +2,7 @@ import re
 from urllib.parse import parse_qs, urlsplit
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext
 
 YOUTUBE_HOSTS = {
     'youtube.com',
@@ -13,7 +14,7 @@ YOUTUBE_HOSTS = {
 
 def validate_youtube_url(value):
     if urlsplit(value).hostname not in YOUTUBE_HOSTS:
-        raise ValidationError('Informe um link do YouTube.')
+        raise ValidationError(gettext('Informe um link do YouTube.'))
 
 
 def get_youtube_id(url):
@@ -35,4 +36,6 @@ def validate_youtube_video(value):
     """Além do site, confere se o link é de um vídeo, e não de um canal."""
     validate_youtube_url(value)
     if not get_youtube_id(value):
-        raise ValidationError('Informe o link de um vídeo do YouTube.')
+        raise ValidationError(
+            gettext('Informe o link de um vídeo do YouTube.')
+        )

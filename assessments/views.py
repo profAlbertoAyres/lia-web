@@ -3,6 +3,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.views.generic import (
     DeleteView,
     DetailView,
@@ -126,7 +127,7 @@ class InterviewUpdateView(ConsentRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         form.save()
-        messages.success(self.request, 'Entrevista salva.')
+        messages.success(self.request, gettext('Entrevista salva.'))
         return redirect(self.get_home_url())
 
 
@@ -145,7 +146,7 @@ class AssessmentFormView(ConsentRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         save_assessment(form.save(commit=False), form.get_photos())
-        messages.success(self.request, 'Avaliação salva.')
+        messages.success(self.request, gettext('Avaliação salva.'))
         return redirect(self.get_home_url())
 
 
@@ -158,7 +159,7 @@ class AssessmentDeleteView(ConsentRequiredMixin, DeleteView):
 
     def form_valid(self, form):
         delete_assessment(self.object)
-        messages.success(self.request, 'Avaliação excluída.')
+        messages.success(self.request, gettext('Avaliação excluída.'))
         return redirect(self.get_home_url())
 
 
@@ -238,10 +239,10 @@ class HealthPrivacyView(StudentRequiredMixin, TemplateView):
         action = request.POST.get('action')
         if action == 'accept' and self.student.age >= ADULT_AGE:
             give_consent(self.student)
-            messages.success(request, 'Autorização registrada.')
+            messages.success(request, gettext('Autorização registrada.'))
         elif action == 'revoke':
             revoke_consent(self.student)
-            messages.success(request, 'Autorização retirada.')
+            messages.success(request, gettext('Autorização retirada.'))
         else:
             raise Http404
         return redirect('health_privacy')
@@ -262,7 +263,7 @@ class AssessmentAccessView(StudentRequiredMixin, View):
             AssessmentAccess.objects.get_or_create(link=link)
         else:
             AssessmentAccess.objects.filter(link=link).delete()
-        messages.success(request, 'Escolha salva.')
+        messages.success(request, gettext('Escolha salva.'))
         return redirect('health_privacy')
 
 

@@ -2,6 +2,7 @@
 
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import TeacherProfile
 from core.fields import PhoneField, format_phone
@@ -14,7 +15,7 @@ class ColorField(models.CharField):
     """Cor em #rrggbb. Vai para o CSS da página: nada além disso passa."""
 
     default_validators = [
-        RegexValidator(r'^#[0-9a-fA-F]{6}\Z', 'Informe uma cor válida.')
+        RegexValidator(r'^#[0-9a-fA-F]{6}\Z', _('Informe uma cor válida.'))
     ]
 
     def __init__(self, *args, **kwargs):
@@ -28,31 +29,33 @@ class PageTheme(models.Model):
         TeacherProfile,
         on_delete=models.CASCADE,
         related_name='page_theme',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
     background = ColorField(
-        'fundo da página', default='#faf6ee', help_text='Atrás de tudo.'
+        _('fundo da página'), default='#faf6ee', help_text=_('Atrás de tudo.')
     )
     surface = ColorField(
-        'fundo dos cartões',
+        _('fundo dos cartões'),
         default='#ffffff',
-        help_text='Blocos com as informações.',
+        help_text=_('Blocos com as informações.'),
     )
     text = ColorField(
-        'texto', default='#2b2433', help_text='Textos e títulos.'
+        _('texto'), default='#2b2433', help_text=_('Textos e títulos.')
     )
     primary = ColorField(
-        'principal', default='#35204a', help_text='Botões, links e preços.'
+        _(
+            'principal'
+        ), default='#35204a', help_text=_('Botões, links e preços.')
     )
     accent = ColorField(
-        'destaque', default='#c9a45c', help_text='Etiquetas e detalhes.'
+        _('destaque'), default='#c9a45c', help_text=_('Etiquetas e detalhes.')
     )
-    cover = models.ImageField('capa', upload_to='showcase/', blank=True)
-    logo = models.ImageField('logo', upload_to='showcase/', blank=True)
+    cover = models.ImageField(_('capa'), upload_to='showcase/', blank=True)
+    logo = models.ImageField(_('logo'), upload_to='showcase/', blank=True)
 
     class Meta:
-        verbose_name = 'aparência da página'
-        verbose_name_plural = 'aparências das páginas'
+        verbose_name = _('aparência da página')
+        verbose_name_plural = _('aparências das páginas')
 
     @property
     def on_primary(self):
@@ -82,15 +85,15 @@ class Photo(models.Model):
         TeacherProfile,
         on_delete=models.CASCADE,
         related_name='page_photos',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
-    photo = models.ImageField('foto', upload_to='showcase/')
+    photo = models.ImageField(_('foto'), upload_to='showcase/')
     # Quando o professor declarou ter a autorização de quem aparece.
-    authorized_at = models.DateTimeField('autorização declarada em')
+    authorized_at = models.DateTimeField(_('autorização declarada em'))
 
     class Meta:
-        verbose_name = 'foto da página'
-        verbose_name_plural = 'fotos da página'
+        verbose_name = _('foto da página')
+        verbose_name_plural = _('fotos da página')
         ordering = ['pk']
 
 
@@ -101,17 +104,17 @@ class Video(models.Model):
         TeacherProfile,
         on_delete=models.CASCADE,
         related_name='page_videos',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
-    title = models.CharField('título', max_length=80)
+    title = models.CharField(_('título'), max_length=80)
     url = models.URLField(
-        'link do YouTube', validators=[validate_youtube_video]
+        _('link do YouTube'), validators=[validate_youtube_video]
     )
-    authorized_at = models.DateTimeField('autorização declarada em')
+    authorized_at = models.DateTimeField(_('autorização declarada em'))
 
     class Meta:
-        verbose_name = 'vídeo da página'
-        verbose_name_plural = 'vídeos da página'
+        verbose_name = _('vídeo da página')
+        verbose_name_plural = _('vídeos da página')
         ordering = ['pk']
 
     def __str__(self):
@@ -129,34 +132,34 @@ class Plan(models.Model):
     MAX_PER_TEACHER = 4
 
     class Period(models.TextChoices):
-        MONTH = 'month', 'por mês'
-        LESSON = 'lesson', 'por aula'
-        PACKAGE = 'package', 'pacote'
+        MONTH = 'month', _('por mês')
+        LESSON = 'lesson', _('por aula')
+        PACKAGE = 'package', _('pacote')
 
     teacher = models.ForeignKey(
         TeacherProfile,
         on_delete=models.CASCADE,
         related_name='plans',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
-    name = models.CharField('nome', max_length=60)
-    description = models.CharField('descrição curta', max_length=150)
+    name = models.CharField(_('nome'), max_length=60)
+    description = models.CharField(_('descrição curta'), max_length=150)
     amount = models.DecimalField(
-        'preço',
+        _('preço'),
         max_digits=8,
         decimal_places=2,
         null=True,
         blank=True,
-        help_text='Opcional. Vazio, aparece “Consulte”.',
+        help_text=_('Opcional. Vazio, aparece “Consulte”.'),
     )
-    period = models.CharField('período', max_length=10, choices=Period)
+    period = models.CharField(_('período'), max_length=10, choices=Period)
     included = models.TextField(
-        'o que está incluído', blank=True, help_text='Um item por linha.'
+        _('o que está incluído'), blank=True, help_text=_('Um item por linha.')
     )
 
     class Meta:
-        verbose_name = 'plano'
-        verbose_name_plural = 'planos'
+        verbose_name = _('plano')
+        verbose_name_plural = _('planos')
         ordering = ['pk']
 
     def __str__(self):
@@ -174,18 +177,18 @@ class ContactMessage(models.Model):
         TeacherProfile,
         on_delete=models.CASCADE,
         related_name='contact_messages',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
-    name = models.CharField('nome', max_length=100)
-    phone = PhoneField('telefone', max_length=20)
-    email = models.EmailField('e-mail')
-    text = models.TextField('mensagem', max_length=1000)
-    created_at = models.DateTimeField('enviada em', auto_now_add=True)
-    read_at = models.DateTimeField('lida em', null=True, blank=True)
+    name = models.CharField(_('nome'), max_length=100)
+    phone = PhoneField(_('telefone'), max_length=20)
+    email = models.EmailField(_('e-mail'))
+    text = models.TextField(_('mensagem'), max_length=1000)
+    created_at = models.DateTimeField(_('enviada em'), auto_now_add=True)
+    read_at = models.DateTimeField(_('lida em'), null=True, blank=True)
 
     class Meta:
-        verbose_name = 'mensagem'
-        verbose_name_plural = 'mensagens'
+        verbose_name = _('mensagem')
+        verbose_name_plural = _('mensagens')
         ordering = ['-created_at', '-pk']
 
     def __str__(self):

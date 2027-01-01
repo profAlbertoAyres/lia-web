@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext, ngettext
 
 from accounts.models import LinkStatus
 from core.dates import add_month
@@ -43,7 +44,7 @@ def get_access(link):
         return Access(
             can_train=False,
             can_schedule=False,
-            reason=(
+            reason=gettext(
                 'Sua mensalidade está em atraso. Fale com seu professor para '
                 'voltar a treinar e marcar aulas.'
             ),
@@ -51,7 +52,7 @@ def get_access(link):
     if blocking:
         return Access(
             can_schedule=False,
-            reason=(
+            reason=gettext(
                 'Você tem uma cobrança em atraso. Fale com seu professor para '
                 'voltar a marcar aulas.'
             ),
@@ -80,7 +81,7 @@ def check_can_schedule(link, replaces=None):
     """Chamada antes de qualquer pedido de aula do aluno."""
     if link.teacher.is_read_only:
         raise ValidationError(
-            'Este professor não está recebendo pedidos no momento.'
+            gettext('Este professor não está recebendo pedidos no momento.')
         )
     access = get_access(link)
     if not access.can_schedule:
@@ -91,7 +92,7 @@ def check_can_schedule(link, replaces=None):
         extra = 1 if replaces else 0
         if get_available_lessons(link) + extra <= 0:
             raise ValidationError(
-                'Seu pacote está sem saldo. Fale com seu professor.'
+                gettext('Seu pacote está sem saldo. Fale com seu professor.')
             )
 
 
@@ -132,7 +133,10 @@ def sync_lesson(lesson):
                 defaults={
                     'link': lesson.link,
                     'kind': BillingKind.SINGLE,
-                    'description': f'Aula de {day:%d/%m/%Y}',
+                    'description': (
+                        gettext('Aula de %(day)s')
+                        % {'day': f'{day:%d/%m/%Y}'}
+                    ),
                     'amount': plan.amount,
                     'due_date': day,
                 },
@@ -196,7 +200,10 @@ def create_monthly_charge(plan, due_date, due_day=None):
     return Charge.objects.create(
         link=plan.link,
         kind=BillingKind.MONTHLY,
-        description=f'Mensalidade de {due_date:%m/%Y}',
+        description=(
+            gettext('Mensalidade de %(due_date)s')
+            % {'due_date': f'{due_date:%m/%Y}'}
+        ),
         amount=plan.amount,
         due_date=due_date,
         due_day=due_day or due_date.day,
@@ -214,7 +221,7 @@ def pay_charge(charge, paid_on, user):
     """Marca como paga e, na mensalidade, gera a próxima."""
     charge = Charge.objects.select_for_update().get(pk=charge.pk)
     if charge.paid_on:
-        raise ValidationError('Esta cobrança já está paga.')
+        raise ValidationError(gettext('Esta cobrança já está paga.'))
     charge.paid_on = paid_on
     charge.recorded_by = user
     charge.save()
@@ -243,7 +250,9 @@ def undo_payment(charge):
         )
         if following.paid().exists():
             raise ValidationError(
-                'Desfaça primeiro o pagamento da mensalidade mais recente.'
+                gettext(
+                    'Desfaça primeiro o pagamento da mensalidade mais recente.'
+                )
             )
         following.delete()
     charge.paid_on = None
@@ -256,7 +265,10 @@ def create_package(package, amount, due_date):
     package.charge = Charge.objects.create(
         link=package.link,
         kind=BillingKind.PACKAGE,
-        description=f'Pacote de {package.lessons} aulas',
+        description=(
+            gettext('Pacote de %(lessons)s aulas')
+            % {'lessons': package.lessons}
+        ),
         amount=amount,
         due_date=due_date,
     )
@@ -299,8 +311,12 @@ def update_per_lesson_charges(link, close_current=False):
                 defaults={
                     'kind': BillingKind.PER_LESSON,
                     'description': (
-                        f'{count} aula{"s" if count > 1 else ""} '
-                        f'em {start:%m/%Y}'
+                        ngettext(
+                            gettext('%(count)s aula em %(month)s'),
+                            gettext('%(count)s aulas em %(month)s'),
+                            count,
+                        )
+                        % {'count': count, 'month': f'{start:%m/%Y}'}
                     ),
                     'amount': count * plan.amount,
                     'due_date': add_month(start, day),
@@ -320,8 +336,15 @@ def notify_teacher_charges(teacher):
     for charge in charges:
         notify(
             teacher.user,
-            f'Cobrança em atraso de {charge.link.student}: '
-            f'{charge.description}, vencida em {charge.due_date:%d/%m/%Y}.',
+            gettext(
+                'Cobrança em atraso de %(student)s: %(description)s, vencida '
+                'em %(due_date)s.'
+            )
+            % {
+                'student': charge.link.student,
+                'description': charge.description,
+                'due_date': f'{charge.due_date:%d/%m/%Y}',
+            },
             reverse('student_billing', args=[charge.link_id]),
             key=f'charge-overdue-{charge.pk}-{charge.due_date}',
         )
@@ -337,11 +360,21 @@ def notify_student_charges(student):
         .select_related('link__teacher__user')
     )
     for charge in charges:
-        verb = 'venceu' if charge.is_overdue else 'vence'
+        # O verbo também forma a chave do aviso, que não é traduzida.
+        if charge.is_overdue:
+            verb = 'venceu'
+            text = gettext('%(charge)s, com %(teacher)s, venceu em %(date)s.')
+        else:
+            verb = 'vence'
+            text = gettext('%(charge)s, com %(teacher)s, vence em %(date)s.')
         notify(
             student.user,
-            f'{charge.description}, com {charge.link.teacher}, {verb} em '
-            f'{charge.due_date:%d/%m/%Y}.',
+            text
+            % {
+                'charge': charge.description,
+                'teacher': charge.link.teacher,
+                'date': f'{charge.due_date:%d/%m/%Y}',
+            },
             reverse('my_payments'),
             key=f'charge-{verb}-{charge.pk}-{charge.due_date}',
         )

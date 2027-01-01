@@ -2,27 +2,28 @@
 
 A mesma conta está em static/js/page-theme.js, que mostra a prévia.
 """
+from django.utils.translation import gettext_lazy as _
 
 MIN_CONTRAST = 4.5
 
 COLOR_FIELDS = ['background', 'surface', 'text', 'primary', 'accent']
 
 PALETTES = [
-    ('Roxo', ['#faf6ee', '#ffffff', '#2b2433', '#35204a', '#c9a45c']),
-    ('Azul', ['#f3f6fa', '#ffffff', '#14294a', '#2a5c9a', '#e0a03c']),
-    ('Grafite', ['#f5f5f4', '#ffffff', '#22262b', '#4a5560', '#e08a2e']),
-    ('Verde', ['#f4f7f2', '#ffffff', '#16352b', '#2c6b54', '#d3a84c']),
-    ('Vinho', ['#faf5f2', '#ffffff', '#46141f', '#8a2f41', '#cfa35a']),
-    ('Petróleo', ['#f1f7f8', '#ffffff', '#0f3540', '#1f6b7c', '#e59a55']),
+    (_('Roxo'), ['#faf6ee', '#ffffff', '#2b2433', '#35204a', '#c9a45c']),
+    (_('Azul'), ['#f3f6fa', '#ffffff', '#14294a', '#2a5c9a', '#e0a03c']),
+    (_('Grafite'), ['#f5f5f4', '#ffffff', '#22262b', '#4a5560', '#e08a2e']),
+    (_('Verde'), ['#f4f7f2', '#ffffff', '#16352b', '#2c6b54', '#d3a84c']),
+    (_('Vinho'), ['#faf5f2', '#ffffff', '#46141f', '#8a2f41', '#cfa35a']),
+    (_('Petróleo'), ['#f1f7f8', '#ffffff', '#0f3540', '#1f6b7c', '#e59a55']),
 ]
 
 # Letra e fundo que aparecem juntos. Nos botões e nas etiquetas, a letra é
 # escolhida pelo sistema.
 TEXT_PAIRS = [
-    ('text', 'background', 'Texto no fundo da página'),
-    ('text', 'surface', 'Texto nos cartões'),
-    ('primary', 'background', 'Links no fundo da página'),
-    ('primary', 'surface', 'Links e preços nos cartões'),
+    ('text', 'background', _('Texto no fundo da página')),
+    ('text', 'surface', _('Texto nos cartões')),
+    ('primary', 'background', _('Links no fundo da página')),
+    ('primary', 'surface', _('Links e preços nos cartões')),
 ]
 
 

@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
+from django.utils.translation import gettext_lazy as _
 
 from .models import Modality, ServiceMode, User
 
@@ -11,9 +12,9 @@ class UserAdmin(DjangoUserAdmin):
     ordering = ['email']
     fieldsets = [
         (None, {'fields': ['email', 'password']}),
-        ('Dados pessoais', {'fields': ['name', 'phone']}),
+        (_('Dados pessoais'), {'fields': ['name', 'phone']}),
         (
-            'Permissões',
+            _('Permissões'),
             {
                 'fields': [
                     'is_active',
@@ -24,7 +25,7 @@ class UserAdmin(DjangoUserAdmin):
                 ],
             },
         ),
-        ('Datas', {'fields': ['last_login', 'date_joined']}),
+        (_('Datas'), {'fields': ['last_login', 'date_joined']}),
     ]
     add_fieldsets = [
         (

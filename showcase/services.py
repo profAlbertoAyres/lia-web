@@ -7,6 +7,7 @@ from django.core.mail import EmailMessage
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from core.images import clean_image, clean_logo
 from core.subdomains import build_site_url
@@ -74,7 +75,8 @@ def receive_message(message, request):
     user = message.teacher.user
     notify(
         user,
-        f'{message.name} enviou uma mensagem pela sua página.',
+        gettext('%(name)s enviou uma mensagem pela sua página.')
+        % {'name': message.name},
         # No endereço do professor, as telas internas não existem.
         reverse('contact_messages', urlconf=settings.ROOT_URLCONF),
     )
@@ -88,7 +90,7 @@ def receive_message(message, request):
     )
     try:
         EmailMessage(
-            'Nova mensagem pela sua página no Lia Movimento',
+            gettext('Nova mensagem pela sua página no Lia Movimento'),
             body,
             to=[user.email],
             reply_to=[message.email],

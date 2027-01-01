@@ -5,6 +5,7 @@ import re
 from django import forms
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 from .enums import State
 from .text import only_digits
@@ -13,15 +14,15 @@ STATES = '|'.join(State.values)
 
 validate_phone = RegexValidator(
     r'^[1-9]{2}(9[0-9]{8}|[2-5][0-9]{7})\Z',
-    'Informe o telefone com DDD, como (11) 98765-4321.',
+    _('Informe o telefone com DDD, como (11) 98765-4321.'),
 )
 validate_cref = RegexValidator(
     rf'^[0-9]{{6}}[GP]({STATES})\Z',
-    'Informe o CREF completo, como 012345-G/RO.',
+    _('Informe o CREF completo, como 012345-G/RO.'),
 )
 
 validate_zip_code = RegexValidator(
-    r'^[0-9]{8}\Z', 'Informe o CEP com 8 números, como 76960-000.'
+    r'^[0-9]{8}\Z', _('Informe o CEP com 8 números, como 76960-000.')
 )
 
 

@@ -1,6 +1,7 @@
 from string import ascii_uppercase
 
 from django.db import transaction
+from django.utils.translation import gettext
 
 from .models import PrescribedSet, SheetExercise, WorkoutSheet
 
@@ -9,11 +10,14 @@ def add_sheet(workout):
     """Cria a próxima ficha: Treino A, Treino B e assim por diante."""
     sheets = list(workout.sheets.all())
     names = {sheet.name for sheet in sheets}
-    options = (f'Treino {letter}' for letter in ascii_uppercase)
+    options = ((
+        gettext('Treino %(letter)s')
+        % {'letter': letter}
+    ) for letter in ascii_uppercase)
     return workout.sheets.create(
         name=next(
             (name for name in options if name not in names),
-            f'Treino {len(sheets) + 1}',
+            gettext('Treino %(value)s') % {'value': len(sheets) + 1},
         ),
         order=max((sheet.order for sheet in sheets), default=0) + 1,
     )

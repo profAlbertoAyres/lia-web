@@ -2,6 +2,8 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.urls import reverse
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 RESERVED_SUBDOMAINS = {
     'admin',
@@ -27,13 +29,17 @@ RESERVED_SUBDOMAINS = {
 
 validate_subdomain_format = RegexValidator(
     r'^[a-z0-9]([a-z0-9-]*[a-z0-9])?\Z',
-    'Use só letras sem acento, números e hífen, sem hífen no início ou no fim.',
+    _(
+        'Use só letras sem acento, números e hífen, sem hífen no início ou no fim.'
+    ),
 )
 
 
 def validate_subdomain_available(value):
     if value in RESERVED_SUBDOMAINS:
-        raise ValidationError('Este endereço é reservado. Escolha outro.')
+        raise ValidationError(
+            gettext('Este endereço é reservado. Escolha outro.')
+        )
 
 
 def get_subdomain(request):

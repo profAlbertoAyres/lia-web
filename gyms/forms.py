@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext
 
 from accounts.forms import RejectionForm
 from core.forms import require_address
@@ -32,4 +33,6 @@ class GymForm(forms.ModelForm):
 class GymRejectionForm(RejectionForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['reason'].help_text = 'O professor verá este motivo.'
+        self.fields['reason'].help_text = gettext(
+            'O professor verá este motivo.'
+        )

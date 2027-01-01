@@ -1,5 +1,7 @@
 from django import forms
 from django.db.models import Q
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import LinkStatus, TeacherStudent
 from core.text import fold_text
@@ -19,11 +21,11 @@ class ExerciseForm(forms.ModelForm):
             'is_active',
         ]
         labels = {
-            'instructions': 'Instruções (opcional)',
-            'video_url': 'Link do YouTube (opcional)',
+            'instructions': _('Instruções (opcional)'),
+            'video_url': _('Link do YouTube (opcional)'),
         }
         help_texts = {
-            'is_active': 'Desativado, não aparece ao montar novos treinos.',
+            'is_active': _('Desativado, não aparece ao montar novos treinos.'),
         }
         widgets = {'instructions': forms.Textarea(attrs={'rows': 4})}
 
@@ -33,28 +35,28 @@ class ExerciseForm(forms.ModelForm):
         self.fields['muscle_group'].queryset = MuscleGroup.objects.filter(
             Q(is_active=True) | Q(pk=self.instance.muscle_group_id)
         )
-        self.fields['muscle_group'].empty_label = 'Selecione'
+        self.fields['muscle_group'].empty_label = gettext('Selecione')
         if self.instance.pk is None:
             del self.fields['is_active']
 
 
 class ExerciseFilterForm(forms.Form):
     q = forms.CharField(
-        label='Buscar por nome',
+        label=_('Buscar por nome'),
         required=False,
         widget=forms.SearchInput(
             attrs={
                 'autocomplete': 'off',
                 'enterkeyhint': 'search',
-                'placeholder': 'Nome do exercício',
+                'placeholder': _('Nome do exercício'),
             }
         ),
     )
     muscle_group = forms.ModelChoiceField(
-        label='Grupo muscular',
+        label=_('Grupo muscular'),
         queryset=MuscleGroup.objects.filter(is_active=True),
         required=False,
-        empty_label='Todos os grupos',
+        empty_label=_('Todos os grupos'),
     )
 
     def filter(self, exercises):
@@ -99,7 +101,7 @@ class WorkoutForm(WorkoutTemplateForm):
 
 class WorkoutSourceField(forms.ModelChoiceField):
     def label_from_instance(self, workout):
-        owner = workout.link.student if workout.link_id else 'Modelo'
+        owner = workout.link.student if workout.link_id else gettext('Modelo')
         return f'{owner}: {workout.name}'
 
 
@@ -107,10 +109,10 @@ class WorkoutSourceMixin(forms.Form):
     """Na criação, o treino pode partir de um modelo ou de outro treino."""
 
     source = WorkoutSourceField(
-        label='Começar a partir de',
+        label=_('Começar a partir de'),
         queryset=Workout.objects.none(),
         required=False,
-        empty_label='Treino em branco',
+        empty_label=_('Treino em branco'),
     )
 
     def __init__(self, *args, teacher, **kwargs):
@@ -133,9 +135,9 @@ class StudentLinkField(forms.ModelChoiceField):
 
 class WorkoutCreateForm(WorkoutSourceMixin, WorkoutForm):
     link = StudentLinkField(
-        label='Aluno',
+        label=_('Aluno'),
         queryset=TeacherStudent.objects.none(),
-        empty_label='Selecione',
+        empty_label=_('Selecione'),
     )
 
     class Meta(WorkoutForm.Meta):
@@ -159,7 +161,7 @@ class WorkoutSheetForm(forms.ModelForm):
 
 class SheetExerciseForm(forms.ModelForm):
     sets = forms.IntegerField(
-        label='Séries',
+        label=_('Séries'),
         min_value=1,
         max_value=20,
         widget=forms.NumberInput(attrs={'inputmode': 'numeric'}),
@@ -169,8 +171,8 @@ class SheetExerciseForm(forms.ModelForm):
         model = SheetExercise
         fields = ['rest_seconds', 'notes']
         labels = {
-            'rest_seconds': 'Descanso em segundos (opcional)',
-            'notes': 'Observação (opcional)',
+            'rest_seconds': _('Descanso em segundos (opcional)'),
+            'notes': _('Observação (opcional)'),
         }
         widgets = {
             'rest_seconds': forms.NumberInput(attrs={'inputmode': 'numeric'}),
@@ -187,7 +189,7 @@ class StageForm(forms.Form):
         widget=forms.NumberInput(attrs={'inputmode': 'numeric'}),
     )
     load = forms.DecimalField(
-        label='Carga em kg (opcional)',
+        label=_('Carga em kg (opcional)'),
         required=False,
         min_value=0,
         max_digits=6,
@@ -248,7 +250,13 @@ class PerformedForm(forms.Form):
             for planned in item.prescribed_sets.all():
                 key = (planned.set_number, planned.stage)
                 performed, load = rows.get(key, (planned.target, planned.load))
-                where = f'{item.exercise}, série {planned.set_number}'
+                where = (
+                    gettext('%(exercise)s, série %(set_number)s')
+                    % {
+                        'exercise': item.exercise,
+                        'set_number': planned.set_number,
+                    }
+                )
                 name = self.get_name(item, *key)
                 self.fields[f'performed{name}'] = forms.IntegerField(
                     label=f'{item.exercise.get_measure_display()}: {where}',
@@ -263,7 +271,7 @@ class PerformedForm(forms.Form):
                     ),
                 )
                 self.fields[f'load{name}'] = forms.DecimalField(
-                    label=f'Carga em kg: {where}',
+                    label=gettext('Carga em kg: %(where)s') % {'where': where},
                     initial=load,
                     required=False,
                     min_value=0,
@@ -336,6 +344,7 @@ class PerformedForm(forms.Form):
         for item, values in self.get_results():
             if not any(performed for performed, _ in values.values()):
                 raise forms.ValidationError(
-                    f'Anote pelo menos uma série de {item.exercise}.'
+                    gettext('Anote pelo menos uma série de %(exercise)s.')
+                    % {'exercise': item.exercise}
                 )
         return cleaned_data

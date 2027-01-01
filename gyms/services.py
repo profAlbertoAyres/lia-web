@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from accounts.models import ApprovalStatus
 from core.enums import Role
@@ -19,7 +20,8 @@ def request_gym(gym, teacher):
     for admin in admins:
         notify(
             admin,
-            f'{teacher} pediu o cadastro da academia {gym}.',
+            gettext('%(teacher)s pediu o cadastro da academia %(gym)s.')
+            % {'teacher': teacher, 'gym': gym},
             reverse('backoffice:gym_detail', args=[gym.pk]),
         )
 
@@ -29,7 +31,11 @@ def approve_gym(gym):
     gym.status = ApprovalStatus.APPROVED
     gym.rejection_reason = ''
     gym.save()
-    _notify_requester(gym, f'A academia {gym} foi aprovada.')
+    _notify_requester(
+        gym,
+        gettext('A academia %(gym)s foi aprovada.')
+        % {'gym': gym},
+    )
 
 
 @transaction.atomic
@@ -37,7 +43,11 @@ def reject_gym(gym, reason):
     gym.status = ApprovalStatus.REJECTED
     gym.rejection_reason = reason
     gym.save()
-    _notify_requester(gym, f'A academia {gym} foi recusada. Veja o motivo.')
+    _notify_requester(
+        gym,
+        gettext('A academia %(gym)s foi recusada. Veja o motivo.')
+        % {'gym': gym},
+    )
 
 
 @transaction.atomic

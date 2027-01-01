@@ -1,5 +1,6 @@
 from django import forms
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from accounts.forms import UserPhotoForm
 from scheduling.forms import date_input
@@ -41,7 +42,7 @@ class AssessmentForm(forms.ModelForm):
             field.widget.is_localized = True
         for position, label in AssessmentPhoto.Position.choices:
             self.fields[f'photo_{position}'] = forms.ImageField(
-                label=f'Foto: {label.lower()}',
+                label=gettext('Foto: %(label)s') % {'label': label.lower()},
                 required=False,
                 widget=forms.FileInput(attrs={'accept': 'image/*'}),
             )
@@ -49,7 +50,7 @@ class AssessmentForm(forms.ModelForm):
     def clean_date(self):
         date = self.cleaned_data['date']
         if date > timezone.localdate():
-            raise forms.ValidationError('A data não pode ser futura.')
+            raise forms.ValidationError(gettext('A data não pode ser futura.'))
         return date
 
     def clean(self):
@@ -57,7 +58,7 @@ class AssessmentForm(forms.ModelForm):
         for name, upload in self.get_photos().items():
             if upload and upload.size > UserPhotoForm.MAX_PHOTO_BYTES:
                 self.add_error(
-                    f'photo_{name}', 'A foto deve ter no máximo 5 MB.'
+                    f'photo_{name}', gettext('A foto deve ter no máximo 5 MB.')
                 )
         return data
 

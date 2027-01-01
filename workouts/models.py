@@ -5,6 +5,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
+from django.utils.translation import gettext, ngettext
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import TeacherProfile, TeacherStudent
 
@@ -17,12 +19,12 @@ from .validators import validate_youtube_url
 
 
 class MuscleGroup(models.Model):
-    name = models.CharField('nome', max_length=60, unique=True)
-    is_active = models.BooleanField('ativo', default=True)
+    name = models.CharField(_('nome'), max_length=60, unique=True)
+    is_active = models.BooleanField(_('ativo'), default=True)
 
     class Meta:
-        verbose_name = 'grupo muscular'
-        verbose_name_plural = 'grupos musculares'
+        verbose_name = _('grupo muscular')
+        verbose_name_plural = _('grupos musculares')
         ordering = ['name']
 
     def __str__(self):
@@ -30,9 +32,9 @@ class MuscleGroup(models.Model):
 
 
 class Measure(models.TextChoices):
-    REPS = 'reps', 'Repetições'
-    TIME = 'time', 'Tempo (segundos)'
-    DISTANCE = 'distance', 'Distância (metros)'
+    REPS = 'reps', _('Repetições')
+    TIME = 'time', _('Tempo (segundos)')
+    DISTANCE = 'distance', _('Distância (metros)')
 
 
 def describe_sets(measure, sets):
@@ -46,13 +48,20 @@ def describe_sets(measure, sets):
         for number, stages in sets.items()
     }
     if len(texts) > 1 and len(set(texts.values())) == 1:
-        return [f'{len(texts)} séries: {next(iter(texts.values()))}']
-    return [f'Série {number}: {text}' for number, text in texts.items()]
+        return [
+            gettext('%(count)s séries: %(text)s')
+            % {'count': len(texts), 'text': next(iter(texts.values()))}
+        ]
+    return [
+        gettext('Série %(number)s: %(text)s')
+        % {'number': number, 'text': text}
+        for number, text in texts.items()
+    ]
 
 
 def describe_stage(measure, amount, load):
     units = {
-        Measure.REPS: 'repetição' if amount == 1 else 'repetições',
+        Measure.REPS: ngettext('repetição', 'repetições', amount),
         Measure.TIME: 's',
         Measure.DISTANCE: 'm',
     }
@@ -60,7 +69,7 @@ def describe_stage(measure, amount, load):
     if load is None:
         return text
     load = f'{load:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
-    return f'{text} com {load} kg'
+    return gettext('%(text)s com %(load)s kg') % {'text': text, 'load': load}
 
 
 class Exercise(models.Model):
@@ -70,7 +79,7 @@ class Exercise(models.Model):
         TeacherProfile,
         on_delete=models.PROTECT,
         related_name='exercises',
-        verbose_name='professor',
+        verbose_name=_('professor'),
         null=True,
         blank=True,
     )
@@ -78,28 +87,28 @@ class Exercise(models.Model):
         MuscleGroup,
         on_delete=models.PROTECT,
         related_name='exercises',
-        verbose_name='grupo muscular',
+        verbose_name=_('grupo muscular'),
     )
-    name = models.CharField('nome', max_length=100)
-    instructions = models.TextField('instruções', blank=True)
+    name = models.CharField(_('nome'), max_length=100)
+    instructions = models.TextField(_('instruções'), blank=True)
     video_url = models.URLField(
-        'link do YouTube',
+        _('link do YouTube'),
         blank=True,
         validators=[validate_youtube_url],
     )
     measure = models.CharField(
-        'medido por',
+        _('medido por'),
         max_length=10,
         choices=Measure,
         default=Measure.REPS,
     )
-    is_active = models.BooleanField('ativo', default=True)
+    is_active = models.BooleanField(_('ativo'), default=True)
 
     objects = ExerciseQuerySet.as_manager()
 
     class Meta:
-        verbose_name = 'exercício'
-        verbose_name_plural = 'exercícios'
+        verbose_name = _('exercício')
+        verbose_name_plural = _('exercícios')
         ordering = ['name']
 
     def __str__(self):
@@ -116,8 +125,10 @@ class Exercise(models.Model):
             .exists()
         ):
             raise ValidationError({
-                'measure': 'Este exercício já está em um treino. '
-                'Para medir de outra forma, cadastre outro exercício.',
+                'measure': gettext(
+                    'Este exercício já está em um treino. '
+                    'Para medir de outra forma, cadastre outro exercício.'
+                ),
             })
 
 
@@ -128,25 +139,25 @@ class Workout(models.Model):
         TeacherProfile,
         on_delete=models.PROTECT,
         related_name='workouts',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
     link = models.ForeignKey(
         TeacherStudent,
         on_delete=models.PROTECT,
         related_name='workouts',
-        verbose_name='aluno',
+        verbose_name=_('aluno'),
         null=True,
         blank=True,
     )
-    name = models.CharField('nome', max_length=100)
-    start_date = models.DateField('início', null=True, blank=True)
-    end_date = models.DateField('fim', null=True, blank=True)
+    name = models.CharField(_('nome'), max_length=100)
+    start_date = models.DateField(_('início'), null=True, blank=True)
+    end_date = models.DateField(_('fim'), null=True, blank=True)
 
     objects = WorkoutQuerySet.as_manager()
 
     class Meta:
-        verbose_name = 'treino'
-        verbose_name_plural = 'treinos'
+        verbose_name = _('treino')
+        verbose_name_plural = _('treinos')
         constraints = [
             models.CheckConstraint(
                 condition=Q(
@@ -160,7 +171,7 @@ class Workout(models.Model):
                     end_date__isnull=False,
                 ),
                 name='workout_dates_only_with_student',
-                violation_error_message=(
+                violation_error_message=_(
                     'Informe o início e o fim do treino do aluno. '
                     'O modelo pronto não tem datas.'
                 ),
@@ -169,7 +180,7 @@ class Workout(models.Model):
                 condition=Q(end_date__isnull=True)
                 | Q(end_date__gte=F('start_date')),
                 name='workout_end_after_start',
-                violation_error_message=(
+                violation_error_message=_(
                     'O fim não pode ser antes do início.'
                 ),
             ),
@@ -182,7 +193,7 @@ class Workout(models.Model):
         if self.link_id is None:
             return
         if self.link.teacher_id != self.teacher_id:
-            raise ValidationError('Este aluno não é deste professor.')
+            raise ValidationError(gettext('Este aluno não é deste professor.'))
         if self.start_date and self.end_date and (
             Workout.objects.filter(
                 link=self.link_id,
@@ -193,7 +204,7 @@ class Workout(models.Model):
             .exists()
         ):
             raise ValidationError(
-                'O aluno já tem outro treino neste período.',
+                gettext('O aluno já tem outro treino neste período.'),
             )
 
     @property
@@ -222,14 +233,14 @@ class WorkoutSheet(models.Model):
         Workout,
         on_delete=models.CASCADE,
         related_name='sheets',
-        verbose_name='treino',
+        verbose_name=_('treino'),
     )
-    name = models.CharField('nome', max_length=60)
-    order = models.PositiveSmallIntegerField('ordem')
+    name = models.CharField(_('nome'), max_length=60)
+    order = models.PositiveSmallIntegerField(_('ordem'))
 
     class Meta:
-        verbose_name = 'ficha'
-        verbose_name_plural = 'fichas'
+        verbose_name = _('ficha')
+        verbose_name_plural = _('fichas')
         ordering = ['order', 'pk']
 
     def __str__(self):
@@ -241,27 +252,27 @@ class SheetExercise(models.Model):
         WorkoutSheet,
         on_delete=models.CASCADE,
         related_name='sheet_exercises',
-        verbose_name='ficha',
+        verbose_name=_('ficha'),
     )
     exercise = models.ForeignKey(
         Exercise,
         on_delete=models.PROTECT,
         related_name='sheet_exercises',
-        verbose_name='exercício',
+        verbose_name=_('exercício'),
     )
-    order = models.PositiveSmallIntegerField('ordem')
+    order = models.PositiveSmallIntegerField(_('ordem'))
     # Mesmo número na mesma ficha: feitos em sequência (bi-set, circuito).
-    group = models.PositiveSmallIntegerField('grupo', null=True, blank=True)
+    group = models.PositiveSmallIntegerField(_('grupo'), null=True, blank=True)
     rest_seconds = models.PositiveSmallIntegerField(
-        'descanso (segundos)',
+        _('descanso (segundos)'),
         null=True,
         blank=True,
     )
-    notes = models.TextField('observação', blank=True)
+    notes = models.TextField(_('observação'), blank=True)
 
     class Meta:
-        verbose_name = 'exercício da ficha'
-        verbose_name_plural = 'exercícios da ficha'
+        verbose_name = _('exercício da ficha')
+        verbose_name_plural = _('exercícios da ficha')
         ordering = ['order', 'pk']
 
     def __str__(self):
@@ -273,7 +284,7 @@ class SheetExercise(models.Model):
         owner_id = self.exercise.teacher_id
         if owner_id not in (None, self.sheet.workout.teacher_id):
             raise ValidationError({
-                'exercise': 'Este exercício não está disponível.',
+                'exercise': gettext('Este exercício não está disponível.'),
             })
 
     def get_sets(self):
@@ -302,14 +313,14 @@ class PrescribedSet(models.Model):
         SheetExercise,
         on_delete=models.CASCADE,
         related_name='prescribed_sets',
-        verbose_name='exercício da ficha',
+        verbose_name=_('exercício da ficha'),
     )
-    set_number = models.PositiveSmallIntegerField('série')
-    stage = models.PositiveSmallIntegerField('etapa', default=1)
+    set_number = models.PositiveSmallIntegerField(_('série'))
+    stage = models.PositiveSmallIntegerField(_('etapa'), default=1)
     # Repetições, segundos ou metros, conforme a medida do exercício.
-    target = models.PositiveIntegerField('meta')
+    target = models.PositiveIntegerField(_('meta'))
     load = models.DecimalField(
-        'carga sugerida (kg)',
+        _('carga sugerida (kg)'),
         max_digits=6,
         decimal_places=2,
         null=True,
@@ -317,31 +328,34 @@ class PrescribedSet(models.Model):
     )
 
     class Meta:
-        verbose_name = 'série planejada'
-        verbose_name_plural = 'séries planejadas'
+        verbose_name = _('série planejada')
+        verbose_name_plural = _('séries planejadas')
         ordering = ['set_number', 'stage']
         constraints = [
             models.UniqueConstraint(
                 fields=['sheet_exercise', 'set_number', 'stage'],
                 name='unique_prescribed_set_stage',
-                violation_error_message='Esta etapa da série já existe.',
+                violation_error_message=_('Esta etapa da série já existe.'),
             ),
             models.CheckConstraint(
                 condition=Q(set_number__gte=1, stage__gte=1, target__gte=1),
                 name='prescribed_set_positive_numbers',
-                violation_error_message=(
+                violation_error_message=_(
                     'Série, etapa e meta devem ser maiores que zero.'
                 ),
             ),
             models.CheckConstraint(
                 condition=Q(load__isnull=True) | Q(load__gte=0),
                 name='prescribed_set_load_not_negative',
-                violation_error_message='A carga não pode ser negativa.',
+                violation_error_message=_('A carga não pode ser negativa.'),
             ),
         ]
 
     def __str__(self):
-        return f'Série {self.set_number}, etapa {self.stage}'
+        return (
+            gettext('Série %(set_number)s, etapa %(stage)s')
+            % {'set_number': self.set_number, 'stage': self.stage}
+        )
 
 
 class WorkoutSession(models.Model):
@@ -355,38 +369,38 @@ class WorkoutSession(models.Model):
         TeacherStudent,
         on_delete=models.PROTECT,
         related_name='workout_sessions',
-        verbose_name='aluno',
+        verbose_name=_('aluno'),
     )
     sheet = models.ForeignKey(
         WorkoutSheet,
         on_delete=models.SET_NULL,
         related_name='sessions',
-        verbose_name='ficha',
+        verbose_name=_('ficha'),
         null=True,
     )
-    workout_name = models.CharField('nome do treino', max_length=100)
-    sheet_name = models.CharField('nome da ficha', max_length=60)
-    started_at = models.DateTimeField('início', default=timezone.now)
-    finished_at = models.DateTimeField('término', null=True, blank=True)
+    workout_name = models.CharField(_('nome do treino'), max_length=100)
+    sheet_name = models.CharField(_('nome da ficha'), max_length=60)
+    started_at = models.DateTimeField(_('início'), default=timezone.now)
+    finished_at = models.DateTimeField(_('término'), null=True, blank=True)
     recorded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name='recorded_workout_sessions',
-        verbose_name='anotado por',
+        verbose_name=_('anotado por'),
     )
 
     objects = WorkoutSessionQuerySet.as_manager()
 
     class Meta:
-        verbose_name = 'treino realizado'
-        verbose_name_plural = 'treinos realizados'
+        verbose_name = _('treino realizado')
+        verbose_name_plural = _('treinos realizados')
         ordering = ['-started_at']
         constraints = [
             models.CheckConstraint(
                 condition=Q(finished_at__isnull=True)
                 | Q(finished_at__gte=F('started_at')),
                 name='workout_session_finish_after_start',
-                violation_error_message=(
+                violation_error_message=_(
                     'O término não pode ser antes do início.'
                 ),
             ),
@@ -397,7 +411,7 @@ class WorkoutSession(models.Model):
 
     def clean(self):
         if self.sheet_id and self.sheet.workout.link_id != self.link_id:
-            raise ValidationError('Esta ficha não é deste aluno.')
+            raise ValidationError(gettext('Esta ficha não é deste aluno.'))
 
 
 class PerformedSet(models.Model):
@@ -407,30 +421,30 @@ class PerformedSet(models.Model):
         WorkoutSession,
         on_delete=models.CASCADE,
         related_name='performed_sets',
-        verbose_name='treino realizado',
+        verbose_name=_('treino realizado'),
     )
     exercise = models.ForeignKey(
         Exercise,
         on_delete=models.PROTECT,
         related_name='performed_sets',
-        verbose_name='exercício',
+        verbose_name=_('exercício'),
     )
     # Posição na ficha: o mesmo exercício pode aparecer mais de uma vez.
-    exercise_order = models.PositiveSmallIntegerField('ordem do exercício')
-    set_number = models.PositiveSmallIntegerField('série')
-    stage = models.PositiveSmallIntegerField('etapa', default=1)
-    measure = models.CharField('medido por', max_length=10, choices=Measure)
-    target = models.PositiveIntegerField('meta')
+    exercise_order = models.PositiveSmallIntegerField(_('ordem do exercício'))
+    set_number = models.PositiveSmallIntegerField(_('série'))
+    stage = models.PositiveSmallIntegerField(_('etapa'), default=1)
+    measure = models.CharField(_('medido por'), max_length=10, choices=Measure)
+    target = models.PositiveIntegerField(_('meta'))
     target_load = models.DecimalField(
-        'carga sugerida (kg)',
+        _('carga sugerida (kg)'),
         max_digits=6,
         decimal_places=2,
         null=True,
         blank=True,
     )
-    performed = models.PositiveIntegerField('realizado')
+    performed = models.PositiveIntegerField(_('realizado'))
     load = models.DecimalField(
-        'carga usada (kg)',
+        _('carga usada (kg)'),
         max_digits=6,
         decimal_places=2,
         null=True,
@@ -438,21 +452,30 @@ class PerformedSet(models.Model):
     )
 
     class Meta:
-        verbose_name = 'série realizada'
-        verbose_name_plural = 'séries realizadas'
+        verbose_name = _('série realizada')
+        verbose_name_plural = _('séries realizadas')
         ordering = ['exercise_order', 'set_number', 'stage']
         constraints = [
             models.UniqueConstraint(
                 fields=['session', 'exercise_order', 'set_number', 'stage'],
                 name='unique_performed_set_stage',
-                violation_error_message='Esta etapa da série já foi anotada.',
+                violation_error_message=_(
+                    'Esta etapa da série já foi anotada.'
+                ),
             ),
             models.CheckConstraint(
                 condition=Q(load__isnull=True) | Q(load__gte=0),
                 name='performed_set_load_not_negative',
-                violation_error_message='A carga não pode ser negativa.',
+                violation_error_message=_('A carga não pode ser negativa.'),
             ),
         ]
 
     def __str__(self):
-        return f'{self.exercise}: série {self.set_number}, etapa {self.stage}'
+        return (
+            gettext('%(exercise)s: série %(set_number)s, etapa %(stage)s')
+            % {
+                'exercise': self.exercise,
+                'set_number': self.set_number,
+                'stage': self.stage,
+            }
+        )

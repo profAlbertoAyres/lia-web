@@ -1,4 +1,7 @@
 # Textos do próprio Django que ainda não têm tradução para o português.
+# Arquivo mantido à mão: os textos do sistema já são em português.
+# Para criar outro idioma: python manage.py makemessages -l en -i .venv
+# e, para o JavaScript: python manage.py makemessages -d djangojs -l en -i .venv -i vendor
 msgid ""
 msgstr ""
 "Language: pt_BR\n"

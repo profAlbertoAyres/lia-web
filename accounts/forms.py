@@ -4,6 +4,8 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from core.forms import address_formfields, require_address
 from core.models import ADDRESS_FIELDS
@@ -23,7 +25,7 @@ from .models import (
 class LoginForm(AuthenticationForm):
     error_messages = {
         **AuthenticationForm.error_messages,
-        'invalid_login': 'E-mail ou senha incorretos.',
+        'invalid_login': _('E-mail ou senha incorretos.'),
     }
 
 
@@ -35,7 +37,7 @@ class SignupForm(forms.ModelForm):
         fields = ['name', 'email', 'phone']
         error_messages = {
             'email': {
-                'unique': (
+                'unique': _(
                     'Já existe um cadastro com este e-mail. '
                     'Se você já tem senha, entre na sua conta.'
                 ),
@@ -51,7 +53,7 @@ class SignupForm(forms.ModelForm):
 
 
 class EmailConfirmationResendForm(forms.Form):
-    email = forms.EmailField(label='E-mail')
+    email = forms.EmailField(label=_('E-mail'))
 
     def clean_email(self):
         return User.objects.normalize_email(self.cleaned_data['email'])
@@ -118,33 +120,39 @@ class TeacherPublicSignupForm(TeacherSignupForm):
             if not user.is_active:
                 return None
             return format_html(
-                f'Você já tem conta. {link} e peça para ser professor.',
-                reverse('login'),
-                'Entre nela',
+                gettext('Você já tem conta. {link} e peça para ser professor.'),
+                link=format_html(link, reverse('login'), gettext('Entre nela')),
             )
         if teacher.is_awaiting_email:
             return format_html(
-                f'Este e-mail já tem um cadastro aguardando confirmação. {link}',
-                reverse('teacher_email_resend'),
-                'Pedir outro link',
+                gettext(
+                    'Este e-mail já tem um cadastro aguardando confirmação. '
+                    '{link}'
+                ),
+                link=format_html(
+                    link,
+                    reverse('teacher_email_resend'),
+                    gettext('Pedir outro link'),
+                ),
             )
         if teacher.is_approved:
             return format_html(
-                f'Este e-mail já é de um professor cadastrado. {link}',
-                reverse('login'),
-                'Entrar',
+                gettext('Este e-mail já é de um professor cadastrado. {link}'),
+                link=format_html(link, reverse('login'), gettext('Entrar')),
             )
         if teacher.status == ApprovalStatus.REJECTED:
-            return (
+            return gettext(
                 'Este cadastro foi recusado. '
                 'Veja o motivo no e-mail que enviamos.'
             )
-        return 'Este e-mail já tem um pedido aguardando aprovação.'
+        return gettext('Este e-mail já tem um pedido aguardando aprovação.')
 
 
 def clean_birth_date(birth_date):
     if birth_date >= timezone.localdate():
-        raise forms.ValidationError('Informe uma data anterior a hoje.')
+        raise forms.ValidationError(
+            gettext('Informe uma data anterior a hoje.')
+        )
     return birth_date
 
 
@@ -156,7 +164,9 @@ def birth_date_field():
 
 def service_field(model, label):
     return forms.ModelChoiceField(
-        label=label, queryset=model.objects.none(), empty_label='Selecione'
+        label=label,
+        queryset=model.objects.none(),
+        empty_label=_('Selecione'),
     )
 
 
@@ -171,8 +181,8 @@ def limit_services(form, teacher):
 
 class StudentSignupForm(SignupForm):
     birth_date = birth_date_field()
-    modality = service_field(Modality, 'Modalidade')
-    service_mode = service_field(ServiceMode, 'Atendimento')
+    modality = service_field(Modality, _('Modalidade'))
+    service_mode = service_field(ServiceMode, _('Atendimento'))
 
     def __init__(self, *args, teacher, **kwargs):
         super().__init__(*args, **kwargs)
@@ -208,9 +218,9 @@ class StudentCreateForm(StudentSignupForm):
     existing_user = None
     existing_link = None
     LINK_ERRORS = {
-        LinkStatus.APPROVED: 'Esta pessoa já é sua aluna.',
-        LinkStatus.PENDING: 'Já existe um pedido ou convite em aberto.',
-        LinkStatus.REJECTED: (
+        LinkStatus.APPROVED: _('Esta pessoa já é sua aluna.'),
+        LinkStatus.PENDING: _('Já existe um pedido ou convite em aberto.'),
+        LinkStatus.REJECTED: _(
             'Já houve um pedido ou convite recusado. O pedido de um aluno '
             'pode ser aprovado em “Ver pedidos recusados”.'
         ),
@@ -222,7 +232,7 @@ class StudentCreateForm(StudentSignupForm):
         if user is None:
             return super().validate_unique()
         if user == self.teacher.user:
-            self.add_error('email', 'Este é o seu próprio e-mail.')
+            self.add_error('email', gettext('Este é o seu próprio e-mail.'))
             return None
         link = TeacherStudent.objects.filter(
             teacher=self.teacher, student__user=user
@@ -257,8 +267,8 @@ class StudentCreateForm(StudentSignupForm):
 class TeacherLinkForm(forms.Form):
     """Pedido de professor feito por quem já tem conta."""
 
-    modality = service_field(Modality, 'Modalidade')
-    service_mode = service_field(ServiceMode, 'Atendimento')
+    modality = service_field(Modality, _('Modalidade'))
+    service_mode = service_field(ServiceMode, _('Atendimento'))
 
     def __init__(self, *args, teacher, student, **kwargs):
         super().__init__(*args, **kwargs)
@@ -298,7 +308,9 @@ class UserPhotoForm(forms.ModelForm):
             and 'photo' in self.changed_data
             and photo.size > self.MAX_PHOTO_BYTES
         ):
-            raise forms.ValidationError('A foto deve ter no máximo 5 MB.')
+            raise forms.ValidationError(
+                gettext('A foto deve ter no máximo 5 MB.')
+            )
         return photo
 
 
@@ -338,9 +350,9 @@ class AccountForm(PersonForm):
 
 
 class EmailChangeForm(forms.Form):
-    email = forms.EmailField(label='Novo e-mail')
+    email = forms.EmailField(label=_('Novo e-mail'))
     password = forms.CharField(
-        label='Senha atual',
+        label=_('Senha atual'),
         strip=False,
         widget=forms.PasswordInput(
             attrs={'autocomplete': 'current-password'}
@@ -355,23 +367,23 @@ class EmailChangeForm(forms.Form):
         email = User.objects.normalize_email(self.cleaned_data['email'])
         if User.objects.filter(email=email).exists():
             raise forms.ValidationError(
-                'Este já é o seu e-mail.'
+                gettext('Este já é o seu e-mail.')
                 if email == self.user.email
-                else 'Já existe uma conta com este e-mail.'
+                else gettext('Já existe uma conta com este e-mail.')
             )
         return email
 
     def clean_password(self):
         password = self.cleaned_data['password']
         if not self.user.check_password(password):
-            raise forms.ValidationError('Senha incorreta.')
+            raise forms.ValidationError(gettext('Senha incorreta.'))
         return password
 
 
 class InviteRejectionForm(forms.Form):
     reason = forms.CharField(
-        label='Motivo (opcional)',
-        help_text='O professor verá o motivo.',
+        label=_('Motivo (opcional)'),
+        help_text=_('O professor verá o motivo.'),
         max_length=500,
         required=False,
         widget=forms.Textarea(attrs={'rows': 3}),
@@ -380,7 +392,7 @@ class InviteRejectionForm(forms.Form):
 
 class RejectionForm(forms.Form):
     reason = forms.CharField(
-        label='Motivo da recusa',
-        help_text='O motivo será enviado por e-mail à pessoa.',
+        label=_('Motivo da recusa'),
+        help_text=_('O motivo será enviado por e-mail à pessoa.'),
         widget=forms.Textarea(attrs={'rows': 4}),
     )

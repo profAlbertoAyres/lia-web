@@ -1,6 +1,7 @@
 """Números do Início do professor."""
 from django.db.models import Count, Q
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from accounts.models import LinkStatus, TeacherStudent
 from workouts.models import Exercise, Workout
@@ -17,27 +18,27 @@ def build_teacher_summary(teacher, requests_count):
     return {
         'cards': [
             {
-                'title': 'Alunos',
+                'title': gettext('Alunos'),
                 'icon': 'people',
                 'url': students_url,
                 'new_url': reverse('student_create'),
                 'figures': [
                     {
-                        'label': 'Ativos',
+                        'label': gettext('Ativos'),
                         'value': TeacherStudent.objects.for_teacher(teacher)
                         .filter(status=LinkStatus.APPROVED)
                         .count(),
                         'tone': 'good',
                     },
                     {
-                        'label': 'Pedidos',
+                        'label': gettext('Pedidos'),
                         'value': requests_count,
                         'tone': 'attention',
                     },
                 ],
             },
             {
-                'title': 'Treinos',
+                'title': gettext('Treinos'),
                 'icon': 'clipboard2-check',
                 'url': workouts_url,
                 'new_url': reverse('workout_create'),
@@ -49,25 +50,25 @@ def build_teacher_summary(teacher, requests_count):
                         'url': f'{workouts_url}?tab={tab}',
                     }
                     for label, tab, tone in [
-                        ('Ativos', 'active', 'good'),
-                        ('Programados', 'scheduled', 'off'),
-                        ('Vencidos', 'expired', 'bad'),
+                        (gettext('Ativos'), 'active', 'good'),
+                        (gettext('Programados'), 'scheduled', 'off'),
+                        (gettext('Vencidos'), 'expired', 'bad'),
                     ]
                 ],
             },
             {
-                'title': 'Exercícios',
+                'title': gettext('Exercícios'),
                 'icon': 'collection-play',
                 'url': reverse('exercises'),
                 'new_url': reverse('exercise_create'),
                 'figures': [
                     {
-                        'label': 'Meus',
+                        'label': gettext('Meus'),
                         'value': exercises['own'],
                         'tone': 'good',
                     },
                     {
-                        'label': 'Biblioteca',
+                        'label': gettext('Biblioteca'),
                         'value': exercises['library'],
                         'tone': 'off',
                     },

@@ -1,5 +1,7 @@
 from django import forms
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from accounts.forms import UserPhotoForm
 from accounts.models import TeacherProfile
@@ -11,7 +13,9 @@ from .models import ContactMessage, PageTheme, Photo, Plan, Video
 
 class AuthorizationMixin(forms.Form):
     authorization = forms.BooleanField(
-        label='Declaro que tenho autorização de todas as pessoas que aparecem.'
+        label=_(
+            'Declaro que tenho autorização de todas as pessoas que aparecem.'
+        )
     )
 
     def save(self, commit=True):
@@ -45,7 +49,9 @@ class PlanForm(LocalizedAmountMixin, forms.ModelForm):
     def clean_amount(self):
         amount = self.cleaned_data['amount']
         if amount is not None and amount <= 0:
-            raise forms.ValidationError('Informe um valor maior que zero.')
+            raise forms.ValidationError(
+                gettext('Informe um valor maior que zero.')
+            )
         return amount
 
 
@@ -66,11 +72,11 @@ class PageThemeForm(forms.ModelForm):
     # Folga para foto de celular: o sistema reduz ao salvar.
     MAX_IMAGE_BYTES = 10 * 1024 * 1024
     IMAGE_HINTS = {
-        'cover': (
+        'cover': _(
             'Tamanho sugerido: 1920 × 640 px, com a pessoa ou o assunto no '
             'centro. No celular, aparece só a parte central.'
         ),
-        'logo': (
+        'logo': _(
             'Tamanho sugerido: 600 × 200 px (horizontal) ou 512 × 512 px '
             '(quadrada), em PNG com fundo transparente.'
         ),
@@ -127,7 +133,9 @@ class PageThemeForm(forms.ModelForm):
             and name in self.changed_data
             and image.size > self.MAX_IMAGE_BYTES
         ):
-            raise forms.ValidationError('A imagem deve ter no máximo 10 MB.')
+            raise forms.ValidationError(
+                gettext('A imagem deve ter no máximo 10 MB.')
+            )
         return image
 
     def clean_cover(self):
@@ -145,6 +153,11 @@ class PageThemeForm(forms.ModelForm):
                 and get_contrast(data[letter], data[back]) < MIN_CONTRAST
             ):
                 self.add_error(
-                    None, f'{label}: difícil de ler. Mude uma das duas cores.'
+                    None,
+                    gettext(
+                        '%(label)s: difícil de ler. Mude uma das duas '
+                        'cores.'
+                    )
+                    % {'label': label},
                 )
         return data

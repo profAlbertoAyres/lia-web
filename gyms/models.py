@@ -3,6 +3,8 @@ from urllib.parse import urlencode
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import ApprovalStatus, TeacherProfile
 from core.fields import PhoneField, format_phone
@@ -12,11 +14,11 @@ from core.models import AddressModel
 class Gym(AddressModel):
     """Academia onde o professor atende. Só a aprovada aparece na página."""
 
-    name = models.CharField('nome', max_length=100)
-    phone = PhoneField('telefone', max_length=20, blank=True)
+    name = models.CharField(_('nome'), max_length=100)
+    phone = PhoneField(_('telefone'), max_length=20, blank=True)
     instagram = models.URLField('Instagram', blank=True)
     latitude = models.DecimalField(
-        'latitude',
+        _('latitude'),
         max_digits=9,
         decimal_places=6,
         null=True,
@@ -24,7 +26,7 @@ class Gym(AddressModel):
         validators=[MinValueValidator(-90), MaxValueValidator(90)],
     )
     longitude = models.DecimalField(
-        'longitude',
+        _('longitude'),
         max_digits=9,
         decimal_places=6,
         null=True,
@@ -32,12 +34,12 @@ class Gym(AddressModel):
         validators=[MinValueValidator(-180), MaxValueValidator(180)],
     )
     status = models.CharField(
-        'situação',
+        _('situação'),
         max_length=10,
         choices=ApprovalStatus,
         default=ApprovalStatus.PENDING,
     )
-    rejection_reason = models.TextField('motivo da recusa', blank=True)
+    rejection_reason = models.TextField(_('motivo da recusa'), blank=True)
     # Vazio quando a própria administração cadastra.
     requested_by = models.ForeignKey(
         TeacherProfile,
@@ -45,18 +47,18 @@ class Gym(AddressModel):
         related_name='requested_gyms',
         null=True,
         blank=True,
-        verbose_name='solicitada por',
+        verbose_name=_('solicitada por'),
     )
     teachers = models.ManyToManyField(
         TeacherProfile,
         related_name='gyms',
         blank=True,
-        verbose_name='professores',
+        verbose_name=_('professores'),
     )
 
     class Meta:
-        verbose_name = 'academia'
-        verbose_name_plural = 'academias'
+        verbose_name = _('academia')
+        verbose_name_plural = _('academias')
         ordering = ['name', 'pk']
 
     def __str__(self):
@@ -64,7 +66,9 @@ class Gym(AddressModel):
 
     def clean(self):
         if (self.latitude is None) != (self.longitude is None):
-            raise ValidationError('Marque o ponto da academia no mapa.')
+            raise ValidationError(
+                gettext('Marque o ponto da academia no mapa.')
+            )
 
     @property
     def phone_display(self):

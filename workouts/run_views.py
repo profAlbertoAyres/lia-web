@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.views.generic import ListView, TemplateView, View
 from django.views.generic.base import ContextMixin
 
@@ -203,7 +204,10 @@ class ExerciseRunView(ContextMixin, View):
         if 'undo' in request.POST:
             if self.session:
                 undo_exercises(self.session, self.block)
-            messages.success(request, 'O exercício voltou para “A fazer”.')
+            messages.success(
+                request,
+                gettext('O exercício voltou para “A fazer”.'),
+            )
             return redirect(self.sheet.url)
         form = PerformedForm(request.POST, items=self.block)
         if not form.is_valid():
@@ -253,7 +257,11 @@ class SheetFinishView(ContextMixin, View):
         sheet, session = self.load()
         if session.finished_at is None:
             finish_session(session)
-            messages.success(request, f'{sheet.name} concluído. Bom trabalho!')
+            messages.success(
+                request,
+                gettext('%(name)s concluído. Bom trabalho!')
+                % {'name': sheet.name},
+            )
         return redirect(self.get_url('workout'))
 
 

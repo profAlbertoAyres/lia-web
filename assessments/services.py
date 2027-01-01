@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from core.images import clean_image
 from notifications.services import notify
@@ -42,7 +43,8 @@ def save_assessment(assessment, photos):
     if is_new:
         notify(
             assessment.link.student.user,
-            f'{assessment.link.teacher} registrou uma avaliação sua.',
+            gettext('%(teacher)s registrou uma avaliação sua.')
+            % {'teacher': assessment.link.teacher},
             reverse('progress'),
         )
 

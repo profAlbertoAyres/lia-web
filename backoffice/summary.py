@@ -1,6 +1,7 @@
 """Números do Início da administração."""
 from django.db.models import Count, Q
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from accounts.models import ApprovalStatus, Modality, TeacherProfile
 from workouts.models import Exercise, MuscleGroup
@@ -12,19 +13,21 @@ def build_summary():
     return {
         'cards': [
             _teacher_card(),
-            _active_card('Exercícios', 'collection-play', library, 'exercise'),
+            _active_card(gettext(
+                'Exercícios'
+            ), 'collection-play', library, 'exercise'),
             _active_card(
-                'Grupos musculares',
+                gettext('Grupos musculares'),
                 'person-arms-up',
                 MuscleGroup.objects.all(),
                 'muscle_group',
             ),
             _active_card(
-                'Modalidades',
+                gettext('Modalidades'),
                 'tags',
                 Modality.objects.all(),
                 'modality',
-                ending='as',
+                feminine=True,
             ),
         ],
         'pending_teachers': TeacherProfile.objects.awaiting_approval()
@@ -47,12 +50,12 @@ def _teacher_card():
     )
     url = reverse('backoffice:teacher_list')
     figures = [
-        ('Pendentes', ApprovalStatus.PENDING, 'attention'),
-        ('Aprovados', ApprovalStatus.APPROVED, 'good'),
-        ('Recusados', ApprovalStatus.REJECTED, 'bad'),
+        (gettext('Pendentes'), ApprovalStatus.PENDING, 'attention'),
+        (gettext('Aprovados'), ApprovalStatus.APPROVED, 'good'),
+        (gettext('Recusados'), ApprovalStatus.REJECTED, 'bad'),
     ]
     return {
-        'title': 'Professores',
+        'title': gettext('Professores'),
         'icon': 'person-badge',
         'url': url,
         'new_url': reverse('backoffice:teacher_create'),
@@ -68,7 +71,7 @@ def _teacher_card():
     }
 
 
-def _active_card(title, icon, queryset, url_name, ending='os'):
+def _active_card(title, icon, queryset, url_name, feminine=False):
     counts = queryset.aggregate(
         active=Count('pk', filter=Q(is_active=True)),
         inactive=Count('pk', filter=Q(is_active=False)),
@@ -80,12 +83,16 @@ def _active_card(title, icon, queryset, url_name, ending='os'):
         'new_url': reverse(f'backoffice:{url_name}_create'),
         'figures': [
             {
-                'label': f'Ativ{ending}',
+                'label': gettext('Ativas') if feminine else gettext('Ativos'),
                 'value': counts['active'],
                 'tone': 'good',
             },
             {
-                'label': f'Desativad{ending}',
+                'label': (
+                    gettext('Desativadas')
+                    if feminine
+                    else gettext('Desativados')
+                ),
                 'value': counts['inactive'],
                 'tone': 'off',
             },

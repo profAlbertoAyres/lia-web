@@ -8,6 +8,8 @@ from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import (
     CreateView,
@@ -61,9 +63,9 @@ class GymListView(PermissionRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         labels = [
-            (ApprovalStatus.PENDING, 'Pendentes'),
-            (ApprovalStatus.APPROVED, 'Aprovadas'),
-            (ApprovalStatus.REJECTED, 'Recusadas'),
+            (ApprovalStatus.PENDING, gettext('Pendentes')),
+            (ApprovalStatus.APPROVED, gettext('Aprovadas')),
+            (ApprovalStatus.REJECTED, gettext('Recusadas')),
         ]
         return super().get_context_data(
             status=self.status,
@@ -86,7 +88,7 @@ class GymSaveMixin(PermissionRequiredMixin, SuccessMessageMixin):
     model = Gym
     form_class = GymForm
     template_name = 'backoffice/gym_form.html'
-    success_message = 'Academia salva.'
+    success_message = _('Academia salva.')
 
     def get_success_url(self):
         return reverse('backoffice:gym_detail', args=[self.object.pk])
@@ -122,7 +124,7 @@ class GymApproveView(PermissionRequiredMixin, View):
             Gym.objects.exclude(status=ApprovalStatus.APPROVED), pk=pk
         )
         approve_gym(gym)
-        messages.success(request, 'Academia aprovada.')
+        messages.success(request, gettext('Academia aprovada.'))
         return redirect('backoffice:gym_detail', pk=pk)
 
 
@@ -141,5 +143,5 @@ class GymRejectView(PermissionRequiredMixin, FormView):
 
     def form_valid(self, form):
         reject_gym(self.get_gym(), form.cleaned_data['reason'])
-        messages.success(self.request, 'Academia recusada.')
+        messages.success(self.request, gettext('Academia recusada.'))
         return redirect('backoffice:gym_detail', pk=self.kwargs['pk'])

@@ -9,6 +9,8 @@ from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
     CreateView,
     DetailView,
@@ -98,10 +100,10 @@ class TeacherListView(PermissionRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         labels = [
-            (ApprovalStatus.PENDING, 'Pendentes'),
-            (TeacherProfile.AWAITING_EMAIL, 'Aguardando e-mail'),
-            (ApprovalStatus.APPROVED, 'Aprovados'),
-            (ApprovalStatus.REJECTED, 'Recusados'),
+            (ApprovalStatus.PENDING, gettext('Pendentes')),
+            (TeacherProfile.AWAITING_EMAIL, gettext('Aguardando e-mail')),
+            (ApprovalStatus.APPROVED, gettext('Aprovados')),
+            (ApprovalStatus.REJECTED, gettext('Recusados')),
         ]
         return super().get_context_data(
             status=self.status,
@@ -137,7 +139,9 @@ class TeacherCreateView(
             approve_teacher(teacher, self.request)
         messages.success(
             self.request,
-            'Professor cadastrado. O link para criar a senha foi enviado.',
+            gettext(
+                'Professor cadastrado. O link para criar a senha foi enviado.'
+            ),
         )
         return redirect('backoffice:teacher_detail', pk=teacher.pk)
 
@@ -150,7 +154,7 @@ class TeacherUpdateView(
     form_class = TeacherUpdateForm
     template_name = 'backoffice/teacher_form.html'
     context_object_name = 'teacher'
-    success_message = 'Dados do professor salvos.'
+    success_message = _('Dados do professor salvos.')
     extra_context = {'domain_suffix': f'.{settings.SITE_DOMAIN}'}
 
     def form_valid(self, form):
@@ -159,11 +163,15 @@ class TeacherUpdateView(
             return response
         if self.object.is_approved:
             send_teacher_approved_email(self.object, self.request)
-            messages.info(self.request, 'Link de senha enviado ao novo e-mail.')
+            messages.info(
+                self.request,
+                gettext('Link de senha enviado ao novo e-mail.'),
+            )
         elif self.object.is_awaiting_email:
             send_email_confirmation(self.object, self.request)
             messages.info(
-                self.request, 'Link de confirmação enviado ao novo e-mail.'
+                self.request,
+                gettext('Link de confirmação enviado ao novo e-mail.'),
             )
         return response
 
@@ -200,7 +208,7 @@ class TeacherSubdomainView(
     form_class = SubdomainForm
     template_name = 'backoffice/teacher_subdomain.html'
     context_object_name = 'teacher'
-    success_message = 'Endereço alterado.'
+    success_message = _('Endereço alterado.')
     extra_context = {'domain_suffix': f'.{settings.SITE_DOMAIN}'}
 
     def get_success_url(self):
@@ -218,7 +226,10 @@ class TeacherApproveView(PermissionRequiredMixin, View):
             pk=pk,
         )
         approve_teacher(teacher, request)
-        messages.success(request, 'Professor aprovado. O e-mail foi enviado.')
+        messages.success(
+            request,
+            gettext('Professor aprovado. O e-mail foi enviado.'),
+        )
         return redirect('backoffice:teacher_detail', pk=pk)
 
 
@@ -238,7 +249,7 @@ class TeacherRejectView(PermissionRequiredMixin, FormView):
     def form_valid(self, form):
         reject_teacher(self.get_teacher(), form.cleaned_data['reason'])
         messages.success(
-            self.request, 'Cadastro recusado. O e-mail foi enviado.'
+            self.request, gettext('Cadastro recusado. O e-mail foi enviado.')
         )
         return super().form_valid(form)
 
@@ -258,12 +269,15 @@ class TeacherResendLinkView(PermissionRequiredMixin, View):
         )
         if teacher.is_awaiting_email:
             send_email_confirmation(teacher, request)
-            messages.success(request, 'Link de confirmação enviado novamente.')
+            messages.success(
+                request,
+                gettext('Link de confirmação enviado novamente.'),
+            )
         elif teacher.user.has_usable_password():
-            messages.info(request, 'Este professor já criou a senha.')
+            messages.info(request, gettext('Este professor já criou a senha.'))
         else:
             send_teacher_approved_email(teacher, request)
-            messages.success(request, 'Link enviado novamente.')
+            messages.success(request, gettext('Link enviado novamente.'))
         return redirect('backoffice:teacher_detail', pk=pk)
 
 
@@ -303,13 +317,13 @@ class ModalityListView(CatalogListView):
         )
     )
     extra_context = {
-        'title': 'Modalidades',
+        'title': _('Modalidades'),
         'icon': 'tags',
-        'new_label': 'Nova modalidade',
-        'use_label': 'Professores',
-        'status_labels': 'Ativa,Desativada',
-        'empty_title': 'Nenhuma modalidade cadastrada.',
-        'empty_text': 'Cada professor marca no perfil as que atende.',
+        'new_label': _('Nova modalidade'),
+        'use_label': _('Professores'),
+        'status_labels': _('Ativa,Desativada'),
+        'empty_title': _('Nenhuma modalidade cadastrada.'),
+        'empty_text': _('Cada professor marca no perfil as que atende.'),
         'create_url': reverse_lazy('backoffice:modality_create'),
         'update_url_name': 'backoffice:modality_update',
     }
@@ -324,7 +338,7 @@ class ModalityCreateView(
     template_name = 'backoffice/catalog_form.html'
     extra_context = {'item_label': 'modalidade'}
     success_url = reverse_lazy('backoffice:modality_list')
-    success_message = 'Modalidade salva.'
+    success_message = _('Modalidade salva.')
 
 
 class ModalityUpdateView(
@@ -336,7 +350,7 @@ class ModalityUpdateView(
     template_name = 'backoffice/catalog_form.html'
     extra_context = {'item_label': 'modalidade'}
     success_url = reverse_lazy('backoffice:modality_list')
-    success_message = 'Modalidade salva.'
+    success_message = _('Modalidade salva.')
 
 
 class ServiceModeListView(CatalogListView):
@@ -348,13 +362,13 @@ class ServiceModeListView(CatalogListView):
         )
     )
     extra_context = {
-        'title': 'Formas de atendimento',
+        'title': _('Formas de atendimento'),
         'icon': 'laptop',
-        'new_label': 'Nova forma de atendimento',
-        'use_label': 'Professores',
-        'status_labels': 'Ativa,Desativada',
-        'empty_title': 'Nenhuma forma de atendimento cadastrada.',
-        'empty_text': 'Cada professor marca no perfil as que atende.',
+        'new_label': _('Nova forma de atendimento'),
+        'use_label': _('Professores'),
+        'status_labels': _('Ativa,Desativada'),
+        'empty_title': _('Nenhuma forma de atendimento cadastrada.'),
+        'empty_text': _('Cada professor marca no perfil as que atende.'),
         'create_url': reverse_lazy('backoffice:service_mode_create'),
         'update_url_name': 'backoffice:service_mode_update',
     }
@@ -367,9 +381,9 @@ class ServiceModeCreateView(
     model = ServiceMode
     fields = ['name', 'is_active']
     template_name = 'backoffice/catalog_form.html'
-    extra_context = {'item_label': 'forma de atendimento'}
+    extra_context = {'item_label': _('forma de atendimento')}
     success_url = reverse_lazy('backoffice:service_mode_list')
-    success_message = 'Forma de atendimento salva.'
+    success_message = _('Forma de atendimento salva.')
 
 
 class ServiceModeUpdateView(
@@ -379,9 +393,9 @@ class ServiceModeUpdateView(
     model = ServiceMode
     fields = ['name', 'is_active']
     template_name = 'backoffice/catalog_form.html'
-    extra_context = {'item_label': 'forma de atendimento'}
+    extra_context = {'item_label': _('forma de atendimento')}
     success_url = reverse_lazy('backoffice:service_mode_list')
-    success_message = 'Forma de atendimento salva.'
+    success_message = _('Forma de atendimento salva.')
 
 
 class MuscleGroupListView(CatalogListView):
@@ -392,13 +406,13 @@ class MuscleGroupListView(CatalogListView):
         use_count=Count('exercises', filter=Q(exercises__teacher=None))
     )
     extra_context = {
-        'title': 'Grupos musculares',
+        'title': _('Grupos musculares'),
         'icon': 'person-arms-up',
-        'new_label': 'Novo grupo muscular',
-        'use_label': 'Exercícios',
-        'status_labels': 'Ativo,Desativado',
-        'empty_title': 'Nenhum grupo muscular cadastrado.',
-        'empty_text': 'Todo exercício precisa de um grupo muscular.',
+        'new_label': _('Novo grupo muscular'),
+        'use_label': _('Exercícios'),
+        'status_labels': _('Ativo,Desativado'),
+        'empty_title': _('Nenhum grupo muscular cadastrado.'),
+        'empty_text': _('Todo exercício precisa de um grupo muscular.'),
         'create_url': reverse_lazy('backoffice:muscle_group_create'),
         'update_url_name': 'backoffice:muscle_group_update',
     }
@@ -412,7 +426,7 @@ class MuscleGroupCreateView(
     fields = ['name', 'is_active']
     template_name = 'backoffice/muscle_group_form.html'
     success_url = reverse_lazy('backoffice:muscle_group_list')
-    success_message = 'Grupo muscular salvo.'
+    success_message = _('Grupo muscular salvo.')
 
 
 class MuscleGroupUpdateView(
@@ -423,7 +437,7 @@ class MuscleGroupUpdateView(
     fields = ['name', 'is_active']
     template_name = 'backoffice/muscle_group_form.html'
     success_url = reverse_lazy('backoffice:muscle_group_list')
-    success_message = 'Grupo muscular salvo.'
+    success_message = _('Grupo muscular salvo.')
 
 
 class LibraryExerciseMixin(PermissionRequiredMixin):
@@ -444,7 +458,7 @@ class ExerciseCreateView(
     form_class = ExerciseForm
     template_name = 'backoffice/exercise_form.html'
     success_url = reverse_lazy('backoffice:exercise_list')
-    success_message = 'Exercício salvo.'
+    success_message = _('Exercício salvo.')
 
 
 class ExerciseUpdateView(
@@ -454,4 +468,4 @@ class ExerciseUpdateView(
     form_class = ExerciseForm
     template_name = 'backoffice/exercise_form.html'
     success_url = reverse_lazy('backoffice:exercise_list')
-    success_message = 'Exercício salvo.'
+    success_message = _('Exercício salvo.')

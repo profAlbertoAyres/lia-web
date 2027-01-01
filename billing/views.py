@@ -7,6 +7,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
     CreateView,
     DeleteView,
@@ -73,7 +75,11 @@ class ChargeListView(TeacherBillingMixin, ListView):
     template_name = 'billing/charge_list.html'
     context_object_name = 'charges'
     paginate_by = 20
-    tabs = {'overdue': 'Em atraso', 'open': 'A vencer', 'paid': 'Pagas'}
+    tabs = {
+        'overdue': _('Em atraso'),
+        'open': _('A vencer'),
+        'paid': _('Pagas'),
+    }
 
     def get_queryset(self):
         for link in self.get_links().filter(
@@ -132,15 +138,15 @@ class BillingSettingsView(
     form_class = BillingSettingsForm
     template_name = 'billing/form.html'
     success_url = reverse_lazy('payments')
-    success_message = 'Regras de cobrança salvas.'
+    success_message = _('Regras de cobrança salvas.')
 
     def get_object(self):
         return get_settings(self.teacher)
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            title='Regras de cobrança',
-            text=(
+            title=gettext('Regras de cobrança'),
+            text=gettext(
                 'Passada a tolerância, o aluno com mensalidade em atraso não '
                 'marca aula nem treina com você. Nas outras cobranças, ele só '
                 'não marca aula.'
@@ -209,8 +215,8 @@ class LinkFormMixin(TeacherBillingMixin, SuccessMessageMixin):
 
 class PlanUpdateView(LinkFormMixin, UpdateView):
     form_class = BillingPlanForm
-    title = 'Forma de cobrança'
-    text = (
+    title = _('Forma de cobrança')
+    text = _(
         'O novo valor vale para as próximas cobranças. As que já existem podem '
         'ser editadas uma a uma.'
     )
@@ -224,15 +230,15 @@ class PlanUpdateView(LinkFormMixin, UpdateView):
             form.previous_kind,
             form.cleaned_data.get('first_due_date'),
         )
-        messages.success(self.request, 'Forma de cobrança salva.')
+        messages.success(self.request, gettext('Forma de cobrança salva.'))
         return redirect(self.get_success_url())
 
 
 class ReleaseUpdateView(LinkFormMixin, UpdateView):
     form_class = ReleaseForm
-    title = 'Liberar aluno até uma data'
-    text = 'Até esse dia, o atraso não bloqueia o aluno.'
-    success_message = 'Aluno liberado.'
+    title = _('Liberar aluno até uma data')
+    text = _('Até esse dia, o atraso não bloqueia o aluno.')
+    success_message = _('Aluno liberado.')
 
     def get_object(self):
         return BillingRelease.objects.filter(
@@ -242,14 +248,14 @@ class ReleaseUpdateView(LinkFormMixin, UpdateView):
 
 class PackageCreateView(LinkFormMixin, CreateView):
     form_class = PackageCreateForm
-    title = 'Novo pacote'
+    title = _('Novo pacote')
 
     def form_valid(self, form):
         package = form.save(commit=False)
         package.link = self.link
         data = form.cleaned_data
         create_package(package, data['amount'], data['due_date'])
-        messages.success(self.request, 'Pacote criado.')
+        messages.success(self.request, gettext('Pacote criado.'))
         return redirect(self.get_success_url())
 
 
@@ -257,13 +263,13 @@ class ChargeCreateView(LinkFormMixin, CreateView):
     """Cobrança isolada, com valor e vencimento próprios."""
 
     form_class = ChargeForm
-    title = 'Nova cobrança avulsa'
+    title = _('Nova cobrança avulsa')
 
     def form_valid(self, form):
         form.instance.link = self.link
         form.instance.kind = BillingKind.SINGLE
         form.save()
-        messages.success(self.request, 'Cobrança criada.')
+        messages.success(self.request, gettext('Cobrança criada.'))
         return redirect(self.get_success_url())
 
 
@@ -272,7 +278,7 @@ class PackageUpdateView(
 ):
     form_class = PackageForm
     template_name = 'billing/form.html'
-    success_message = 'Pacote salvo.'
+    success_message = _('Pacote salvo.')
 
     def get_queryset(self):
         return Package.objects.for_teacher(self.teacher).filter(
@@ -289,9 +295,9 @@ class PackageUpdateView(
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            title='Editar pacote',
+            title=gettext('Editar pacote'),
             subtitle=str(self.object.link.student),
-            text='Para prorrogar, mude a validade.',
+            text=gettext('Para prorrogar, mude a validade.'),
             cancel_url=self.get_success_url(),
             **kwargs,
         )
@@ -310,11 +316,11 @@ class UnpaidChargeMixin(TeacherBillingMixin):
 class ChargeUpdateView(UnpaidChargeMixin, SuccessMessageMixin, UpdateView):
     form_class = ChargeForm
     template_name = 'billing/form.html'
-    success_message = 'Cobrança salva.'
+    success_message = _('Cobrança salva.')
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            title='Editar cobrança',
+            title=gettext('Editar cobrança'),
             subtitle=str(self.object.link.student),
             cancel_url=self.get_success_url(),
             delete_url=reverse('charge_delete', args=[self.object.pk]),
@@ -325,7 +331,7 @@ class ChargeUpdateView(UnpaidChargeMixin, SuccessMessageMixin, UpdateView):
 class ChargeDeleteView(UnpaidChargeMixin, SuccessMessageMixin, DeleteView):
     template_name = 'billing/charge_delete.html'
     context_object_name = 'charge'
-    success_message = 'Cobrança excluída.'
+    success_message = _('Cobrança excluída.')
 
     def get_queryset(self):
         # A soma do mês voltaria a ser criada: muda-se o valor dela.
@@ -357,10 +363,16 @@ class ChargePayView(TeacherBillingMixin, View):
             pay_charge(
                 charge, form.cleaned_data['paid_on'], self.request.user
             )
-            return f'{charge.description} de {charge.link.student}: paga.'
+            return (
+                gettext('%(description)s de %(student)s: paga.')
+                % {
+                    'description': charge.description,
+                    'student': charge.link.student,
+                }
+            )
         if action == 'undo':
             undo_payment(charge)
-            return 'Pagamento desfeito.'
+            return gettext('Pagamento desfeito.')
         raise Http404
 
 

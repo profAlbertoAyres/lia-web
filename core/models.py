@@ -1,6 +1,7 @@
 """Campos comuns a mais de um app."""
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 from .enums import State
 from .fields import ZipCodeField, format_zip_code
@@ -19,14 +20,14 @@ ADDRESS_FIELDS = [
 class AddressModel(models.Model):
     """Endereço. No banco pode ficar vazio; cada formulário diz o que exige."""
 
-    zip_code = ZipCodeField('CEP', max_length=9, blank=True)
-    street = models.CharField('rua', max_length=150, blank=True)
-    number = models.CharField('número', max_length=10, blank=True)
-    complement = models.CharField('complemento', max_length=100, blank=True)
-    district = models.CharField('bairro', max_length=100, blank=True)
-    city = models.CharField('cidade', max_length=100, blank=True)
+    zip_code = ZipCodeField(_('CEP'), max_length=9, blank=True)
+    street = models.CharField(_('rua'), max_length=150, blank=True)
+    number = models.CharField(_('número'), max_length=10, blank=True)
+    complement = models.CharField(_('complemento'), max_length=100, blank=True)
+    district = models.CharField(_('bairro'), max_length=100, blank=True)
+    city = models.CharField(_('cidade'), max_length=100, blank=True)
     state = models.CharField(
-        'estado', max_length=2, choices=State, blank=True
+        _('estado'), max_length=2, choices=State, blank=True
     )
 
     class Meta:

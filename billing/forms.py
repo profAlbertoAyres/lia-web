@@ -1,5 +1,7 @@
 from django import forms
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from scheduling.forms import date_input
 
@@ -36,28 +38,28 @@ class BillingSettingsForm(forms.ModelForm):
 
 class BillingPlanForm(LocalizedAmountMixin, forms.ModelForm):
     first_due_date = forms.DateField(
-        label='Vencimento da primeira mensalidade',
+        label=_('Vencimento da primeira mensalidade'),
         required=False,
         widget=date_input(),
-        help_text='Só na mensalidade.',
+        help_text=_('Só na mensalidade.'),
     )
 
     class Meta:
         model = BillingPlan
         fields = ['kind', 'amount', 'due_rule', 'due_day']
         help_texts = {
-            'amount': (
+            'amount': _(
                 'Da mensalidade, da aula avulsa ou de cada aula atendida. '
                 'No pacote, o valor é informado em cada um.'
             ),
-            'due_day': 'Em branco, vale o dia padrão.',
+            'due_day': _('Em branco, vale o dia padrão.'),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.localize_amount()
         self.fields['due_rule'].choices = [
-            ('', 'Minha regra padrão'),
+            ('', gettext('Minha regra padrão')),
             *[c for c in self.fields['due_rule'].choices if c[0]],
         ]
         self.previous_kind = self.instance.kind if self.instance.pk else None
@@ -74,14 +76,17 @@ class BillingPlanForm(LocalizedAmountMixin, forms.ModelForm):
             and 'amount' not in self.errors
             and not data.get('amount')
         ):
-            self.add_error('amount', 'Informe o valor.')
+            self.add_error('amount', gettext('Informe o valor.'))
         if (
             kind == BillingKind.MONTHLY
             and self.needs_due_date
             and 'first_due_date' not in self.errors
             and not data.get('first_due_date')
         ):
-            self.add_error('first_due_date', 'Informe o primeiro vencimento.')
+            self.add_error(
+                'first_due_date',
+                gettext('Informe o primeiro vencimento.'),
+            )
         return data
 
 
@@ -113,14 +118,17 @@ class PackageForm(forms.ModelForm):
         lessons = self.cleaned_data['lessons']
         used = self.instance.uses.count() if self.instance.pk else 0
         if lessons < used:
-            raise forms.ValidationError(f'Já foram usadas {used} aulas.')
+            raise forms.ValidationError(
+                gettext('Já foram usadas %(used)s aulas.')
+                % {'used': used}
+            )
         return lessons
 
 
 class PackageCreateForm(LocalizedAmountMixin, PackageForm):
     amount = Charge._meta.get_field('amount').formfield()
     due_date = forms.DateField(
-        label='Vencimento do pagamento', widget=date_input()
+        label=_('Vencimento do pagamento'), widget=date_input()
     )
 
     def __init__(self, *args, **kwargs):
@@ -137,7 +145,9 @@ class ReleaseForm(forms.ModelForm):
     def clean_until(self):
         until = self.cleaned_data['until']
         if until < timezone.localdate():
-            raise forms.ValidationError('Informe hoje ou um dia futuro.')
+            raise forms.ValidationError(
+                gettext('Informe hoje ou um dia futuro.')
+            )
         return until
 
 
@@ -145,11 +155,11 @@ class PaymentForm(forms.Form):
     """Sem data informada, o pagamento é de hoje."""
 
     paid_on = forms.DateField(
-        label='Paga em', required=False, widget=date_input()
+        label=_('Paga em'), required=False, widget=date_input()
     )
 
     def clean_paid_on(self):
         paid_on = self.cleaned_data['paid_on'] or timezone.localdate()
         if paid_on > timezone.localdate():
-            raise forms.ValidationError('A data não pode ser futura.')
+            raise forms.ValidationError(gettext('A data não pode ser futura.'))
         return paid_on

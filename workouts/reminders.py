@@ -3,6 +3,7 @@ import datetime
 
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from notifications.services import notify
 
@@ -26,7 +27,8 @@ def get_expiring_workouts(teacher):
 def notify_workout_ends(teacher):
     """Avisa uma vez por treino e data de fim; prorrogar permite novo aviso."""
     for workout in get_expiring_workouts(teacher):
-        _notify(teacher, workout, 'vence', 'expiring')
+        text = gettext('O treino de %(student)s vence em %(date)s.')
+        _notify(teacher, workout, text, 'expiring')
     since = timezone.localdate() - datetime.timedelta(EXPIRING_DAYS)
     expired = (
         Workout.objects.for_teacher(teacher)
@@ -35,14 +37,18 @@ def notify_workout_ends(teacher):
         .select_related('link__student__user')
     )
     for workout in expired:
-        _notify(teacher, workout, 'venceu', 'expired')
+        text = gettext('O treino de %(student)s venceu em %(date)s.')
+        _notify(teacher, workout, text, 'expired')
 
 
-def _notify(teacher, workout, verb, kind):
+def _notify(teacher, workout, text, kind):
     notify(
         teacher.user,
-        f'O treino de {workout.link.student} {verb} em '
-        f'{workout.end_date:%d/%m/%Y}.',
+        text
+        % {
+            'student': workout.link.student,
+            'date': f'{workout.end_date:%d/%m/%Y}',
+        },
         reverse('workout_detail', args=[workout.pk]),
         key=f'workout-{kind}-{workout.pk}-{workout.end_date}',
     )

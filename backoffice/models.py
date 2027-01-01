@@ -4,6 +4,8 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import TeacherProfile
 
@@ -15,32 +17,32 @@ class Subscription(models.Model):
         TeacherProfile,
         on_delete=models.CASCADE,
         related_name='subscription',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
     amount = models.DecimalField(
-        'valor por mês (R$)',
+        _('valor por mês (R$)'),
         max_digits=8,
         decimal_places=2,
         validators=[MinValueValidator(0)],
     )
     tolerance_days = models.PositiveSmallIntegerField(
-        'dias de tolerância',
+        _('dias de tolerância'),
         default=5,
         validators=[MaxValueValidator(60)],
-        help_text=(
+        help_text=_(
             'Dias corridos depois do vencimento. Passado o prazo, o professor '
             'só consulta.'
         ),
     )
     is_active = models.BooleanField(
-        'cobrar este professor',
+        _('cobrar este professor'),
         default=True,
-        help_text='Desmarcado, não gera cobranças nem bloqueia.',
+        help_text=_('Desmarcado, não gera cobranças nem bloqueia.'),
     )
 
     class Meta:
-        verbose_name = 'assinatura'
-        verbose_name_plural = 'assinaturas'
+        verbose_name = _('assinatura')
+        verbose_name_plural = _('assinaturas')
 
 
 class PlatformChargeQuerySet(models.QuerySet):
@@ -66,23 +68,23 @@ class PlatformCharge(models.Model):
         TeacherProfile,
         on_delete=models.PROTECT,
         related_name='platform_charges',
-        verbose_name='professor',
+        verbose_name=_('professor'),
     )
     amount = models.DecimalField(
-        'valor (R$)',
+        _('valor (R$)'),
         max_digits=8,
         decimal_places=2,
         validators=[MinValueValidator(0)],
     )
-    due_date = models.DateField('vencimento')
+    due_date = models.DateField(_('vencimento'))
     # Dia combinado, para o 31 não virar 28 depois de fevereiro.
-    due_day = models.PositiveSmallIntegerField('dia combinado')
-    paid_on = models.DateField('paga em', null=True, blank=True)
+    due_day = models.PositiveSmallIntegerField(_('dia combinado'))
+    paid_on = models.DateField(_('paga em'), null=True, blank=True)
     recorded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name='recorded_platform_charges',
-        verbose_name='pagamento anotado por',
+        verbose_name=_('pagamento anotado por'),
         null=True,
         blank=True,
     )
@@ -90,8 +92,8 @@ class PlatformCharge(models.Model):
     objects = PlatformChargeQuerySet.as_manager()
 
     class Meta:
-        verbose_name = 'cobrança da plataforma'
-        verbose_name_plural = 'cobranças da plataforma'
+        verbose_name = _('cobrança da plataforma')
+        verbose_name_plural = _('cobranças da plataforma')
         ordering = ['due_date', 'pk']
 
     def __str__(self):
@@ -116,5 +118,5 @@ class PlatformCharge(models.Model):
     @property
     def status_label(self):
         if self.paid_on:
-            return 'Paga'
-        return 'Em atraso' if self.is_overdue else 'A vencer'
+            return gettext('Paga')
+        return gettext('Em atraso') if self.is_overdue else gettext('A vencer')

@@ -4,6 +4,7 @@ from django import forms
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from .models import Education, TeacherModality, TeacherProfile, WorkStep
 
@@ -12,7 +13,9 @@ FIRST_YEAR = 1950
 
 def validate_year(year):
     if year is not None and not FIRST_YEAR <= year <= timezone.localdate().year:
-        raise forms.ValidationError('Informe um ano válido, com 4 números.')
+        raise forms.ValidationError(
+            gettext('Informe um ano válido, com 4 números.')
+        )
     return year
 
 
@@ -54,7 +57,7 @@ class RowForm(forms.ModelForm):
         ]
         if missing and (self.errors or self.is_filled):
             for name in missing:
-                self.add_error(name, 'Este campo é obrigatório.')
+                self.add_error(name, gettext('Este campo é obrigatório.'))
         return data
 
     def _post_clean(self):

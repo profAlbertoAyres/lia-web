@@ -6,6 +6,8 @@ from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
     CreateView,
     DeleteView,
@@ -84,7 +86,7 @@ class ExerciseDetailView(TeacherExerciseMixin, DetailView):
 class ExerciseFormMixin(TeacherRequiredMixin, SuccessMessageMixin):
     form_class = ExerciseForm
     template_name = 'workouts/exercise_form.html'
-    success_message = 'Exercício salvo.'
+    success_message = _('Exercício salvo.')
 
     def get_queryset(self):
         # Os da biblioteca comum só a administração altera.
@@ -128,10 +130,10 @@ class WorkoutListView(WorkoutMixin, ListView):
     context_object_name = 'workouts'
     paginate_by = 20
     tabs = {
-        'active': 'Ativos',
-        'scheduled': 'Programados',
-        'expired': 'Vencidos',
-        'templates': 'Modelos',
+        'active': _('Ativos'),
+        'scheduled': _('Programados'),
+        'expired': _('Vencidos'),
+        'templates': _('Modelos'),
     }
 
     def get_queryset(self):
@@ -212,7 +214,7 @@ class WorkoutFormMixin(WorkoutMixin):
 
 class WorkoutCreateView(WorkoutFormMixin, CreateView):
     form_class = WorkoutCreateForm
-    extra_context = {'title': 'Novo treino'}
+    extra_context = {'title': _('Novo treino')}
 
     def get_initial(self):
         # Atalhos da ficha do aluno e do treino que será copiado.
@@ -225,18 +227,18 @@ class WorkoutCreateView(WorkoutFormMixin, CreateView):
     def form_valid(self, form):
         self.object = form.save(commit=False)
         create_workout(self.object, form.cleaned_data['source'])
-        messages.success(self.request, 'Treino criado.')
+        messages.success(self.request, gettext('Treino criado.'))
         return redirect(self.get_success_url())
 
 
 class WorkoutTemplateCreateView(WorkoutCreateView):
     form_class = WorkoutTemplateCreateForm
-    extra_context = {'title': 'Novo modelo'}
+    extra_context = {'title': _('Novo modelo')}
 
 
 class WorkoutUpdateView(WorkoutFormMixin, SuccessMessageMixin, UpdateView):
-    success_message = 'Treino salvo.'
-    extra_context = {'title': 'Editar treino'}
+    success_message = _('Treino salvo.')
+    extra_context = {'title': _('Editar treino')}
 
     def get_form_class(self):
         if self.object.is_template:
@@ -255,8 +257,8 @@ class ConfirmDeleteView(WorkoutMixin, SuccessMessageMixin, DeleteView):
 
 
 class WorkoutDeleteView(ConfirmDeleteView):
-    title = 'Excluir treino'
-    success_message = 'Treino excluído.'
+    title = _('Excluir treino')
+    success_message = _('Treino excluído.')
     success_url = reverse_lazy('workouts')
 
     def get_queryset(self):
@@ -299,7 +301,7 @@ class SheetUpdateView(WorkoutMixin, SuccessMessageMixin, UpdateView):
     form_class = WorkoutSheetForm
     template_name = 'workouts/sheet_form.html'
     context_object_name = 'sheet'
-    success_message = 'Ficha salva.'
+    success_message = _('Ficha salva.')
 
     def get_queryset(self):
         return self.get_sheets()
@@ -309,8 +311,8 @@ class SheetUpdateView(WorkoutMixin, SuccessMessageMixin, UpdateView):
 
 
 class SheetDeleteView(ConfirmDeleteView):
-    title = 'Excluir ficha'
-    success_message = 'Ficha excluída.'
+    title = _('Excluir ficha')
+    success_message = _('Ficha excluída.')
 
     def get_queryset(self):
         return self.get_sheets()
@@ -365,7 +367,7 @@ class SheetExerciseFormView(WorkoutMixin, View):
         )
         if 'adjust' in request.POST:
             return redirect('sheet_exercise_sets', pk=item.pk)
-        messages.success(request, 'Exercício salvo na ficha.')
+        messages.success(request, gettext('Exercício salvo na ficha.'))
         return redirect('sheet_detail', pk=item.sheet_id)
 
     def build_stages(self, item, stages, data=None):
@@ -416,7 +418,7 @@ class SheetExerciseSetsView(WorkoutMixin, View):
         if not all([formset.is_valid() for formset in formsets]):
             return self.render_sets(item, formsets)
         replace_sets(item, [formset.get_stages() for formset in formsets])
-        messages.success(request, 'Séries salvas.')
+        messages.success(request, gettext('Séries salvas.'))
         return redirect('sheet_detail', pk=item.sheet_id)
 
     def get_item(self, pk):
@@ -455,8 +457,8 @@ class SheetExerciseArrangeView(WorkoutMixin, View):
 
 
 class SheetExerciseDeleteView(ConfirmDeleteView):
-    title = 'Tirar exercício da ficha'
-    success_message = 'Exercício tirado da ficha.'
+    title = _('Tirar exercício da ficha')
+    success_message = _('Exercício tirado da ficha.')
 
     def get_queryset(self):
         return self.get_sheet_exercises()
