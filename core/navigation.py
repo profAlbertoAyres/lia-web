@@ -76,6 +76,16 @@ MORE_MENU = {
     ],
 }
 
+# Telas fora do menu: o título da barra, no computador.
+EXTRA_TITLES = {
+    'account_edit': ACCOUNT.label,
+    'email_change': ACCOUNT.label,
+    'teacher_link_choice': _('Meus professores'),
+    'teacher_link_request': _('Meus professores'),
+    'student_welcome': _('Meus professores'),
+    'teacher_request': _('Quero ser professor'),
+}
+
 PASSWORD = MenuItem(_('Alterar senha'), 'key', 'password_change')
 
 # No computador, ficam no botão da conta, na barra de título.
@@ -118,6 +128,7 @@ def get_current_area(request):
 
 def build_navigation(request):
     area = get_current_area(request)
+    match = request.resolver_match
 
     def entry(item):
         url = reverse(item.url_name)
@@ -158,7 +169,8 @@ def build_navigation(request):
         'unread_count': unread_count,
         'is_read_only': is_read_only,
         'title': next(
-            (item['label'] for item in [*main, *more] if item['active']), ''
+            (item['label'] for item in [*main, *more] if item['active']),
+            EXTRA_TITLES.get(match.url_name, '') if match else '',
         ),
         'more_active': any(item['active'] for item in more),
         'other_areas': [a for a in get_areas(request.user) if a != area],
