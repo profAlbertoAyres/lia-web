@@ -6,12 +6,14 @@ from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
-from django.utils.translation import gettext
+from django.utils.functional import cached_property
+from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
     CreateView,
     DeleteView,
     DetailView,
+    FormView,
     ListView,
     UpdateView,
     View,
@@ -19,11 +21,13 @@ from django.views.generic import (
 
 from core.mixins import TeacherRequiredMixin
 from core.text import matches
+from core.views import RecordSearchView
 
 from .forms import (
     ExerciseFilterForm,
     ExerciseForm,
     SheetExerciseForm,
+    SheetExercisesAddForm,
     WorkoutCreateForm,
     WorkoutForm,
     WorkoutSheetForm,
@@ -33,6 +37,7 @@ from .forms import (
 )
 from .models import Exercise, SheetExercise, Workout, WorkoutSheet
 from .services import (
+    add_exercises,
     add_sheet,
     create_workout,
     delete_sheet_exercise,
@@ -76,6 +81,15 @@ class TeacherExerciseMixin(TeacherRequiredMixin):
 
 class ExerciseListView(ExerciseFilterMixin, TeacherExerciseMixin, ListView):
     template_name = 'workouts/exercise_list.html'
+
+
+class ExerciseSearchView(TeacherRequiredMixin, RecordSearchView):
+    """Exercícios que podem entrar na ficha, para a janela de pesquisa."""
+
+    def get_records(self):
+        return Exercise.objects.available_to(self.teacher).select_related(
+            'muscle_group'
+        )
 
 
 class ExerciseDetailView(TeacherExerciseMixin, DetailView):
@@ -181,6 +195,13 @@ class WorkoutListView(WorkoutMixin, ListView):
             ],
             **kwargs,
         )
+
+
+class WorkoutSearchView(WorkoutMixin, RecordSearchView):
+    """Treinos e modelos do professor, para a janela de pesquisa."""
+
+    def get_records(self):
+        return self.get_workouts()
 
 
 class WorkoutDetailView(WorkoutMixin, DetailView):
@@ -324,34 +345,52 @@ class SheetDeleteView(ConfirmDeleteView):
         return reverse('workout_detail', args=[self.object.workout_id])
 
 
-class ExercisePickView(ExerciseFilterMixin, WorkoutMixin, ListView):
-    """Escolha do exercício que entra na ficha."""
+class SheetExercisesAddView(WorkoutMixin, FormView):
+    """Escolha dos exercícios que entram na ficha."""
 
-    template_name = 'workouts/exercise_pick.html'
+    form_class = SheetExercisesAddForm
+    template_name = 'workouts/sheet_exercises_add.html'
 
-    def get_queryset(self):
-        self.sheet = get_object_or_404(
-            self.get_sheets(), pk=self.kwargs['pk']
-        )
-        self.queryset = Exercise.objects.available_to(self.teacher)
-        return super().get_queryset()
+    @cached_property
+    def sheet(self):
+        return get_object_or_404(self.get_sheets(), pk=self.kwargs['pk'])
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'teacher': self.teacher}
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(sheet=self.sheet, **kwargs)
 
+    def form_valid(self, form):
+        exercises = form.get_exercises()
+        data = form.cleaned_data
+        add_exercises(self.sheet, exercises, data['sets'], data)
+        count = len(exercises)
+        messages.success(
+            self.request,
+            ngettext(
+                '%(count)s exercício adicionado.',
+                '%(count)s exercícios adicionados.',
+                count,
+            )
+            % {'count': count},
+        )
+        return redirect('sheet_detail', pk=self.sheet.pk)
 
-class SheetExerciseFormView(WorkoutMixin, View):
+
+class SheetExerciseUpdateView(WorkoutMixin, View):
     """Séries, descanso e observação do exercício na ficha."""
+
+    def get_item(self):
+        return get_object_or_404(
+            self.get_sheet_exercises(), pk=self.kwargs['pk']
+        )
 
     def get(self, request, **kwargs):
         item = self.get_item()
-        sets = item.get_sets() if item.pk else []
-        form = SheetExerciseForm(
-            instance=item, initial={'sets': len(sets) or None}
-        )
-        return self.render_forms(
-            form, self.build_stages(item, sets[0] if sets else [])
-        )
+        sets = item.get_sets()
+        form = SheetExerciseForm(instance=item, initial={'sets': len(sets)})
+        return self.render_forms(form, self.build_stages(item, sets[0]))
 
     def post(self, request, **kwargs):
         item = self.get_item()
@@ -375,7 +414,7 @@ class SheetExerciseFormView(WorkoutMixin, View):
 
     def render_forms(self, form, stages):
         item = form.instance
-        sets = item.get_sets() if item.pk else []
+        sets = item.get_sets()
         return render(
             self.request,
             'workouts/sheet_exercise_form.html',
@@ -385,24 +424,6 @@ class SheetExerciseFormView(WorkoutMixin, View):
                 'stages': stages,
                 'has_different_sets': any(row != sets[0] for row in sets),
             },
-        )
-
-
-class SheetExerciseCreateView(SheetExerciseFormView):
-    def get_item(self):
-        return SheetExercise(
-            sheet=get_object_or_404(self.get_sheets(), pk=self.kwargs['pk']),
-            exercise=get_object_or_404(
-                Exercise.objects.available_to(self.teacher),
-                pk=self.kwargs['exercise_pk'],
-            ),
-        )
-
-
-class SheetExerciseUpdateView(SheetExerciseFormView):
-    def get_item(self):
-        return get_object_or_404(
-            self.get_sheet_exercises(), pk=self.kwargs['pk']
         )
 
 

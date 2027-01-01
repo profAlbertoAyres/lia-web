@@ -68,6 +68,21 @@ def save_sheet_exercise(item, set_count, stages):
 
 
 @transaction.atomic
+def add_exercises(sheet, exercises, set_count, targets):
+    """Põe os exercícios no fim da ficha, todos com as mesmas séries.
+
+    `targets` traz a meta de cada medida. A carga e o descanso de cada um
+    são ajustados depois.
+    """
+    for exercise in exercises:
+        save_sheet_exercise(
+            SheetExercise(sheet=sheet, exercise=exercise),
+            set_count,
+            [(targets[exercise.measure], None)],
+        )
+
+
+@transaction.atomic
 def replace_sets(item, sets):
     PrescribedSet.objects.filter(sheet_exercise=item).delete()
     _create_sets(item, sets)

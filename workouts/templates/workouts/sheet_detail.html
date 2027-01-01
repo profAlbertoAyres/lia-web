@@ -26,7 +26,7 @@
   {% endif %}
 
   <div class="form-actions mb-3">
-    <a class="btn btn-primary" href="{% url 'exercise_pick' sheet.pk %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{% translate "Adicionar exercício" %}</a>
+    <a class="btn btn-primary" href="{% url 'sheet_exercises_add' sheet.pk %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{% translate "Adicionar exercícios" %}</a>
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-primary" href="{% url 'sheet_update' sheet.pk %}">{% translate "Mudar nome da ficha" %}</a>

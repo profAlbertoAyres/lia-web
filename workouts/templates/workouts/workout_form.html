@@ -25,3 +25,5 @@
     </form>
   </div>
 {% endblock %}
+
+{% block scripts %}{% if not object %}{% include 'includes/record_picker_scripts.html' %}{% endif %}{% endblock %}

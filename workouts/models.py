@@ -114,6 +114,18 @@ class Exercise(models.Model):
     def __str__(self):
         return self.name
 
+    def as_option(self):
+        """Opção da janela de pesquisa (core/pickers.py)."""
+        detail = str(self.muscle_group)
+        if self.teacher_id:
+            detail = gettext('%(group)s, exercício seu') % {'group': detail}
+        return {
+            'pk': self.pk,
+            'name': self.name,
+            'detail': detail,
+            'kind': self.measure,
+        }
+
     def clean(self):
         # Trocar a medida mudaria o sentido das séries já montadas:
         # 12 repetições virariam 12 segundos.
@@ -188,6 +200,14 @@ class Workout(models.Model):
 
     def __str__(self):
         return self.name
+
+    def as_option(self):
+        """Opção da janela de pesquisa (core/pickers.py)."""
+        return {
+            'pk': self.pk,
+            'name': self.name,
+            'detail': str(self.link.student) if self.link_id else gettext('Modelo'),
+        }
 
     def clean(self):
         if self.link_id is None:

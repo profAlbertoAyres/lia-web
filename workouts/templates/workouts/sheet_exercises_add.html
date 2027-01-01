@@ -1,0 +1,31 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 i18n static %}
+
+{% block title %}{% translate "Adicionar exercícios" %}{% endblock %}
+
+{% block content %}
+  <div class="app-form app-panel">
+    <p class="mb-1 text-body-secondary text-break">{{ sheet.workout }} · {{ sheet }}</p>
+    <h1 class="h3 fw-bold mb-3">{% translate "Adicionar exercícios" %}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      {% bootstrap_field form.exercises %}
+      <p>{% translate "Todos entram com as mesmas séries. Depois, ajuste a carga, o descanso e o que mudar em cada um." %}</p>
+      <div class="row gx-3">
+        <div class="col-sm-6 col-lg-3">{% bootstrap_field form.sets placeholder='' %}</div>
+        {% for measure, field in form.targets %}<div class="col-sm-6 col-lg-3" data-measure="{{ measure }}">{% bootstrap_field field placeholder='' %}</div>{% endfor %}
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{% translate "Adicionar à ficha" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'sheet_detail' sheet.pk %}">{% translate "Cancelar" %}</a>
+      </div>
+    </form>
+    <a class="app-link" href="{% url 'exercise_create' %}">{% translate "Cadastrar um exercício novo" %}</a>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {% include 'includes/record_picker_scripts.html' %}
+  <script src="{% static 'js/exercise-measures.js' %}"></script>
+{% endblock %}

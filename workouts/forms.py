@@ -3,10 +3,18 @@ from django.db.models import Q
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from accounts.models import LinkStatus, TeacherStudent
+from accounts.forms import limit_student_link, student_link_field
+from core.pickers import RecordPicker
 from core.text import fold_text
 
-from .models import Exercise, MuscleGroup, SheetExercise, Workout, WorkoutSheet
+from .models import (
+    Exercise,
+    Measure,
+    MuscleGroup,
+    SheetExercise,
+    Workout,
+    WorkoutSheet,
+)
 
 
 class ExerciseForm(forms.ModelForm):
@@ -99,58 +107,41 @@ class WorkoutForm(WorkoutTemplateForm):
             self.fields[name].required = True
 
 
-class WorkoutSourceField(forms.ModelChoiceField):
-    def label_from_instance(self, workout):
-        owner = workout.link.student if workout.link_id else gettext('Modelo')
-        return f'{owner}: {workout.name}'
-
-
 class WorkoutSourceMixin(forms.Form):
     """Na criação, o treino pode partir de um modelo ou de outro treino."""
 
-    source = WorkoutSourceField(
-        label=_('Começar a partir de'),
+    source = forms.ModelChoiceField(
+        label=_('Começar a partir de (opcional)'),
         queryset=Workout.objects.none(),
         required=False,
-        empty_label=_('Treino em branco'),
+        help_text=_('Sem escolha, o treino começa em branco.'),
+        widget=RecordPicker(
+            'workout_search',
+            _('Escolher treino'),
+            _('Nome do treino ou do aluno'),
+        ),
     )
 
     def __init__(self, *args, teacher, **kwargs):
         super().__init__(*args, teacher=teacher, **kwargs)
-        self.fields['source'].queryset = (
-            Workout.objects.for_teacher(teacher)
-            .select_related('link__student__user')
-            .order_by('link__student__user__name', 'name', 'pk')
-        )
+        self.fields['source'].queryset = Workout.objects.for_teacher(
+            teacher
+        ).select_related('link__student__user')
 
 
 class WorkoutTemplateCreateForm(WorkoutSourceMixin, WorkoutTemplateForm):
     pass
 
 
-class StudentLinkField(forms.ModelChoiceField):
-    def label_from_instance(self, link):
-        return str(link.student)
-
-
 class WorkoutCreateForm(WorkoutSourceMixin, WorkoutForm):
-    link = StudentLinkField(
-        label=_('Aluno'),
-        queryset=TeacherStudent.objects.none(),
-        empty_label=_('Selecione'),
-    )
+    link = student_link_field()
 
     class Meta(WorkoutForm.Meta):
         fields = ['link', *WorkoutForm.Meta.fields]
 
     def __init__(self, *args, teacher, **kwargs):
         super().__init__(*args, teacher=teacher, **kwargs)
-        self.fields['link'].queryset = (
-            TeacherStudent.objects.for_teacher(teacher)
-            .filter(status=LinkStatus.APPROVED)
-            .select_related('student__user')
-            .order_by('student__user__name', 'pk')
-        )
+        limit_student_link(self, teacher)
 
 
 class WorkoutSheetForm(forms.ModelForm):
@@ -159,13 +150,71 @@ class WorkoutSheetForm(forms.ModelForm):
         fields = ['name']
 
 
-class SheetExerciseForm(forms.ModelForm):
-    sets = forms.IntegerField(
+def sets_field():
+    return forms.IntegerField(
         label=_('Séries'),
         min_value=1,
         max_value=20,
         widget=forms.NumberInput(attrs={'inputmode': 'numeric'}),
     )
+
+
+class SheetExercisesAddForm(forms.Form):
+    """Vários exercícios de uma vez, com as mesmas séries e a mesma meta.
+
+    Há uma meta para cada medida: só vale a dos exercícios escolhidos.
+    """
+
+    exercises = forms.ModelMultipleChoiceField(
+        label=_('Exercícios'),
+        queryset=Exercise.objects.none(),
+        widget=RecordPicker(
+            'exercise_search',
+            _('Escolher exercícios'),
+            _('Nome ou grupo muscular'),
+            multiple=True,
+        ),
+    )
+    sets = sets_field()
+
+    def __init__(self, *args, teacher, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['exercises'].queryset = Exercise.objects.available_to(
+            teacher
+        ).select_related('muscle_group')
+        for measure in Measure:
+            self.fields[measure.value] = forms.IntegerField(
+                label=measure.label,
+                min_value=1,
+                max_value=99999,
+                required=False,
+                widget=forms.NumberInput(attrs={'inputmode': 'numeric'}),
+            )
+
+    @property
+    def targets(self):
+        return [(measure.value, self[measure.value]) for measure in Measure]
+
+    def clean(self):
+        data = super().clean()
+        for measure in {item.measure for item in data.get('exercises', [])}:
+            if measure not in self.errors and data.get(measure) is None:
+                self.add_error(
+                    measure, self.fields[measure].error_messages['required']
+                )
+        return data
+
+    def get_exercises(self):
+        """Na ordem em que foram escolhidos."""
+        by_key = {str(item.pk): item for item in self.cleaned_data['exercises']}
+        return [
+            by_key[key]
+            for key in dict.fromkeys(self.data.getlist('exercises'))
+        ]
+
+
+class SheetExerciseForm(forms.ModelForm):
+    sets = sets_field()
 
     class Meta:
         model = SheetExercise

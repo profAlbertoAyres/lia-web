@@ -1,5 +1,5 @@
 {% load i18n %}
-{# Recebe detail_url e edit_url (nomes), create_url e show_owner; com sheet, a ação é adicionar à ficha. #}
+{# Recebe detail_url e edit_url (nomes), create_url e show_owner. #}
 <div id="exercise-results" aria-live="polite">
   {# Computador: tabela. #}
   <div class="dash-card list-card mb-3 d-none d-lg-block">
@@ -10,7 +10,7 @@
           <th scope="col">{% translate "Grupo muscular" %}</th>
           <th scope="col">{% translate "Medido por" %}</th>
           {% if show_owner %}<th scope="col">{% translate "Origem" %}</th>{% endif %}
-          {% if not sheet %}<th scope="col">{% translate "Situação" %}</th>{% endif %}
+          <th scope="col">{% translate "Situação" %}</th>
           <th class="text-end" scope="col">{% translate "Ações" %}</th>
         </tr>
       </thead>
@@ -21,14 +21,10 @@
             <td>{{ exercise.muscle_group }}</td>
             <td>{{ exercise.get_measure_display }}</td>
             {% if show_owner %}<td>{% if exercise.teacher_id %}<span class="badge text-bg-primary">{% translate "Meu" %}</span>{% else %}{% translate "Biblioteca comum" %}{% endif %}</td>{% endif %}
-            {% if not sheet %}<td><span class="dash-dot dash-dot-{{ exercise.is_active|yesno:'good,off' }} me-1"></span>{{ exercise.is_active|yesno:_('Ativo,Desativado') }}</td>{% endif %}
+            <td><span class="dash-dot dash-dot-{{ exercise.is_active|yesno:'good,off' }} me-1"></span>{{ exercise.is_active|yesno:_('Ativo,Desativado') }}</td>
             <td class="text-end text-nowrap">
-              {% if sheet %}
-                <a class="btn btn-icon" href="{% url 'sheet_exercise_create' sheet.pk exercise.pk %}" aria-label="{% blocktranslate with name=exercise.name %}Adicionar {{ name }}{% endblocktranslate %}" title="{% translate 'Adicionar' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i></a>
-              {% else %}
-                {% if detail_url %}<a class="btn btn-icon" href="{% url detail_url exercise.pk %}" aria-label="{% blocktranslate with name=exercise.name %}Ver {{ name }}{% endblocktranslate %}" title="{% translate 'Ver' %}"><i class="bi bi-eye" aria-hidden="true"></i></a>{% endif %}
-                {% if edit_url and not detail_url or edit_url and exercise.teacher_id %}<a class="btn btn-icon" href="{% url edit_url exercise.pk %}" aria-label="{% blocktranslate with name=exercise.name %}Editar {{ name }}{% endblocktranslate %}" title="{% translate 'Editar' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% endif %}
-              {% endif %}
+              {% if detail_url %}<a class="btn btn-icon" href="{% url detail_url exercise.pk %}" aria-label="{% blocktranslate with name=exercise.name %}Ver {{ name }}{% endblocktranslate %}" title="{% translate 'Ver' %}"><i class="bi bi-eye" aria-hidden="true"></i></a>{% endif %}
+              {% if edit_url and not detail_url or edit_url and exercise.teacher_id %}<a class="btn btn-icon" href="{% url edit_url exercise.pk %}" aria-label="{% blocktranslate with name=exercise.name %}Editar {{ name }}{% endblocktranslate %}" title="{% translate 'Editar' %}"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% endif %}
             </td>
           </tr>
         {% endfor %}
@@ -48,7 +44,7 @@
     {% if exercises %}
       <div class="list-group mb-3">
         {% for exercise in exercises %}
-          <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% if sheet %}{% url 'sheet_exercise_create' sheet.pk exercise.pk %}{% elif detail_url %}{% url detail_url exercise.pk %}{% else %}{% url edit_url exercise.pk %}{% endif %}">
+          <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% if detail_url %}{% url detail_url exercise.pk %}{% else %}{% url edit_url exercise.pk %}{% endif %}">
             <span class="flex-grow-1 text-break">
               <span class="d-block fw-semibold">{{ exercise.name }}</span>
               <span class="d-block text-body-secondary">{{ exercise.muscle_group }}</span>

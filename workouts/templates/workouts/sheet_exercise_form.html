@@ -26,7 +26,7 @@
       {# Depois do principal: a tecla Enter usa o primeiro botão. #}
       <button class="btn btn-outline-primary my-2" type="submit" name="adjust" value="1">{% translate "Salvar e ajustar cada série" %}</button>
     </form>
-    {% if item.pk %}<a class="app-link link-danger" href="{% url 'sheet_exercise_delete' item.pk %}">{% translate "Tirar da ficha" %}</a>{% endif %}
+    <a class="app-link link-danger" href="{% url 'sheet_exercise_delete' item.pk %}">{% translate "Tirar da ficha" %}</a>
   </div>
 {% endblock %}
 

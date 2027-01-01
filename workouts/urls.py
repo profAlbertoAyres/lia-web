@@ -5,6 +5,11 @@ from . import run_views, views
 urlpatterns = [
     path('exercises/', views.ExerciseListView.as_view(), name='exercises'),
     path(
+        'exercises/search/',
+        views.ExerciseSearchView.as_view(),
+        name='exercise_search',
+    ),
+    path(
         'exercises/new/',
         views.ExerciseCreateView.as_view(),
         name='exercise_create',
@@ -23,6 +28,11 @@ urlpatterns = [
         'workouts/',
         views.WorkoutListView.as_view(),
         name='workouts',
+    ),
+    path(
+        'workouts/search/',
+        views.WorkoutSearchView.as_view(),
+        name='workout_search',
     ),
     path(
         'workouts/new/',
@@ -71,13 +81,8 @@ urlpatterns = [
     ),
     path(
         'workouts/sheets/<int:pk>/add/',
-        views.ExercisePickView.as_view(),
-        name='exercise_pick',
-    ),
-    path(
-        'workouts/sheets/<int:pk>/add/<int:exercise_pk>/',
-        views.SheetExerciseCreateView.as_view(),
-        name='sheet_exercise_create',
+        views.SheetExercisesAddView.as_view(),
+        name='sheet_exercises_add',
     ),
     path(
         'workouts/items/<int:pk>/',
