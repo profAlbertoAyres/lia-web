@@ -40,6 +40,7 @@ from .forms import (
     EmailChangeForm,
     EmailConfirmationResendForm,
     InviteRejectionForm,
+    PersonForm,
     RejectionForm,
     SignupEmailForm,
     StudentCreateForm,
@@ -48,7 +49,6 @@ from .forms import (
     TeacherProfileForm,
     TeacherPublicSignupForm,
     TeacherRequestForm,
-    UserPhotoForm,
 )
 from .models import (
     ApprovalStatus,
@@ -386,37 +386,33 @@ class EmailConfirmView(View):
 class ProfileEditView(TeacherRequiredMixin, View):
     def get(self, request):
         return self.render_forms(
-            UserPhotoForm(instance=request.user),
+            PersonForm(instance=request.user),
             TeacherProfileForm(instance=self.teacher),
         )
 
     def post(self, request):
-        photo_form = UserPhotoForm(
+        person_form = PersonForm(
             request.POST, request.FILES, instance=request.user
         )
         profile_form = TeacherProfileForm(request.POST, instance=self.teacher)
         # Valida os dois para mostrar todos os erros de uma vez.
-        if not all([photo_form.is_valid(), profile_form.is_valid()]):
-            return self.render_forms(photo_form, profile_form)
+        if not all([person_form.is_valid(), profile_form.is_valid()]):
+            return self.render_forms(person_form, profile_form)
         with transaction.atomic():
-            photo_form.save()
+            person_form.save()
             profile_form.save()
         messages.success(request, 'Perfil salvo.')
         return redirect('profile_edit')
 
-    def render_forms(self, photo_form, profile_form):
+    def render_forms(self, person_form, profile_form):
         return render(
             self.request,
             'accounts/profile_edit.html',
             {
-                'photo_form': photo_form,
+                'person_form': person_form,
                 'accepts_students': self.teacher.accepts_students,
                 'profile_form': profile_form,
                 'teacher': self.teacher,
-                'domain_suffix': f'.{settings.SITE_DOMAIN}',
-                'page_url': build_tenant_url(
-                    self.request, self.teacher.subdomain
-                ),
             },
         )
 

@@ -1,14 +1,27 @@
 {% load django_bootstrap5 %}
-{# Exige input-mask.js e zip-lookup.js na tela. #}
-<div class="row gx-3">
-  <div class="col-lg-4">
-    {% bootstrap_field form.zip_code placeholder='76960-000' %}
+{# Exige input-mask.js e zip-lookup.js na tela. Com wide, usa a largura toda em menos linhas. #}
+{% if wide %}
+  <div class="row gx-3">
+    <div class="col-lg-3 col-xl-2">{% bootstrap_field form.zip_code placeholder='76960-000' %}</div>
+    <div class="col-lg-6 col-xl-5">{% bootstrap_field form.street %}</div>
+    <div class="col-lg-3 col-xl-2">{% bootstrap_field form.number %}</div>
+    <div class="col-lg-4 col-xl-3">{% bootstrap_field form.complement %}</div>
+    <div class="col-lg-4">{% bootstrap_field form.district %}</div>
+    <div class="col-lg-4 col-xl-5">{% bootstrap_field form.city %}</div>
+    <div class="col-lg-4 col-xl-3">{% bootstrap_field form.state %}</div>
+    <div class="col-12"><p class="small text-body-secondary mb-0" id="zip-note" role="status" hidden></p></div>
   </div>
-  <div class="col-lg-8 align-self-center"><p class="small text-body-secondary" id="zip-note" role="status" hidden></p></div>
-  <div class="col-lg-8">{% bootstrap_field form.street %}</div>
-  <div class="col-lg-4">{% bootstrap_field form.number %}</div>
-  <div class="col-lg-6">{% bootstrap_field form.complement %}</div>
-  <div class="col-lg-6">{% bootstrap_field form.district %}</div>
-  <div class="col-lg-7">{% bootstrap_field form.city %}</div>
-  <div class="col-lg-5">{% bootstrap_field form.state %}</div>
-</div>
+{% else %}
+  <div class="row gx-3">
+    <div class="col-lg-4">
+      {% bootstrap_field form.zip_code placeholder='76960-000' %}
+    </div>
+    <div class="col-lg-8 align-self-center"><p class="small text-body-secondary" id="zip-note" role="status" hidden></p></div>
+    <div class="col-lg-8">{% bootstrap_field form.street %}</div>
+    <div class="col-lg-4">{% bootstrap_field form.number %}</div>
+    <div class="col-lg-6">{% bootstrap_field form.complement %}</div>
+    <div class="col-lg-6">{% bootstrap_field form.district %}</div>
+    <div class="col-lg-7">{% bootstrap_field form.city %}</div>
+    <div class="col-lg-5">{% bootstrap_field form.state %}</div>
+  </div>
+{% endif %}

@@ -1,5 +1,5 @@
 {% extends 'base_app.html' %}
-{% load static %}
+{% load django_bootstrap5 static %}
 
 {% block title %}Editar perfil{% endblock %}
 
@@ -10,20 +10,26 @@
   {% endif %}
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    <div class="row g-3">
-      <div class="col-lg-4">
-        <div class="app-panel h-100">
-          {% include 'accounts/includes/photo_field.html' %}
+    <section class="app-panel mb-3">
+      <h2 class="h5 fw-bold mb-3">Seus dados</h2>
+      <div class="profile-data">
+        {% include 'accounts/includes/photo_field.html' with photo_form=person_form %}
+        <div class="row gx-3">
+          <div class="col-12">{% bootstrap_field person_form.name placeholder='' %}</div>
+          <div class="col-lg-6">{% bootstrap_field person_form.phone placeholder='' %}</div>
+          <div class="col-lg-6">
+            <p class="form-label">CREF</p>
+            <p class="mb-0">{{ teacher.cref_display }}</p>
+            <p class="small text-body-secondary">Só a administração altera.</p>
+          </div>
         </div>
       </div>
-      <div class="col-lg-8">
-        <div class="app-panel">
-          <h2 class="h5 fw-bold mb-1">Seu endereço</h2>
-          <p class="small text-body-secondary">Na sua página aparece só a cidade.</p>
-          {% include 'includes/address_fields.html' with form=profile_form %}
-        </div>
-      </div>
-    </div>
+    </section>
+    <section class="app-panel">
+      <h2 class="h5 fw-bold mb-1">Seu endereço</h2>
+      <p class="small text-body-secondary">Na sua página aparece só a cidade.</p>
+      {% include 'includes/address_fields.html' with form=profile_form wide=True %}
+    </section>
     <div class="form-actions">
       <button class="btn btn-primary" type="submit">Salvar perfil</button>
       <a class="btn btn-outline-danger" href="{% url 'dashboard' %}">Cancelar</a>

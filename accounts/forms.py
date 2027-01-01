@@ -310,11 +310,13 @@ class TeacherProfileForm(forms.ModelForm):
         fields = ADDRESS_FIELDS
 
 
-class AccountForm(UserPhotoForm):
-    """Perfil de quem não está na área de professor."""
-
+class PersonForm(UserPhotoForm):
     class Meta(UserPhotoForm.Meta):
         fields = ['name', 'phone', 'photo']
+
+
+class AccountForm(PersonForm):
+    """Perfil de quem não está na área de professor."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
