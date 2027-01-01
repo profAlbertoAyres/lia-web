@@ -5,9 +5,20 @@ from django.urls import reverse
 from django.utils.translation import gettext
 
 from core.dates import add_month
+from core.enums import Role
 from notifications.services import notify
 
 from .models import PlatformCharge
+
+
+def can_change_access(teacher):
+    """Só a conta que já entra. A da administração não é desativada aqui."""
+    user = teacher.user
+    return (
+        user.has_access
+        and not user.is_superuser
+        and not user.groups.filter(name=Role.PLATFORM_ADMIN).exists()
+    )
 
 
 @transaction.atomic

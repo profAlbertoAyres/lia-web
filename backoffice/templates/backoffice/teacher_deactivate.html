@@ -1,0 +1,19 @@
+{% extends 'backoffice/base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Desativar conta" %}{% endblock %}
+
+{% block backoffice_content %}
+  <div class="narrow-form app-panel">
+    <h1 class="h3 fw-bold mb-3">{% blocktranslate with name=teacher.user.name %}Desativar a conta de {{ name }}?{% endblocktranslate %}</h1>
+    <p>{% translate "A pessoa sai na hora e não consegue mais entrar, nem como aluno. A página dela deixa de abrir." %}</p>
+    <p>{% translate "Nada é apagado, e a conta pode ser reativada depois." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit">{% translate "Desativar conta" %}</button>
+        <a class="btn btn-outline-primary" href="{% url 'backoffice:teacher_detail' teacher.pk %}">{% translate "Cancelar" %}</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

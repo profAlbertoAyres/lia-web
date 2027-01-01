@@ -42,6 +42,16 @@ urlpatterns = [
         name='teacher_resend_link',
     ),
     path(
+        'teachers/<int:pk>/deactivate/',
+        views.TeacherDeactivateView.as_view(),
+        name='teacher_deactivate',
+    ),
+    path(
+        'teachers/<int:pk>/activate/',
+        views.TeacherActivateView.as_view(),
+        name='teacher_activate',
+    ),
+    path(
         'teachers/<int:pk>/subscription/',
         payment_views.SubscriptionUpdateView.as_view(),
         name='subscription',

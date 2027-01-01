@@ -7,7 +7,8 @@ from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
 from django.db.models import Count, Q
-from django.shortcuts import get_object_or_404, redirect
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -44,6 +45,7 @@ from workouts.views import ExerciseFilterMixin
 
 from .forms import TeacherCreateForm, TeacherUpdateForm
 from .models import Subscription
+from .services import can_change_access
 
 STUDENT_COUNT = Count(
     'student_links',
@@ -196,6 +198,7 @@ class TeacherDetailView(PermissionRequiredMixin, DetailView):
                 teacher=self.object
             ).first(),
             charges=self.object.platform_charges.order_by('-due_date'),
+            can_change_access=can_change_access(self.object),
             **kwargs,
         )
 
@@ -278,6 +281,50 @@ class TeacherResendLinkView(PermissionRequiredMixin, View):
         else:
             send_teacher_approved_email(teacher, request)
             messages.success(request, gettext('Link enviado novamente.'))
+        return redirect('backoffice:teacher_detail', pk=pk)
+
+
+class TeacherAccessMixin(PermissionRequiredMixin):
+    """Conta de professor que já entrou no sistema, menos a da administração."""
+
+    permission_required = 'accounts.change_teacherprofile'
+
+    def get_teacher(self, is_active):
+        teacher = get_object_or_404(
+            TeacherProfile.objects.select_related('user'),
+            pk=self.kwargs['pk'],
+            status=ApprovalStatus.APPROVED,
+            user__is_active=is_active,
+        )
+        if not can_change_access(teacher):
+            raise Http404
+        return teacher
+
+
+class TeacherDeactivateView(TeacherAccessMixin, View):
+    def get(self, request, pk):
+        return render(
+            request,
+            'backoffice/teacher_deactivate.html',
+            {'teacher': self.get_teacher(is_active=True)},
+        )
+
+    def post(self, request, pk):
+        user = self.get_teacher(is_active=True).user
+        user.is_active = False
+        user.save()
+        messages.success(request, gettext('Conta desativada.'))
+        return redirect('backoffice:teacher_detail', pk=pk)
+
+
+class TeacherActivateView(TeacherAccessMixin, View):
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        user = self.get_teacher(is_active=False).user
+        user.is_active = True
+        user.save()
+        messages.success(request, gettext('Conta reativada.'))
         return redirect('backoffice:teacher_detail', pk=pk)
 
 

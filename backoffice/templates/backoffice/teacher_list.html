@@ -33,7 +33,7 @@
               <td>
                 <div class="d-flex align-items-center gap-2">
                   {% include 'includes/avatar.html' with person=teacher.user %}
-                  <div class="text-break"><span class="d-block fw-semibold">{{ teacher.user.name }}</span><span class="d-block dash-muted">{{ teacher.user.email }}</span></div>
+                  <div class="text-break"><span class="d-block fw-semibold">{{ teacher.user.name }}{% if teacher.is_approved and not teacher.user.is_active %} <span class="badge text-bg-secondary">{% translate "Desativada" %}</span>{% endif %}</span><span class="d-block dash-muted">{{ teacher.user.email }}</span></div>
                 </div>
               </td>
               <td>{{ teacher.cref_display }}</td>
@@ -71,7 +71,7 @@
         <div class="list-group mb-3">
           {% for teacher in teachers %}
             <a class="list-group-item list-group-item-action d-sm-flex justify-content-between" href="{% url 'backoffice:teacher_detail' teacher.pk %}">
-              <span class="d-block fw-semibold">{{ teacher.user.name }}</span>
+              <span class="d-block fw-semibold">{{ teacher.user.name }}{% if teacher.is_approved and not teacher.user.is_active %} <span class="badge text-bg-secondary">{% translate "Desativada" %}</span>{% endif %}</span>
               <span class="d-block text-body-secondary">{% blocktranslate with cref=teacher.cref_display %}CREF {{ cref }}{% endblocktranslate %}</span>
             </a>
           {% endfor %}
