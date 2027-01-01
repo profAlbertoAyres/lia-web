@@ -26,13 +26,25 @@ class AuthorizationMixin(forms.Form):
 class PhotoForm(AuthorizationMixin, UserPhotoForm):
     class Meta:
         model = Photo
-        fields = ['photo']
+        fields = ['photo', 'title', 'text']
+        widgets = {'text': forms.Textarea(attrs={'rows': 3})}
 
 
 class VideoForm(AuthorizationMixin, forms.ModelForm):
     class Meta:
         model = Video
-        fields = ['title', 'url']
+        fields = ['title', 'text', 'url']
+        widgets = {'text': forms.Textarea(attrs={'rows': 3})}
+
+
+class PhotoCaptionForm(forms.ModelForm):
+    class Meta(PhotoForm.Meta):
+        fields = ['title', 'text']
+
+
+class VideoCaptionForm(forms.ModelForm):
+    class Meta(VideoForm.Meta):
+        fields = ['title', 'text']
 
 
 class PlanForm(LocalizedAmountMixin, forms.ModelForm):

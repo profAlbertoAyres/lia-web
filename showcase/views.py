@@ -1,8 +1,10 @@
 from django.contrib import messages
+from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import (
     CreateView,
@@ -19,8 +21,10 @@ from .colors import MIN_CONTRAST, PALETTES, TEXT_PAIRS
 from .forms import (
     ContactForm,
     PageThemeForm,
+    PhotoCaptionForm,
     PhotoForm,
     PlanForm,
+    VideoCaptionForm,
     VideoForm,
     WhatsappForm,
 )
@@ -34,17 +38,22 @@ from .services import (
 )
 
 
-class MediaView(TeacherRequiredMixin, TemplateView):
-    template_name = 'showcase/media.html'
+class PhotoListView(TeacherRequiredMixin, ListView):
+    template_name = 'showcase/photo_list.html'
+    context_object_name = 'photos'
+    extra_context = {'max_photos': Photo.MAX_PER_TEACHER}
 
-    def get_context_data(self, **kwargs):
-        return super().get_context_data(
-            photos=self.teacher.page_photos.all(),
-            videos=self.teacher.page_videos.all(),
-            max_photos=Photo.MAX_PER_TEACHER,
-            max_videos=Video.MAX_PER_TEACHER,
-            **kwargs,
-        )
+    def get_queryset(self):
+        return self.teacher.page_photos.all()
+
+
+class VideoListView(TeacherRequiredMixin, ListView):
+    template_name = 'showcase/video_list.html'
+    context_object_name = 'videos'
+    extra_context = {'max_videos': Video.MAX_PER_TEACHER}
+
+    def get_queryset(self):
+        return self.teacher.page_videos.all()
 
 
 class LimitedCreateView(TeacherRequiredMixin, CreateView):
@@ -72,7 +81,7 @@ class LimitedCreateView(TeacherRequiredMixin, CreateView):
 class PhotoCreateView(LimitedCreateView):
     form_class = PhotoForm
     template_name = 'showcase/photo_form.html'
-    success_url = reverse_lazy('my_page_media')
+    success_url = reverse_lazy('my_page_photos')
 
     def form_valid(self, form):
         form.instance.teacher = self.teacher
@@ -84,20 +93,45 @@ class PhotoCreateView(LimitedCreateView):
 class VideoCreateView(LimitedCreateView):
     form_class = VideoForm
     template_name = 'showcase/video_form.html'
-    success_url = reverse_lazy('my_page_media')
+    success_url = reverse_lazy('my_page_videos')
 
 
-class MediaDeleteView(TeacherRequiredMixin, View):
+class PhotoUpdateView(SuccessMessageMixin, TeacherRequiredMixin, UpdateView):
+    form_class = PhotoCaptionForm
+    template_name = 'showcase/photo_caption.html'
+    success_url = reverse_lazy('my_page_photos')
+    success_message = _('Página atualizada.')
+
+    def get_queryset(self):
+        return self.teacher.page_photos.all()
+
+
+class VideoUpdateView(SuccessMessageMixin, TeacherRequiredMixin, UpdateView):
+    form_class = VideoCaptionForm
+    template_name = 'showcase/video_caption.html'
+    success_url = reverse_lazy('my_page_videos')
+    success_message = _('Página atualizada.')
+
+    def get_queryset(self):
+        return self.teacher.page_videos.all()
+
+
+class PhotoDeleteView(TeacherRequiredMixin, View):
     http_method_names = ['post']
 
-    def post(self, request, kind, pk):
-        if kind == 'photo':
-            delete_photo(get_object_or_404(self.teacher.page_photos, pk=pk))
-            messages.success(request, gettext('Foto removida.'))
-        else:
-            get_object_or_404(self.teacher.page_videos, pk=pk).delete()
-            messages.success(request, gettext('Vídeo removido.'))
-        return redirect('my_page_media')
+    def post(self, request, pk):
+        delete_photo(get_object_or_404(self.teacher.page_photos, pk=pk))
+        messages.success(request, gettext('Foto removida.'))
+        return redirect('my_page_photos')
+
+
+class VideoDeleteView(TeacherRequiredMixin, View):
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        get_object_or_404(self.teacher.page_videos, pk=pk).delete()
+        messages.success(request, gettext('Vídeo removido.'))
+        return redirect('my_page_videos')
 
 
 class PlanListView(TeacherRequiredMixin, ListView):

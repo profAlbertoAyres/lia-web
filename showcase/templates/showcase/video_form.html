@@ -18,10 +18,11 @@
       {% bootstrap_form_errors form type='non_fields' %}
       {% bootstrap_field form.url placeholder=_('https://youtu.be/…') %}
       {% bootstrap_field form.title placeholder='' %}
+      {% bootstrap_field form.text placeholder='' %}
       {% bootstrap_field form.authorization %}
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% translate "Adicionar vídeo" %}</button>
-        <a class="btn btn-outline-danger" href="{% url 'my_page_media' %}">{% translate "Cancelar" %}</a>
+        <a class="btn btn-outline-danger" href="{% url 'my_page_videos' %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

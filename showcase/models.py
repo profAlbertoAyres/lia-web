@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 """Divulgação do professor: fotos, vídeos, planos e mensagens recebidas."""
 
 from django.core.validators import RegexValidator
@@ -78,7 +80,21 @@ class PageTheme(models.Model):
         return get_luminance(self.background) < 0.18
 
 
-class Photo(models.Model):
+class CaptionModel(models.Model):
+    """Título e texto que acompanham a foto ou o vídeo."""
+
+    title = models.CharField(
+        _('título'), max_length=80, blank=True, help_text=_('Opcional.')
+    )
+    text = models.CharField(
+        _('texto'), max_length=200, blank=True, help_text=_('Opcional.')
+    )
+
+    class Meta:
+        abstract = True
+
+
+class Photo(CaptionModel):
     MAX_PER_TEACHER = 8
 
     teacher = models.ForeignKey(
@@ -97,7 +113,7 @@ class Photo(models.Model):
         ordering = ['pk']
 
 
-class Video(models.Model):
+class Video(CaptionModel):
     MAX_PER_TEACHER = 3
 
     teacher = models.ForeignKey(
@@ -106,7 +122,6 @@ class Video(models.Model):
         related_name='page_videos',
         verbose_name=_('professor'),
     )
-    title = models.CharField(_('título'), max_length=80)
     url = models.URLField(
         _('link do YouTube'), validators=[validate_youtube_video]
     )
@@ -118,12 +133,17 @@ class Video(models.Model):
         ordering = ['pk']
 
     def __str__(self):
-        return self.title
+        return self.title or self.url
 
     @property
     def embed_url(self):
         video_id = get_youtube_id(self.url)
         return f'https://www.youtube-nocookie.com/embed/{video_id}'
+
+    @property
+    def is_vertical(self):
+        """Os Shorts são gravados em pé."""
+        return urlsplit(self.url).path.startswith('/shorts/')
 
 
 class Plan(models.Model):

@@ -69,11 +69,18 @@ class MyPageView(TeacherRequiredMixin, TemplateView):
                 teacher.work_steps.exists(),
             ),
             (
-                gettext('Fotos e vídeos'),
+                gettext('Fotos'),
                 'images',
-                'my_page_media',
-                gettext('Até 8 fotos e 3 vídeos do YouTube.'),
-                teacher.page_photos.exists() or teacher.page_videos.exists(),
+                'my_page_photos',
+                gettext('Até 8 fotos, com título e texto opcionais.'),
+                teacher.page_photos.exists(),
+            ),
+            (
+                gettext('Vídeos'),
+                'play-btn',
+                'my_page_videos',
+                gettext('Até 3 vídeos do YouTube.'),
+                teacher.page_videos.exists(),
             ),
             (
                 gettext('Onde atendo'),

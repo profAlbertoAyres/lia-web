@@ -3,21 +3,41 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('my-page/media/', views.MediaView.as_view(), name='my_page_media'),
     path(
-        'my-page/media/photo/new/',
+        'my-page/photos/', views.PhotoListView.as_view(), name='my_page_photos'
+    ),
+    path(
+        'my-page/photos/new/',
         views.PhotoCreateView.as_view(),
         name='page_photo_create',
     ),
     path(
-        'my-page/media/video/new/',
+        'my-page/photos/<int:pk>/',
+        views.PhotoUpdateView.as_view(),
+        name='page_photo_update',
+    ),
+    path(
+        'my-page/photos/<int:pk>/delete/',
+        views.PhotoDeleteView.as_view(),
+        name='page_photo_delete',
+    ),
+    path(
+        'my-page/videos/', views.VideoListView.as_view(), name='my_page_videos'
+    ),
+    path(
+        'my-page/videos/new/',
         views.VideoCreateView.as_view(),
         name='page_video_create',
     ),
     path(
-        'my-page/media/<str:kind>/<int:pk>/delete/',
-        views.MediaDeleteView.as_view(),
-        name='page_media_delete',
+        'my-page/videos/<int:pk>/',
+        views.VideoUpdateView.as_view(),
+        name='page_video_update',
+    ),
+    path(
+        'my-page/videos/<int:pk>/delete/',
+        views.VideoDeleteView.as_view(),
+        name='page_video_delete',
     ),
     path('my-page/plans/', views.PlanListView.as_view(), name='my_page_plans'),
     path(

@@ -1,0 +1,19 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 i18n %}
+
+{% block title %}{% translate "Editar vídeo" %}{% endblock %}
+
+{% block content %}
+  <div class="app-panel page-form">
+    <h1 class="h3 fw-bold mb-3">{% translate "Editar vídeo" %}</h1>
+    <p class="text-break"><a href="{{ object.url }}" target="_blank" rel="noopener">{{ object.url }}</a></p>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form form placeholder='' %}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{% translate "Salvar" %}</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page_videos' %}">{% translate "Cancelar" %}</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

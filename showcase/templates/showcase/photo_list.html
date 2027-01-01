@@ -1,0 +1,29 @@
+{% extends 'base_app.html' %}
+{% load i18n static %}
+
+{% block title %}{% translate "Fotos" %}{% endblock %}
+
+{% block content %}
+  <div class="list-head mb-3">
+    <h1 class="h3 fw-bold mb-0">{% blocktranslate with photos=photos|length %}Fotos ({{ photos }} de {{ max_photos }}){% endblocktranslate %}</h1>
+    {% if photos|length < max_photos %}<a class="btn btn-primary" href="{% url 'page_photo_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{% translate "Adicionar foto" %}</a>{% endif %}
+  </div>
+  <a class="app-link" href="{% url 'my_page' %}">{% translate "Voltar para Minha página" %}</a>
+  <div class="row g-3">
+    {% for item in photos %}
+      <div class="col-sm-6 col-lg-4 col-xxl-3">
+        <div class="app-panel h-100 d-flex flex-column gap-3 text-break">
+          <img class="photo-thumb" src="{{ item.photo.url }}" alt="{% blocktranslate with counter=forloop.counter %}Foto {{ counter }}{% endblocktranslate %}" loading="lazy">
+          <div class="flex-grow-1">
+            <p class="fw-semibold mb-1">{{ item.title|default:_('Sem título') }}</p>
+            {% if item.text %}<p class="mb-0">{{ item.text }}</p>{% endif %}
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" href="{% url 'page_photo_update' item.pk %}" aria-label="{% blocktranslate with counter=forloop.counter %}Editar foto {{ counter }}{% endblocktranslate %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% translate "Editar" %}</a>
+            <form method="post" action="{% url 'page_photo_delete' item.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" aria-label="{% blocktranslate with counter=forloop.counter %}Remover foto {{ counter }}{% endblocktranslate %}"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% translate "Remover" %}</button></form>
+          </div>
+        </div>
+      </div>
+    {% empty %}<div class="col-12"><div class="app-panel"><p class="mb-0">{% translate "Nenhuma foto adicionada." %}</p></div></div>{% endfor %}
+  </div>
+{% endblock %}
