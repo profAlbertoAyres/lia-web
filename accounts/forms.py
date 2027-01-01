@@ -160,3 +160,11 @@ class TeacherProfileForm(forms.ModelForm):
         self.fields['modalities'].queryset = Modality.objects.filter(
             Q(is_active=True) | Q(teachers=self.instance)
         ).distinct()
+
+
+class RejectionForm(forms.Form):
+    reason = forms.CharField(
+        label='Motivo da recusa',
+        help_text='O motivo será enviado por e-mail à pessoa.',
+        widget=forms.Textarea(attrs={'rows': 4}),
+    )

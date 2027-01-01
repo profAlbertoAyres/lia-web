@@ -1,13 +1,16 @@
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordResetConfirmView
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import (
     CreateView,
     DetailView,
+    FormView,
     ListView,
     TemplateView,
     View,
@@ -17,8 +20,10 @@ from core.enums import Role
 from core.mixins import TeacherRequiredMixin
 from core.navigation import build_navigation, get_current_area
 from core.subdomains import build_site_url, build_tenant_url
+from core.text import fold_text
 
 from .forms import (
+    RejectionForm,
     StudentSignupForm,
     TeacherProfileForm,
     TeacherRequestForm,
@@ -26,7 +31,12 @@ from .forms import (
     UserPhotoForm,
 )
 from .models import LinkStatus, TeacherProfile, TeacherStudent
-from .services import suggest_subdomain
+from .services import (
+    approve_student,
+    reject_student,
+    send_student_approved_email,
+    suggest_subdomain,
+)
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):
@@ -43,10 +53,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 TeacherStudent.objects.for_teacher(
                     self.request.user.teacher_profile
                 )
-                .filter(
-                    status=LinkStatus.PENDING,
-                    requested_by=TeacherStudent.RequestedBy.STUDENT,
-                )
+                .pending_requests()
                 .select_related('student__user', 'modality')
                 .order_by('pk')
             )
@@ -98,8 +105,13 @@ class PasswordCreateView(PasswordResetConfirmView):
     """Primeira senha, criada pelo link enviado na aprovação."""
 
     template_name = 'accounts/password_create.html'
-    success_url = reverse_lazy('profile_edit')
     post_reset_login = True
+
+    def get_success_url(self):
+        # A tela de perfil do aluno ainda não existe.
+        if get_current_area(self.request) == Role.TEACHER:
+            return reverse('profile_edit')
+        return reverse('dashboard')
 
 
 class ProfileEditView(TeacherRequiredMixin, View):
@@ -135,6 +147,127 @@ class ProfileEditView(TeacherRequiredMixin, View):
                 ),
             },
         )
+
+
+class StudentLinkMixin(TeacherRequiredMixin):
+    """Limita os vínculos ao professor logado."""
+
+    def get_links(self):
+        return TeacherStudent.objects.for_teacher(self.teacher).select_related(
+            'teacher__user', 'student__user', 'modality'
+        )
+
+    def get_link(self, **filters):
+        return get_object_or_404(
+            self.get_links(), pk=self.kwargs['pk'], **filters
+        )
+
+
+class StudentListView(StudentLinkMixin, ListView):
+    """Pedidos no topo e, abaixo, os alunos ativos."""
+
+    template_name = 'accounts/student_list.html'
+    context_object_name = 'links'
+    paginate_by = 20
+
+    def get_queryset(self):
+        self.query = self.request.GET.get('q', '').strip()
+        links = self.get_links().filter(status=LinkStatus.APPROVED)
+        # O SQLite não ordena nem busca bem nomes com acento. Como a lista é
+        # só dos alunos de um professor, isso é feito aqui.
+        term = fold_text(self.query)
+        return sorted(
+            (link for link in links if term in fold_text(str(link.student))),
+            key=lambda link: (fold_text(str(link.student)), link.pk),
+        )
+
+    def get_context_data(self, **kwargs):
+        links = self.get_links()
+        return super().get_context_data(
+            query=self.query,
+            search_extra=urlencode({'q': self.query}),
+            requests=links.pending_requests().order_by('pk'),
+            rejected_count=links.rejected_requests().count(),
+            **kwargs,
+        )
+
+
+class StudentRejectedListView(StudentLinkMixin, ListView):
+    template_name = 'accounts/student_rejected_list.html'
+    context_object_name = 'links'
+    paginate_by = 20
+
+    def get_queryset(self):
+        return self.get_links().rejected_requests().order_by('-pk')
+
+
+class StudentDetailView(StudentLinkMixin, DetailView):
+    template_name = 'accounts/student_detail.html'
+    context_object_name = 'link'
+
+    def get_object(self):
+        return self.get_link()
+
+
+class StudentApproveView(StudentLinkMixin, View):
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        link = self.get_link()
+        if link.can_be_approved:
+            approve_student(link, request)
+            messages.success(
+                request, f'{link.student} aprovado. O e-mail foi enviado.'
+            )
+        else:
+            messages.info(request, 'Este pedido já foi respondido.')
+        return redirect('students')
+
+
+class StudentRejectView(StudentLinkMixin, FormView):
+    form_class = RejectionForm
+    template_name = 'accounts/student_reject.html'
+    success_url = reverse_lazy('students')
+
+    def get_form_kwargs(self):
+        # Vários formulários podem ficar abertos na lista ao mesmo tempo.
+        return {
+            **super().get_form_kwargs(),
+            'auto_id': f'id_{self.kwargs["pk"]}_%s',
+        }
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            link=get_object_or_404(
+                self.get_links().pending_requests(), pk=self.kwargs['pk']
+            ),
+            **kwargs,
+        )
+
+    def form_valid(self, form):
+        link = self.get_link()
+        if link.status == LinkStatus.PENDING and link.can_be_approved:
+            reject_student(link, form.cleaned_data['reason'])
+            messages.success(
+                self.request,
+                f'Pedido de {link.student} recusado. O e-mail foi enviado.',
+            )
+        else:
+            messages.info(self.request, 'Este pedido já foi respondido.')
+        return super().form_valid(form)
+
+
+class StudentResendLinkView(StudentLinkMixin, View):
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        link = self.get_link(status=LinkStatus.APPROVED)
+        if link.student.user.has_usable_password():
+            messages.info(request, 'Este aluno já criou a senha.')
+        else:
+            send_student_approved_email(link, request)
+            messages.success(request, 'Link enviado novamente.')
+        return redirect('student_detail', pk=pk)
 
 
 class TeacherChoiceView(ListView):

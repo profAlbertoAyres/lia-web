@@ -1,0 +1,53 @@
+{% extends 'base_app.html' %}
+
+{% block title %}{{ link.student }}{% endblock %}
+
+{% block content %}
+  <a class="app-link" href="{% url 'students' %}">Voltar para alunos</a>
+  <div class="app-panel mb-3">
+    <div class="d-flex align-items-center gap-3">
+      {% if link.status != 'ended' %}{% include 'accounts/includes/student_avatar.html' with size='app-avatar-lg' %}{% endif %}
+      <div class="text-break">
+        <h1 class="h3 fw-bold mb-1">{{ link.student }}</h1>
+        <p class="mb-0">{{ link.get_status_display }}</p>
+      </div>
+    </div>
+    {# Encerrado o vínculo, o professor vê só o nome e as cobranças. #}
+    {% if link.status != 'ended' %}
+      {% with student=link.student %}
+        <dl class="row mt-4 mb-0">
+          {% if link.status == 'rejected' and link.rejection_reason %}
+            <dt class="col-sm-3">Motivo da recusa</dt>
+            <dd class="col-sm-9 text-break">{{ link.rejection_reason|linebreaksbr }}</dd>
+          {% endif %}
+          <dt class="col-sm-3">Modalidade</dt>
+          <dd class="col-sm-9">{{ link.modality }}</dd>
+          <dt class="col-sm-3">Idade</dt>
+          <dd class="col-sm-9">{{ student.age }} ano{{ student.age|pluralize }}</dd>
+          <dt class="col-sm-3">Telefone</dt>
+          <dd class="col-sm-9">{{ student.user.phone }}</dd>
+          <dt class="col-sm-3">E-mail</dt>
+          <dd class="col-sm-9 text-break">{{ student.user.email }}</dd>
+          {% if link.status == 'approved' %}
+            <dt class="col-sm-3">Senha</dt>
+            <dd class="col-sm-9">{% if student.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd>
+          {% endif %}
+        </dl>
+      {% endwith %}
+    {% endif %}
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if link.can_be_approved %}
+      <form method="post" action="{% url 'student_approve' link.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit">Aprovar aluno</button>
+      </form>
+      {% if link.status == 'pending' %}<a class="btn btn-outline-danger" href="{% url 'student_reject' link.pk %}">Recusar</a>{% endif %}
+    {% elif link.status == 'approved' and not link.student.user.has_usable_password %}
+      <form method="post" action="{% url 'student_resend_link' link.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit">Reenviar link de senha</button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}

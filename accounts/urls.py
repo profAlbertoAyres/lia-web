@@ -20,6 +20,32 @@ urlpatterns = [
         views.TeacherRequestView.as_view(),
         name='teacher_request',
     ),
+    path('students/', views.StudentListView.as_view(), name='students'),
+    path(
+        'students/rejected/',
+        views.StudentRejectedListView.as_view(),
+        name='student_rejected_list',
+    ),
+    path(
+        'students/<int:pk>/',
+        views.StudentDetailView.as_view(),
+        name='student_detail',
+    ),
+    path(
+        'students/<int:pk>/approve/',
+        views.StudentApproveView.as_view(),
+        name='student_approve',
+    ),
+    path(
+        'students/<int:pk>/reject/',
+        views.StudentRejectView.as_view(),
+        name='student_reject',
+    ),
+    path(
+        'students/<int:pk>/resend-link/',
+        views.StudentResendLinkView.as_view(),
+        name='student_resend_link',
+    ),
     path(
         'students/choose-teacher/',
         views.TeacherChoiceView.as_view(),

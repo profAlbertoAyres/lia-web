@@ -14,7 +14,7 @@ from django.views.generic import (
     View,
 )
 
-from accounts.forms import SubdomainForm
+from accounts.forms import RejectionForm, SubdomainForm
 from accounts.models import ApprovalStatus, LinkStatus, Modality, TeacherProfile
 from accounts.services import (
     approve_teacher,
@@ -22,8 +22,6 @@ from accounts.services import (
     send_teacher_approved_email,
 )
 from core.subdomains import build_tenant_url
-
-from .forms import RejectionForm
 
 
 class TeacherListView(PermissionRequiredMixin, ListView):

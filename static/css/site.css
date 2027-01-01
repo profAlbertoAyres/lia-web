@@ -482,6 +482,43 @@
   overflow-wrap: anywhere;
 }
 
+.app-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  background-color: #efe7f2;
+  border-radius: 50%;
+  color: var(--lia-primary);
+  font-size: 1.5rem;
+  object-fit: cover;
+}
+
+.app-avatar-lg {
+  width: 5.5rem;
+  height: 5.5rem;
+  font-size: 2.75rem;
+}
+
+.app-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+}
+
+/* Aviso de falha do htmx, acima da barra de baixo. */
+.app-error {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(var(--app-tabbar-height) + 1rem);
+  left: 1rem;
+  z-index: 1035;
+  max-width: 30rem;
+  margin: 0 auto;
+}
+
 .app-shortcut {
   display: flex;
   align-items: center;
@@ -498,6 +535,16 @@
 
 .app-shortcut:hover {
   box-shadow: inset 0 0 0 2px var(--lia-primary);
+}
+
+.app-main :is(.btn, .form-control, .input-group-text) {
+  min-height: 3rem;
+}
+
+.app-main .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .app-main .list-group {

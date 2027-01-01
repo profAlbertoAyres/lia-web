@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 from core.querysets import TenantQuerySet
 from core.subdomains import (
@@ -165,6 +166,12 @@ class StudentProfile(models.Model):
     def __str__(self):
         return self.user.name
 
+    @property
+    def age(self):
+        today, birth = timezone.localdate(), self.birth_date
+        had_birthday = (today.month, today.day) >= (birth.month, birth.day)
+        return today.year - birth.year - (not had_birthday)
+
 
 class LinkStatus(models.TextChoices):
     PENDING = 'pending', 'Pendente'
@@ -176,6 +183,19 @@ class LinkStatus(models.TextChoices):
 class TeacherStudentQuerySet(TenantQuerySet):
     teacher_lookup = 'teacher'
     student_lookup = 'student'
+
+    def pending_requests(self):
+        """Pedidos de alunos que esperam a resposta do professor."""
+        return self.filter(
+            status=LinkStatus.PENDING,
+            requested_by=TeacherStudent.RequestedBy.STUDENT,
+        )
+
+    def rejected_requests(self):
+        return self.filter(
+            status=LinkStatus.REJECTED,
+            requested_by=TeacherStudent.RequestedBy.STUDENT,
+        )
 
 
 class TeacherStudent(models.Model):
@@ -241,3 +261,10 @@ class TeacherStudent(models.Model):
 
     def __str__(self):
         return f'{self.teacher} / {self.student}'
+
+    @property
+    def can_be_approved(self):
+        """Pedido do aluno pendente, ou recusado antes pelo professor."""
+        return self.requested_by == self.RequestedBy.STUDENT and (
+            self.status in (LinkStatus.PENDING, LinkStatus.REJECTED)
+        )
