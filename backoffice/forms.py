@@ -49,6 +49,10 @@ class TeacherUpdateForm(forms.ModelForm):
         # Depois da senha criada, só o próprio professor troca o e-mail.
         if user.has_usable_password():
             del self.fields['email']
+        elif self.instance.is_awaiting_email:
+            self.fields['email'].help_text = (
+                'Ao corrigir, o link de confirmação vai para o novo e-mail.'
+            )
         elif not self.instance.is_approved:
             self.fields['email'].help_text = ''
 

@@ -22,9 +22,12 @@ from accounts.forms import RejectionForm, SubdomainForm
 from accounts.models import ApprovalStatus, LinkStatus, Modality, TeacherProfile
 from accounts.services import (
     approve_teacher,
+    delete_unconfirmed_signups,
     reject_teacher,
+    send_email_confirmation,
     send_teacher_approved_email,
 )
+from accounts.views import SignupCleanupMixin
 from core.text import fold_text, matches
 from core.subdomains import build_tenant_url
 from workouts.forms import ExerciseForm
@@ -47,8 +50,12 @@ class TeacherListView(PermissionRequiredMixin, ListView):
     paginate_by = 20
 
     def get_queryset(self):
+        delete_unconfirmed_signups()
         self.status = self.request.GET.get('status')
-        if self.status not in ApprovalStatus.values:
+        if self.status not in [
+            *ApprovalStatus.values,
+            TeacherProfile.AWAITING_EMAIL,
+        ]:
             self.status = ApprovalStatus.PENDING
         self.query = self.request.GET.get('q', '').strip()
         teachers = [
@@ -58,9 +65,9 @@ class TeacherListView(PermissionRequiredMixin, ListView):
             ).annotate(student_count=STUDENT_COUNT)
             if self.is_match(teacher)
         ]
-        self.counts = Counter(teacher.status for teacher in teachers)
+        self.counts = Counter(teacher.stage for teacher in teachers)
         return sorted(
-            (t for t in teachers if t.status == self.status),
+            (t for t in teachers if t.stage == self.status),
             key=lambda t: (fold_text(t.user.name), t.pk),
         )
 
@@ -86,6 +93,7 @@ class TeacherListView(PermissionRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         labels = [
             (ApprovalStatus.PENDING, 'Pendentes'),
+            (TeacherProfile.AWAITING_EMAIL, 'Aguardando e-mail'),
             (ApprovalStatus.APPROVED, 'Aprovados'),
             (ApprovalStatus.REJECTED, 'Recusados'),
         ]
@@ -107,7 +115,9 @@ class TeacherListView(PermissionRequiredMixin, ListView):
         )
 
 
-class TeacherCreateView(PermissionRequiredMixin, CreateView):
+class TeacherCreateView(
+    PermissionRequiredMixin, SignupCleanupMixin, CreateView
+):
     """Cadastrado pela administração, o professor já sai aprovado."""
 
     permission_required = 'accounts.change_teacherprofile'
@@ -139,9 +149,16 @@ class TeacherUpdateView(
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        if 'email' in form.changed_data and self.object.is_approved:
+        if 'email' not in form.changed_data:
+            return response
+        if self.object.is_approved:
             send_teacher_approved_email(self.object, self.request)
             messages.info(self.request, 'Link de senha enviado ao novo e-mail.')
+        elif self.object.is_awaiting_email:
+            send_email_confirmation(self.object, self.request)
+            messages.info(
+                self.request, 'Link de confirmação enviado ao novo e-mail.'
+            )
         return response
 
     def get_success_url(self):
@@ -190,7 +207,8 @@ class TeacherApproveView(PermissionRequiredMixin, View):
 
     def post(self, request, pk):
         teacher = get_object_or_404(
-            TeacherProfile.objects.exclude(status=ApprovalStatus.APPROVED),
+            TeacherProfile.objects.awaiting_approval()
+            | TeacherProfile.objects.filter(status=ApprovalStatus.REJECTED),
             pk=pk,
         )
         approve_teacher(teacher, request)
@@ -205,7 +223,7 @@ class TeacherRejectView(PermissionRequiredMixin, FormView):
 
     def get_teacher(self):
         return get_object_or_404(
-            TeacherProfile, pk=self.kwargs['pk'], status=ApprovalStatus.PENDING
+            TeacherProfile.objects.awaiting_approval(), pk=self.kwargs['pk']
         )
 
     def get_context_data(self, **kwargs):
@@ -228,9 +246,14 @@ class TeacherResendLinkView(PermissionRequiredMixin, View):
 
     def post(self, request, pk):
         teacher = get_object_or_404(
-            TeacherProfile, pk=pk, status=ApprovalStatus.APPROVED
+            TeacherProfile.objects.awaiting_email()
+            | TeacherProfile.objects.filter(status=ApprovalStatus.APPROVED),
+            pk=pk,
         )
-        if teacher.user.has_usable_password():
+        if teacher.is_awaiting_email:
+            send_email_confirmation(teacher, request)
+            messages.success(request, 'Link de confirmação enviado novamente.')
+        elif teacher.user.has_usable_password():
             messages.info(request, 'Este professor já criou a senha.')
         else:
             send_teacher_approved_email(teacher, request)

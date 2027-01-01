@@ -27,9 +27,9 @@ def build_summary():
                 ending='as',
             ),
         ],
-        'pending_teachers': TeacherProfile.objects.filter(
-            status=ApprovalStatus.PENDING
-        ).select_related('user').order_by('pk')[:5],
+        'pending_teachers': TeacherProfile.objects.awaiting_approval()
+        .select_related('user')
+        .order_by('pk')[:5],
         'muscle_groups': _exercises_by_muscle_group(),
     }
 
@@ -40,6 +40,10 @@ def _teacher_card():
             status.value: Count('pk', filter=Q(status=status))
             for status in ApprovalStatus
         }
+    )
+    # Quem não confirmou o e-mail ainda não pode ser aprovado.
+    counts[ApprovalStatus.PENDING] = (
+        TeacherProfile.objects.awaiting_approval().count()
     )
     url = reverse('backoffice:teacher_list')
     figures = [

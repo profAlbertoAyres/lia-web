@@ -42,6 +42,7 @@
               {% if status == 'approved' %}<td class="text-end">{{ teacher.student_count }}</td>{% endif %}
               <td class="text-end text-nowrap">
                 <a class="btn btn-icon" href="{% url 'backoffice:teacher_detail' teacher.pk %}" aria-label="Ver {{ teacher.user.name }}" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                {% if perms.accounts.change_teacherprofile and teacher.is_awaiting_email %}<form class="d-inline" method="post" action="{% url 'backoffice:teacher_resend_link' teacher.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" aria-label="Reenviar link para {{ teacher.user.name }}" title="Reenviar link"><i class="bi bi-envelope-arrow-up" aria-hidden="true"></i></button></form>{% endif %}
                 {% if perms.accounts.change_teacherprofile %}<a class="btn btn-icon" href="{% url 'backoffice:teacher_update' teacher.pk %}" aria-label="Editar {{ teacher.user.name }}" title="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></a>{% endif %}
               </td>
             </tr>
@@ -53,7 +54,9 @@
           {% url 'backoffice:teacher_list' as list_url %}
           {% include 'includes/list_no_results.html' with clear_url=list_url|add:'?status='|add:status %}
         {% elif status == 'pending' %}
-          {% include 'includes/empty_state.html' with icon='check2-circle' title='Nenhum cadastro para analisar' text='Quando um professor se cadastrar pelo site, o pedido aparece aqui.' %}
+          {% include 'includes/empty_state.html' with icon='check2-circle' title='Nenhum cadastro para analisar' text='Quando um professor se cadastrar pelo site e confirmar o e-mail, o pedido aparece aqui.' %}
+        {% elif status == 'awaiting_email' %}
+          {% include 'includes/empty_state.html' with icon='envelope-check' title='Nenhum cadastro aguardando e-mail' text='Quem se cadastra pelo site fica aqui até confirmar o e-mail. Sem confirmação em 7 dias, o cadastro é apagado.' %}
         {% elif status == 'approved' %}
           {% include 'includes/empty_state.html' with icon='person-badge' title='Nenhum professor aprovado ainda' text='Aprove um cadastro pendente ou cadastre o primeiro professor.' url=create_url label='Cadastrar professor' %}
         {% else %}
