@@ -160,6 +160,12 @@ class TeacherSignupView(SignupCleanupMixin, CreateView):
             return redirect('teacher_request')
         return super().dispatch(request, *args, **kwargs)
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        # O bootstrap_field não aplica o exemplo em campo de telefone.
+        form.fields['phone'].widget.attrs['placeholder'] = '(11) 98765-4321'
+        return form
+
     def form_valid(self, form):
         response = super().form_valid(form)
         send_email_confirmation(self.object.teacher_profile, self.request)

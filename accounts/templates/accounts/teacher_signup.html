@@ -5,18 +5,33 @@
 {% block heading %}Cadastro de professor{% endblock %}
 
 {% block content %}
-  <p>Depois da aprovação, você receberá por e-mail o link para criar sua senha.</p>
-  <form method="post">
+  <p>Envie seus dados. Depois, são três passos:</p>
+  <ol class="signup-steps">
+    <li>Confirme seu <span class="text-nowrap">e-mail</span></li>
+    <li>Aguarde a aprovação</li>
+    <li>Crie sua senha</li>
+  </ol>
+  <form class="signup-form" method="post">
     {% csrf_token %}
-    {% bootstrap_field form.name %}
-    {% bootstrap_field form.email %}
-    {% bootstrap_field form.phone %}
-    {% bootstrap_field form.cref %}
-    {% bootstrap_field form.subdomain addon_after=domain_suffix %}
+    {% bootstrap_form_errors form type='non_fields' %}
+    <fieldset>
+      <legend><i class="bi bi-person" aria-hidden="true"></i>Seus dados</legend>
+      {% bootstrap_field form.name %}
+      {% bootstrap_field form.email placeholder='nome@exemplo.com' %}
+    </fieldset>
+    <fieldset>
+      <legend><i class="bi bi-patch-check" aria-hidden="true"></i>Registro e página</legend>
+      <div class="row gx-3">
+        <div class="col-lg-6">{% bootstrap_field form.phone %}</div>
+        <div class="col-lg-6">{% bootstrap_field form.cref placeholder='012345-G/SP' %}</div>
+      </div>
+      {% bootstrap_field form.subdomain addon_after=domain_suffix placeholder='anasilva' %}
+      <p class="small text-body-secondary text-break" data-subdomain-preview="{{ domain_suffix }}" hidden>Sua página será: <strong></strong></p>
+    </fieldset>
     <button class="btn btn-primary w-100" type="submit">Enviar cadastro</button>
   </form>
   <p class="mt-3 mb-1">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
-  <p class="mb-0">Já se cadastrou e não confirmou o e-mail? <a href="{% url 'teacher_email_resend' %}">Pedir outro link</a></p>
+  <p class="mb-0">Já se cadastrou e não confirmou o <span class="text-nowrap">e-mail?</span> <a href="{% url 'teacher_email_resend' %}">Pedir outro link</a></p>
 {% endblock %}
 
 {% block scripts %}

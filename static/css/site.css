@@ -265,6 +265,71 @@
   height: auto;
 }
 
+/* Cadastro do professor: passos no topo, seções e campos curtos em dupla. */
+.access-form:has(.signup-form) {
+  max-width: 36rem;
+}
+
+.access-form:has(.signup-form) .access-logo {
+  width: 9.5rem;
+}
+
+.signup-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 0 1.5rem;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.signup-steps li {
+  position: relative;
+  padding: 0 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: center;
+  counter-increment: step;
+}
+
+.signup-steps li::before {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: 0 auto 0.4rem;
+  background-color: #efe7f2;
+  border-radius: 50%;
+  color: var(--lia-primary);
+  font-weight: 700;
+  line-height: 1.9rem;
+  content: counter(step);
+}
+
+.signup-steps li:not(:last-child)::after {
+  position: absolute;
+  top: 0.95rem;
+  left: 50%;
+  width: 100%;
+  border-top: 1px solid #ddd0e3;
+  content: '';
+}
+
+.signup-form legend {
+  margin-bottom: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e6dfea;
+  color: var(--lia-dark);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.signup-form legend .bi {
+  margin-right: 0.5rem;
+  color: var(--lia-primary);
+}
+
 .teacher-page {
   --bs-gutter-x: 1.5rem;
 }
