@@ -6,7 +6,11 @@
 {% block content %}
   <a class="app-link" href="{{ home_url }}">{% translate "Voltar para os treinos" %}</a>
   {% if student %}<p class="mb-1 text-body-secondary">{% blocktranslate %}Anotando por {{ student }}{% endblocktranslate %}</p>{% endif %}
-  <h1 class="h3 fw-bold mb-2 text-break">{{ sheet.name }}</h1>
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+    <h1 class="h3 fw-bold mb-0 text-break">{{ sheet.name }}</h1>
+    {# No computador, os botões ficam em cima, sem precisar rolar a tela. #}
+    {% if is_guided and todo or session and not session.finished_at %}<div class="d-none d-lg-flex flex-shrink-0 gap-2">{% include 'workouts/run/sheet_actions.html' %}</div>{% endif %}
+  </div>
   <p class="mb-1">{% blocktranslate count number=total %}{{ done_count }} de {{ number }} feito{% plural %}{{ done_count }} de {{ number }} feitos{% endblocktranslate %}{% if session.finished_at %} · <strong>{% translate "treino concluído" %}</strong>{% endif %}</p>
   <div class="progress run-progress mb-4" role="progressbar" aria-label="{% translate 'Exercícios feitos' %}" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width: {{ percent }}%"></div></div>
 
@@ -50,20 +54,7 @@
   </div>
 
   {% if is_guided and todo or session and not session.finished_at %}
-    <div class="form-actions">
-      {% if is_guided and todo %}
-        <a class="btn btn-primary" href="{{ todo.0.0.url }}" hx-get="{{ todo.0.0.url }}" hx-target=".app-main" hx-select=".app-main" hx-swap="outerHTML show:window:top" hx-replace-url="true">{% if session %}{% translate "Continuar treino" %}{% else %}{% translate "Iniciar treino" %}{% endif %}</a>
-      {% endif %}
-      {% if not session %}
-      {% elif todo %}
-        <a class="btn btn-outline-primary" href="{{ sheet.finish_url }}">{% translate "Concluir treino" %}</a>
-      {% else %}
-        <form class="flex-fill" method="post" action="{{ sheet.finish_url }}">
-          {% csrf_token %}
-          <button class="btn btn-primary w-100" type="submit">{% translate "Concluir treino" %}</button>
-        </form>
-      {% endif %}
-    </div>
+    <div class="form-actions d-lg-none">{% include 'workouts/run/sheet_actions.html' %}</div>
   {% elif session %}
     <p class="text-body-secondary mt-3">{% translate "Você pode corrigir as anotações até o fim do dia." %}</p>
     {% if share_url %}<a class="btn btn-outline-primary" href="{{ share_url }}"><i class="bi bi-share me-2" aria-hidden="true"></i>{% translate "Compartilhar com meu professor" %}</a>{% endif %}

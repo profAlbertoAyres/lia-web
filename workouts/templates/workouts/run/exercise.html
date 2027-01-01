@@ -30,7 +30,7 @@
               <p class="form-text mb-0">{% if student %}{% translate "Mude só o que o aluno fez diferente. Série não feita fica com 0." %}{% else %}{% translate "Mude só o que fez diferente. Se não fez uma série, deixe 0." %}{% endif %}</p>
             </section>
           </div>
-          {% include 'workouts/run/exercise_help.html' %}
+          <div class="col-lg-5">{% include 'workouts/run/exercise_help.html' with css_class='h-100' %}</div>
         </div>
       {% endwith %}
     {% endfor %}

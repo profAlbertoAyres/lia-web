@@ -1,4 +1,5 @@
 """Treino guiado: o aluno faz uma série por vez, com descanso entre elas."""
+from django.utils.translation import gettext
 
 
 def get_steps(block):
@@ -25,8 +26,8 @@ def get_next_step(block):
     )
 
 
-def get_rest(block, number, item, has_other_blocks):
-    """Segundos de descanso depois desta série."""
+def get_action(block, number, item, has_other_blocks):
+    """Texto do botão que conclui esta série e segundos de descanso depois."""
     steps = get_steps(block)
     pending = [
         step
@@ -34,8 +35,9 @@ def get_rest(block, number, item, has_other_blocks):
         if step[0] not in step[1].done_sets
     ]
     if not pending:
-        return item.transition_seconds if has_other_blocks else 0
+        rest = item.transition_seconds if has_other_blocks else 0
+        return gettext('Concluir exercício'), rest
     # No grupo, o descanso vem só depois do último exercício da volta.
     if pending[0][0] == number:
-        return 0
-    return item.rest_seconds
+        return gettext('Ir para o próximo'), 0
+    return gettext('Iniciar descanso'), item.rest_seconds

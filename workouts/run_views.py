@@ -25,8 +25,8 @@ from .execution import (
     undo_exercises,
 )
 from .forms import GuidedSetForm, PerformedForm
-from .guide import get_next_step, get_rest
-from .models import SheetExercise, WorkoutSession, WorkoutSheet
+from .guide import get_action, get_next_step
+from .models import Measure, SheetExercise, WorkoutSession, WorkoutSheet
 from .own import can_share
 from .services import get_blocks
 
@@ -297,6 +297,7 @@ class GuidedExerciseRunView(ExerciseRunView):
             for block in self.blocks
             if block is not self.block and get_next_step(block)
         ]
+        label, rest = get_action(self.block, number, item, bool(others))
         return render(
             self.request,
             'workouts/run/guided.html',
@@ -307,8 +308,13 @@ class GuidedExerciseRunView(ExerciseRunView):
                 form=form or GuidedSetForm(item=item, set_number=number),
                 position=items.index(item) + 1,
                 total=len(items),
-                rest=get_rest(self.block, number, item, bool(others)),
+                items=items,
+                label=label,
+                rest=rest,
                 is_group=len(self.block) > 1,
+                # No descanso, só dá para trocar antes de começar outro.
+                is_new=not any(row.done_sets for row in self.block),
+                is_timed=item.exercise.measure == Measure.TIME,
             ),
         )
 

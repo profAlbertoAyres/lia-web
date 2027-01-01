@@ -1668,12 +1668,55 @@
   align-items: center;
 }
 
+/* Treino guiado: o cartão ocupa a tela, com os botões sempre embaixo. */
 .run-guided {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--app-tabbar-height) - 6.5rem);
   text-align: center;
 }
 
+.run-step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.run-body {
+  margin: auto 0;
+  text-wrap: balance;
+}
+
 .run-guided .form-actions {
-  justify-content: center;
+  display: grid;
+}
+
+.run-rest-actions {
+  grid-template-columns: 1fr 1fr;
+}
+
+.run-rest-actions > a {
+  grid-column: 1 / -1;
+}
+
+.run-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run-list li {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+}
+
+.run-list li + li {
+  border-top: 1px solid var(--lia-line);
+}
+
+.run-list .bi {
+  color: var(--lia-primary);
 }
 
 .run-set {
@@ -1701,7 +1744,7 @@
   color: var(--lia-title);
 }
 
-.run-rest + h1:focus {
+.run-guided h1:focus {
   outline: 0;
 }
 
@@ -2275,6 +2318,33 @@
 
   .form-actions {
     position: static;
+  }
+
+  .run-guided {
+    min-height: 32rem;
+    font-size: 1.0625rem;
+  }
+
+  .run-guided .form-actions {
+    width: 24rem;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .run-guided :is(.btn, .form-control) {
+    min-height: 3rem;
+  }
+
+  .run-guided .stepper .form-control {
+    font-size: 1.5rem;
+  }
+
+  .run-guided h1.h3 {
+    font-size: 1.75rem;
+  }
+
+  .run-clock {
+    font-size: 7.5rem;
   }
 
   .form-actions .btn:first-child {

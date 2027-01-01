@@ -1,0 +1,13 @@
+{% load i18n %}
+{% if is_guided and todo %}
+  <a class="btn btn-primary" href="{{ todo.0.0.url }}" hx-get="{{ todo.0.0.url }}" hx-target=".app-main" hx-select=".app-main" hx-swap="outerHTML show:window:top" hx-replace-url="true">{% if session %}{% translate "Continuar treino" %}{% else %}{% translate "Iniciar treino" %}{% endif %}</a>
+{% endif %}
+{% if not session %}
+{% elif todo %}
+  <a class="btn btn-outline-primary" href="{{ sheet.finish_url }}">{% translate "Concluir treino" %}</a>
+{% else %}
+  <form class="flex-fill" method="post" action="{{ sheet.finish_url }}">
+    {% csrf_token %}
+    <button class="btn btn-primary w-100" type="submit">{% translate "Concluir treino" %}</button>
+  </form>
+{% endif %}

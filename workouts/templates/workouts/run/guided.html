@@ -5,46 +5,79 @@
 
 {# A página não recarrega entre as séries: sem isso, o celular não deixa o bip tocar. #}
 {% block content %}
-  <div hx-target=".app-main" hx-select=".app-main" hx-swap="outerHTML show:window:top" hx-replace-url="true" data-guided="{{ item.pk }}-{{ number }}">
-    <a class="app-link" href="{{ sheet.url }}" hx-get="{{ sheet.url }}">{% translate "Escolher outro exercício" %}</a>
-    <div class="row g-3 justify-content-center">
-      <div class="col-lg-7">
-        <section class="app-panel run-guided">
-          <p class="mb-1 text-body-secondary text-break">{% blocktranslate %}{{ sheet }} · exercício {{ position }} de {{ total }}{% endblocktranslate %}</p>
-          <div class="run-rest" data-rest hidden>
-            <p class="mb-0 fw-semibold">{% translate "Descanso" %}</p>
+  <div class="row g-3" hx-target=".app-main" hx-select=".app-main" hx-swap="outerHTML show:window:top" hx-replace-url="true" data-guided="{{ item.pk }}-{{ number }}">
+    <div class="col-lg-8">
+      <section class="app-panel run-guided">
+        <p class="mb-1 text-body-secondary text-break">{% blocktranslate %}{{ sheet }} · exercício {{ position }} de {{ total }}{% endblocktranslate %}</p>
+
+        <div class="run-step" data-rest hidden>
+          <div class="run-body">
+            <h2 class="h4 fw-bold mb-0">{% translate "Descanso" %}</h2>
             <p class="run-clock" role="timer" data-rest-clock></p>
-            <p class="mb-0 fw-semibold text-body-secondary">{% translate "A seguir" %}</p>
+            <p class="mb-0 text-body-secondary">{% translate "A seguir" %}</p>
+            <p class="h5 fw-bold mb-1 text-break">{{ item.exercise }}</p>
+            <p class="mb-0">{% blocktranslate with total=item.set_numbers|length %}Série {{ number }} de {{ total }}{% endblocktranslate %}: {{ form.describe }}</p>
           </div>
-          <h1 class="h3 fw-bold mb-2 text-break" tabindex="-1">{{ item.exercise }}</h1>
-          <p class="run-set">
-            <span>{% blocktranslate with total=item.set_numbers|length %}Série {{ number }} de {{ total }}{% endblocktranslate %}</span>
-            <span class="run-dots" aria-hidden="true">{% for set_number in item.set_numbers %}<i class="bi bi-{% if set_number in item.done_sets %}check-circle-fill{% elif set_number == number %}record-circle{% else %}circle{% endif %}"></i>{% endfor %}</span>
-          </p>
-          {% if is_group %}<p class="mb-2"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>{% translate "Faça em sequência, um depois do outro." %}</p>{% endif %}
-          {% if item.last_time %}<p class="mb-2 text-body-secondary"><strong>{% blocktranslate with date=item.last_time.date|date:'d/m' %}Última vez, em {{ date }}:{% endblocktranslate %}</strong> {{ item.last_time.lines|join:'; ' }}</p>{% endif %}
-          <form method="post" action="{{ item.url }}" hx-post="{{ item.url }}" hx-disabled-elt="find [type=submit]" data-rest-after="{{ rest }}">
-            {% csrf_token %}
-            <input type="hidden" name="set_number" value="{{ number }}">
+          <div class="form-actions run-rest-actions">
+            <button class="btn btn-outline-primary" type="button" data-rest-add>{% translate "+15 s" %}</button>
+            <button class="btn btn-outline-primary" type="button" data-rest-skip>{% translate "Pular descanso" %}</button>
+            {% if is_new %}<a class="btn btn-outline-primary" href="{{ sheet.url }}" hx-get="{{ sheet.url }}"><i class="bi bi-arrow-left-right me-2" aria-hidden="true"></i>{% translate "Trocar exercício" %}</a>{% endif %}
+          </div>
+        </div>
+
+        <form class="run-step" method="post" action="{{ item.url }}" hx-post="{{ item.url }}" hx-disabled-elt="find [type=submit]" data-rest-after="{{ rest }}" data-work>
+          {% csrf_token %}
+          <input type="hidden" name="set_number" value="{{ number }}">
+          <div class="run-body">
+            <h1 class="h3 fw-bold mb-2 text-break" tabindex="-1">{{ item.exercise }}</h1>
+            <p class="run-set">
+              <span>{% blocktranslate with total=item.set_numbers|length %}Série {{ number }} de {{ total }}{% endblocktranslate %}</span>
+              <span class="run-dots" aria-hidden="true">{% for set_number in item.set_numbers %}<i class="bi bi-{% if set_number in item.done_sets %}check-circle-fill{% elif set_number == number %}record-circle{% else %}circle{% endif %}"></i>{% endfor %}</span>
+            </p>
             {% bootstrap_form_errors form type='non_fields' %}
-            <div class="run-stages">
+            {% if is_timed %}
+              <div data-count hidden>
+                <p class="run-clock" role="timer" data-count-clock></p>
+                <p class="fw-semibold" data-count-label></p>
+              </div>
+            {% endif %}
+            <div class="run-stages" data-count-hide>
               <span class="fw-semibold" aria-hidden="true">{{ item.exercise.get_measure_display }}</span><span class="fw-semibold" aria-hidden="true">{% translate "Carga (kg)" %}</span>
               {% for section in form.get_sections %}{% for row in section.rows %}
                 {% include 'workouts/run/stepper.html' with field=row.performed %}
                 {% include 'workouts/run/stepper.html' with field=row.load %}
               {% endfor %}{% endfor %}
             </div>
-            <div class="form-actions" data-rest-hide>
-              <button class="btn btn-primary" type="submit">{% translate "Concluí a série" %}</button>
-            </div>
-          </form>
-          <div class="form-actions" data-rest-actions hidden>
-            <button class="btn btn-primary" type="button" data-rest-skip>{% translate "Pular descanso" %}</button>
-            <button class="btn btn-outline-primary" type="button" data-rest-add>{% translate "+15 s" %}</button>
+            {% if is_group %}<p class="mb-2"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>{% translate "Faça em sequência, um depois do outro." %}</p>{% endif %}
+            {% if item.last_time %}<p class="mb-2 text-body-secondary"><strong>{% blocktranslate with date=item.last_time.date|date:'d/m' %}Última vez, em {{ date }}:{% endblocktranslate %}</strong> {{ item.last_time.lines|join:'; ' }}</p>{% endif %}
           </div>
-        </section>
-      </div>
-      {% include 'workouts/run/exercise_help.html' %}
+          <div class="form-actions" data-count-hide>
+            {% if is_timed %}<button class="btn btn-primary" type="button" data-count-start><i class="bi bi-play-fill me-2" aria-hidden="true"></i>{% translate "Iniciar" %}</button>{% endif %}
+            <button class="btn btn-{% if is_timed %}outline-{% endif %}primary" type="submit">{{ label }}</button>
+            <a class="btn btn-outline-primary" href="{{ sheet.url }}" hx-get="{{ sheet.url }}"><i class="bi bi-arrow-left-right me-2" aria-hidden="true"></i>{% translate "Trocar exercício" %}</a>
+          </div>
+          {% if is_timed %}
+            <div class="form-actions" data-count hidden>
+              <button class="btn btn-outline-primary" type="button" data-count-stop>{% translate "Parar" %}</button>
+            </div>
+          {% endif %}
+        </form>
+      </section>
+    </div>
+    <div class="col-lg-4">
+      {% include 'workouts/run/exercise_help.html' with css_class='mb-3' %}
+      <section class="app-panel d-none d-lg-block">
+        <h2 class="h6 fw-bold">{% translate "Exercícios do treino" %}</h2>
+        <ol class="run-list">
+          {% for row in items %}
+            <li{% if row == item %} class="fw-bold" aria-current="step"{% endif %}>
+              <i class="bi bi-{% if row.is_done %}check-circle-fill{% elif row == item %}record-circle{% else %}circle{% endif %}" aria-hidden="true"></i>
+              <span class="text-break">{{ row.exercise }}{% if row.is_done %}<span class="visually-hidden">, {% translate "feito" %}</span>{% endif %}</span>
+              <span class="ms-auto text-body-secondary text-nowrap" aria-hidden="true">{{ row.done_sets|length }}/{{ row.set_numbers|length }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
     </div>
   </div>
 {% endblock %}

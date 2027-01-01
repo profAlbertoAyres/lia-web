@@ -15,6 +15,7 @@ from .models import (
     SheetExercise,
     Workout,
     WorkoutSheet,
+    describe_stage,
 )
 
 
@@ -514,3 +515,14 @@ class GuidedSetForm(PerformedForm):
         if load is not None and load == int(load):
             load = int(load)
         return target, load
+
+    def describe(self):
+        """O que vem nesta série, em uma linha."""
+        item = self.items[0]
+        rows = {(row.set_number, row.stage): row for row in item.rows or []}
+        return ' + '.join(
+            describe_stage(
+                item.exercise.measure, *self.get_expected(planned, rows)
+            )
+            for planned in self.get_planned(item)
+        )
