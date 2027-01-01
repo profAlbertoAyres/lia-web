@@ -15,7 +15,8 @@
       </div>
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">Enviar link</button>
-        <a class="btn btn-outline-danger" href="{% url 'dashboard' %}">Cancelar</a>
+        {# O primeiro item do menu da conta é o perfil da área em uso. #}
+        <a class="btn btn-outline-danger" href="{{ nav.account.0.url }}">Cancelar</a>
       </div>
     </form>
   </div>
