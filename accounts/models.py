@@ -191,6 +191,19 @@ class TeacherStudentQuerySet(TenantQuerySet):
             requested_by=TeacherStudent.RequestedBy.STUDENT,
         )
 
+    def open_invites(self):
+        """Convites de professores que esperam a resposta do aluno."""
+        return self.filter(
+            status=LinkStatus.PENDING,
+            requested_by=TeacherStudent.RequestedBy.TEACHER,
+        )
+
+    def unaccepted_invites(self):
+        return self.filter(
+            status__in=[LinkStatus.PENDING, LinkStatus.REJECTED],
+            requested_by=TeacherStudent.RequestedBy.TEACHER,
+        )
+
     def rejected_requests(self):
         return self.filter(
             status=LinkStatus.REJECTED,

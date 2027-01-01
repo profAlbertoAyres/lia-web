@@ -20,6 +20,7 @@ def build_teacher_summary(teacher, requests_count):
                 'title': 'Alunos',
                 'icon': 'people',
                 'url': students_url,
+                'new_url': reverse('student_create'),
                 'figures': [
                     {
                         'label': 'Ativos',

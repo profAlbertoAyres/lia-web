@@ -35,7 +35,11 @@
     </section>
   {% endif %}
 
-  <h2 class="h5 fw-bold mb-3">Alunos ativos</h2>
+  {% url 'student_create' as create_url %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h5 fw-bold mb-0">Alunos ativos</h2>
+    <a class="btn btn-primary" href="{{ create_url }}"><i class="bi bi-plus-lg me-1 d-none d-lg-inline" aria-hidden="true"></i>Cadastrar aluno</a>
+  </div>
   {% if links or query %}
     <form class="list-filter mb-3" method="get" role="search" hx-get="{% url 'students' %}" hx-trigger="input delay:300ms, submit" hx-target="#active-students" hx-select="#active-students" hx-swap="outerHTML" hx-replace-url="true" hx-sync="this:replace">
       <label class="form-label" for="student-search">Buscar aluno</label>
@@ -46,9 +50,21 @@
     </form>
   {% endif %}
   <div id="active-students" aria-live="polite">
-    {% include 'accounts/includes/student_rows.html' with empty_title='Nenhum aluno ativo' empty_text='Os alunos aprovados aparecem aqui.' %}
+    {% include 'accounts/includes/student_rows.html' with empty_title='Nenhum aluno ativo' empty_text='Cadastre um aluno ou aprove um pedido para começar.' url=create_url label='Cadastrar aluno' %}
     {% include 'includes/list_foot.html' %}
   </div>
+
+  {% if invites %}
+    <section class="app-panel mb-3">
+      <h2 class="h6 fw-bold">Convites sem aceite</h2>
+      {# Até o aceite, o professor só vê o e-mail que ele mesmo digitou. #}
+      <ul class="app-list list-unstyled mb-0">
+        {% for link in invites %}
+          <li><span>{{ link.student.user.email }}</span><span class="text-body-secondary">{% if link.status == 'rejected' %}Recusado pelo aluno{% else %}Aguardando resposta{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
 
   {% if rejected_count %}
     <a class="app-link" href="{% url 'student_rejected_list' %}">Ver pedidos recusados ({{ rejected_count }})</a>

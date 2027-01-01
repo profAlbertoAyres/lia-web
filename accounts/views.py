@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordResetConfirmView
 from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import (
@@ -25,6 +26,7 @@ from core.text import fold_text, matches, only_digits
 
 from .forms import (
     RejectionForm,
+    StudentCreateForm,
     StudentSignupForm,
     TeacherProfileForm,
     TeacherRequestForm,
@@ -33,7 +35,9 @@ from .forms import (
 )
 from .models import LinkStatus, TeacherProfile, TeacherStudent
 from .services import (
+    answer_invite,
     approve_student,
+    invite_student,
     reject_student,
     send_student_approved_email,
     suggest_subdomain,
@@ -50,6 +54,11 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         area = get_current_area(self.request)
         context['area'] = area
+        context['invites'] = (
+            TeacherStudent.objects.filter(student__user=self.request.user)
+            .open_invites()
+            .select_related('teacher__user', 'modality')
+        )
         if area == Role.TEACHER:
             requests = (
                 TeacherStudent.objects.for_teacher(
@@ -203,8 +212,67 @@ class StudentListView(StudentLinkMixin, ListView):
             page_extra=urlencode({'q': self.query}),
             requests=links.pending_requests().order_by('pk'),
             rejected_count=links.rejected_requests().count(),
+            invites=links.unaccepted_invites().order_by('pk'),
             **kwargs,
         )
+
+
+class StudentCreateView(TeacherRequiredMixin, CreateView):
+    """Aluno novo já sai aprovado; quem já tem conta recebe um convite."""
+
+    form_class = StudentCreateForm
+    template_name = 'accounts/student_form.html'
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), 'teacher': self.teacher}
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            has_modalities=self.teacher.modalities.filter(
+                is_active=True
+            ).exists(),
+            **kwargs,
+        )
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            link = form.save()
+            if form.existing_user:
+                invite_student(link, self.request)
+                text = 'Esta pessoa já tem conta. O convite foi enviado.'
+            else:
+                approve_student(link, self.request)
+                text = (
+                    'Aluno cadastrado. O link para criar a senha foi enviado.'
+                )
+        messages.success(self.request, text)
+        return redirect('students')
+
+
+class InviteAnswerView(LoginRequiredMixin, View):
+    """O aluno aceita ou recusa o convite de um professor."""
+
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        link = get_object_or_404(
+            TeacherStudent.objects.filter(
+                student__user=request.user
+            ).open_invites(),
+            pk=pk,
+        )
+        answer = request.POST.get('answer')
+        if answer not in ('accept', 'reject'):
+            raise Http404
+        accepted = answer == 'accept'
+        answer_invite(link, accepted)
+        messages.success(
+            request,
+            f'{link.teacher} agora é seu professor.'
+            if accepted
+            else 'Convite recusado.',
+        )
+        return redirect('dashboard')
 
 
 class StudentRejectedListView(StudentLinkMixin, ListView):
@@ -221,7 +289,12 @@ class StudentDetailView(StudentLinkMixin, DetailView):
     context_object_name = 'link'
 
     def get_object(self):
-        return self.get_link()
+        # Sem o aceite, o professor não vê os dados de quem já tinha conta.
+        invites = self.get_links().unaccepted_invites()
+        return get_object_or_404(
+            self.get_links().exclude(pk__in=invites.values('pk')),
+            pk=self.kwargs['pk'],
+        )
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(

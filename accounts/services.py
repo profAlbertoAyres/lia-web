@@ -67,13 +67,43 @@ def approve_student(link, request):
     link.rejection_reason = ''
     link.save()
     user = link.student.user
-    # Conta com senha e inativa foi desativada pela administração: o professor
-    # não a reativa.
+    _open_account(user)
+    user.groups.add(Group.objects.get(name=Role.STUDENT))
+    transaction.on_commit(lambda: send_student_approved_email(link, request))
+
+
+def _open_account(user):
+    """Libera quem ainda vai criar a senha.
+
+    Conta com senha e inativa foi desativada pela administração: o professor
+    não a reativa.
+    """
     if not user.has_usable_password():
         user.is_active = True
         user.save()
-    user.groups.add(Group.objects.get(name=Role.STUDENT))
-    transaction.on_commit(lambda: send_student_approved_email(link, request))
+
+
+@transaction.atomic
+def invite_student(link, request):
+    """Quem já tem conta escolhe se aceita o novo professor."""
+    user = link.student.user
+    _open_account(user)
+    transaction.on_commit(
+        lambda: _send_email(
+            user,
+            f'Convite de {link.teacher} no Lia Movimento',
+            'accounts/email/student_invited.txt',
+            {'teacher': link.teacher, **_access_context(user, request)},
+        )
+    )
+
+
+@transaction.atomic
+def answer_invite(link, accepted):
+    link.status = LinkStatus.APPROVED if accepted else LinkStatus.REJECTED
+    link.save()
+    if accepted:
+        link.student.user.groups.add(Group.objects.get(name=Role.STUDENT))
 
 
 @transaction.atomic
@@ -95,9 +125,11 @@ def send_student_approved_email(link, request):
     user = link.student.user
     _send_email(
         user,
-        'Seu pedido no Lia Movimento foi aprovado',
+        'Seu cadastro no Lia Movimento'
+        if link.requested_by == link.RequestedBy.TEACHER
+        else 'Seu pedido no Lia Movimento foi aprovado',
         'accounts/email/student_approved.txt',
-        {'teacher': link.teacher, **_access_context(user, request)},
+        {'link': link, 'teacher': link.teacher, **_access_context(user, request)},
     )
 
 

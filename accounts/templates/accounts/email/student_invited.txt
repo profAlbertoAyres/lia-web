@@ -1,0 +1,10 @@
+{% autoescape off %}Olá, {{ user.name }}.
+
+{{ teacher }} convidou você para ser aluno no Lia Movimento.
+
+{% if has_password %}Entre com o seu e-mail e a sua senha para aceitar ou recusar:{% else %}Crie sua senha para aceitar ou recusar:{% endif %}
+
+{{ url }}
+
+Lia Movimento
+{% endautoescape %}

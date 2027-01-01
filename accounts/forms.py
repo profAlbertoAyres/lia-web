@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .models import (
+    LinkStatus,
     Modality,
     StudentProfile,
     TeacherProfile,
@@ -97,6 +98,52 @@ class StudentSignupForm(SignupForm):
             requested_by=TeacherStudent.RequestedBy.STUDENT,
         )
         return user
+
+
+class StudentCreateForm(StudentSignupForm):
+    """Cadastro do aluno feito pelo professor.
+
+    Se o e-mail já tem conta, `existing_user` guarda a pessoa, que recebe um
+    convite. Os dados digitados pelo professor não alteram a conta dela.
+    """
+
+    existing_user = None
+    LINK_ERRORS = {
+        LinkStatus.APPROVED: 'Esta pessoa já é sua aluna.',
+        LinkStatus.PENDING: 'Já existe um pedido ou convite em aberto.',
+        LinkStatus.REJECTED: 'Já houve um pedido ou convite recusado.',
+        LinkStatus.ENDED: 'O vínculo com esta pessoa foi encerrado.',
+    }
+
+    def validate_unique(self):
+        # O e-mail repetido não é erro aqui. O modelo já o deixou minúsculo.
+        user = User.objects.filter(email=self.instance.email).first()
+        if user is None:
+            return super().validate_unique()
+        if user == self.teacher.user:
+            self.add_error('email', 'Este é o seu próprio e-mail.')
+            return None
+        link = TeacherStudent.objects.filter(
+            teacher=self.teacher, student__user=user
+        ).first()
+        if link:
+            self.add_error('email', self.LINK_ERRORS[link.status])
+        self.existing_user = user
+        return None
+
+    @transaction.atomic
+    def save(self):
+        user = self.existing_user or SignupForm.save(self)
+        student, _ = StudentProfile.objects.get_or_create(
+            user=user,
+            defaults={'birth_date': self.cleaned_data['birth_date']},
+        )
+        return TeacherStudent.objects.create(
+            teacher=self.teacher,
+            student=student,
+            modality=self.cleaned_data['modality'],
+            requested_by=TeacherStudent.RequestedBy.TEACHER,
+        )
 
 
 class SubdomainForm(forms.ModelForm):

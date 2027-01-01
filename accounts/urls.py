@@ -22,6 +22,16 @@ urlpatterns = [
     ),
     path('students/', views.StudentListView.as_view(), name='students'),
     path(
+        'students/new/',
+        views.StudentCreateView.as_view(),
+        name='student_create',
+    ),
+    path(
+        'invites/<int:pk>/',
+        views.InviteAnswerView.as_view(),
+        name='invite_answer',
+    ),
+    path(
         'students/rejected/',
         views.StudentRejectedListView.as_view(),
         name='student_rejected_list',

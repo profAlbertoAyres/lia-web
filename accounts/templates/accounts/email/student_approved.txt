@@ -1,6 +1,6 @@
 {% autoescape off %}Olá, {{ user.name }}.
 
-{{ teacher }} aprovou o seu pedido no Lia Movimento.
+{{ teacher }} {% if link.requested_by == 'teacher' %}cadastrou você como aluno{% else %}aprovou o seu pedido{% endif %} no Lia Movimento.
 
 {% if has_password %}Entre com o seu e-mail e a sua senha:{% else %}Crie sua senha para começar a usar:{% endif %}
 

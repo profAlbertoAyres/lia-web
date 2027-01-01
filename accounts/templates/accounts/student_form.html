@@ -1,0 +1,47 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Cadastrar aluno{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <div class="col-xl-8">
+      {% if has_modalities %}
+        <form class="app-panel" method="post">
+          {% csrf_token %}
+          <h1 class="h3 fw-bold mb-3">Cadastrar aluno</h1>
+          <p class="d-xl-none">O aluno já fica aprovado e recebe por e-mail o link para criar a senha. Se ele já tiver conta, recebe um convite para aceitar.</p>
+          {% bootstrap_form_errors form type='non_fields' %}
+          <h2 class="form-section"><i class="bi bi-person" aria-hidden="true"></i>Dados do aluno</h2>
+          <div class="row gx-3">
+            <div class="col-xxl-5">{% bootstrap_field form.name placeholder='' %}</div>
+            <div class="col-lg-8 col-xxl-4">{% bootstrap_field form.email placeholder='' %}</div>
+            <div class="col-lg-4 col-xxl-3">{% bootstrap_field form.phone placeholder='' %}</div>
+            <div class="col-lg-4 col-xxl-3">{% bootstrap_field form.birth_date placeholder='' %}</div>
+            <div class="col-lg-8 col-xxl-5">{% bootstrap_field form.modality placeholder='' %}</div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Cadastrar aluno</button>
+            <a class="btn btn-outline-danger" href="{% url 'students' %}">Cancelar</a>
+          </div>
+        </form>
+      {% else %}
+        <div class="app-panel">
+          <h1 class="h3 fw-bold mb-3">Cadastrar aluno</h1>
+          <p>Antes, marque no seu perfil as modalidades que você atende.</p>
+          <a class="btn btn-primary" href="{% url 'profile_edit' %}">Editar perfil</a>
+        </div>
+      {% endif %}
+    </div>
+    <aside class="col-xl-4 d-none d-xl-block">
+      <div class="app-panel">
+        <h2 class="h6 fw-semibold mb-3">O que acontece depois</h2>
+        <ol class="form-steps">
+          <li><strong>Já sai aprovado</strong>O aluno aparece na hora na sua lista.</li>
+          <li><strong>Recebe o link por e-mail</strong>É por ele que o aluno cria a própria senha.</li>
+          <li><strong>Se já tiver conta</strong>Recebe um convite seu e escolhe se aceita.</li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

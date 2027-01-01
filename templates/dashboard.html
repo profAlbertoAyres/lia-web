@@ -7,6 +7,8 @@
   {% now 'l, j \d\e F' as today %}
   <p class="app-date mb-4">{{ today|lower|capfirst }}</p>
 
+  {% include 'accounts/includes/invites.html' %}
+
   {% if area == 'teacher' %}
     <div class="d-none d-lg-block">{% include 'accounts/includes/teacher_summary.html' %}</div>
     <div class="row g-3 d-lg-none">
