@@ -946,12 +946,88 @@
   gap: 1rem;
 }
 
-/* O primeiro cartão tem um número a mais. */
+/* No Início da administração, o primeiro cartão tem um número a mais. */
 @media (min-width: 1200px) {
   .dash-cards {
     grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
   }
 
+  /* Início do professor. A classe é montada em dash_cards.html. */
+  .dash-cards-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Configurar agenda: no computador, a semana padrão ocupa a coluna direita. */
+.schedule-settings {
+  display: grid;
+  gap: 1rem;
+}
+
+.schedule-rules {
+  display: grid;
+  grid-template-columns: 5fr 4fr 6fr;
+  align-items: end;
+  gap: 0 0.5rem;
+}
+
+.schedule-rules :is(.form-control, .input-group-text) {
+  padding-right: 0.4rem;
+  padding-left: 0.5rem;
+}
+
+/* Sem as setas, o número cabe no campo estreito do celular. */
+@media (max-width: 991.98px) {
+  .schedule-rules .form-control {
+    appearance: textfield;
+  }
+
+  .schedule-rules .form-control::-webkit-inner-spin-button {
+    display: none;
+  }
+}
+
+.app-list .week-day-hours {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+.week-day-hours > strong {
+  flex: none;
+}
+
+.week-periods {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.week-period {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-left: 0.75rem;
+  border: 1px solid var(--lia-line);
+  border-radius: var(--bs-border-radius);
+  white-space: nowrap;
+}
+
+@media (min-width: 992px) {
+  .schedule-settings {
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .schedule-week {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+  }
+
+  .schedule-rules {
+    gap: 0 1rem;
+  }
 }
 
 .dash-card {

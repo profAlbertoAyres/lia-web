@@ -4,66 +4,70 @@
 {% block title %}{% translate "Configurar agenda" %}{% endblock %}
 
 {% block content %}
+  <a class="btn btn-outline-primary app-back" href="{% url 'schedule' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para a agenda" %}</a>
   <h1 class="h3 fw-bold mb-3">{% translate "Configurar agenda" %}</h1>
-  <div class="row g-3">
-    <div class="col-lg-6">
-      <section class="app-panel h-100">
-        <h2 class="h5 fw-bold mb-3">{% translate "Regras" %}</h2>
-        <form method="post">
-          {% csrf_token %}
-          {% bootstrap_form_errors form type='non_fields' %}
-          <div class="row row-cols-3 gx-2 gx-sm-3 align-items-end">
-            {% for field in form %}<div class="col">{% bootstrap_field field %}</div>{% endfor %}
-          </div>
-          <button class="btn btn-primary" type="submit">{% translate "Salvar regras" %}</button>
-        </form>
-      </section>
-    </div>
-    <div class="col-lg-6">
-      <section class="app-panel h-100">
-        <h2 class="h5 fw-bold mb-3">{% translate "Semana padrão" %}</h2>
-        {% if hours %}
-          <ul class="app-list list-unstyled">
-            {% for item in hours %}
-              <li><span>{% blocktranslate with weekday=item.get_weekday_display start_time=item.start_time|time:'H:i' end_time=item.end_time|time:'H:i' %}<strong>{{ weekday }}</strong>, {{ start_time }} às {{ end_time }}{% endblocktranslate %}</span><form method="post" action="{% url 'working_hours_delete' item.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" aria-label="{% blocktranslate with weekday=item.get_weekday_display start_time=item.start_time|time:'H:i' %}Excluir {{ weekday }}, {{ start_time }}{% endblocktranslate %}" title="{% translate 'Excluir' %}"><i class="bi bi-trash" aria-hidden="true"></i></button></form></li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p>{% translate "Nenhum horário de atendimento. O aluno só pede aula nos horários cadastrados aqui." %}</p>
-        {% endif %}
-        <a class="btn btn-primary" href="{% url 'working_hours_create' %}">{% translate "Novo horário" %}</a>
-      </section>
-    </div>
-    <div class="col-lg-6">
-      <section class="app-panel h-100">
-        <h2 class="h5 fw-bold mb-3">{% translate "Dias sem atendimento" %}</h2>
-        {% if days_off %}
-          <ul class="app-list list-unstyled">
-            {% for item in days_off %}
-              <li><span class="text-break">{{ item.start_date|date:'d/m/Y' }}{% if item.end_date != item.start_date %} a {{ item.end_date|date:'d/m/Y' }}{% endif %}{% if item.reason %} · {{ item.reason }}{% endif %}</span><form method="post" action="{% url 'time_off_delete' item.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" aria-label="{% blocktranslate with start_date=item.start_date|date:'d/m/Y' %}Excluir {{ start_date }}{% endblocktranslate %}" title="{% translate 'Excluir' %}"><i class="bi bi-trash" aria-hidden="true"></i></button></form></li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p>{% translate "Nenhuma folga, feriado ou viagem à frente." %}</p>
-        {% endif %}
-        <a class="btn btn-primary" href="{% url 'time_off_create' %}">{% translate "Novo período" %}</a>
-      </section>
-    </div>
-    <div class="col-lg-6">
-      <section class="app-panel h-100">
-        <h2 class="h5 fw-bold mb-3">{% translate "Horários fixos dos alunos" %}</h2>
-        {% if fixed_lessons %}
-          <ul class="app-list list-unstyled">
-            {% for fixed in fixed_lessons %}
-              <li><span class="text-break"><strong>{{ fixed.link.student }}</strong><span class="d-block">{{ fixed }}</span></span><form method="post" action="{% url 'fixed_lesson_action' fixed.pk 'end' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{% blocktranslate with student=fixed.link.student %}Encerrar {{ fixed }} de {{ student }}{% endblocktranslate %}">{% translate "Encerrar" %}</button></form></li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p>{% translate "Nenhum horário fixo." %}</p>
-        {% endif %}
-        <a class="btn btn-primary" href="{% url 'fixed_lesson_create' %}">{% translate "Novo horário fixo" %}</a>
-      </section>
-    </div>
+  <div class="schedule-settings">
+    <section class="app-panel">
+      <h2 class="h5 fw-bold mb-3">{% translate "Regras" %}</h2>
+      <form method="post">
+        {% csrf_token %}
+        {% bootstrap_form_errors form type='non_fields' %}
+        {% translate "min" as minutes_unit %}
+        {% translate "h antes" as hours_unit %}
+        <div class="schedule-rules">
+          {% bootstrap_field form.lesson_minutes addon_after=minutes_unit %}
+          {% bootstrap_field form.capacity %}
+          {% bootstrap_field form.cancel_hours addon_after=hours_unit %}
+        </div>
+        <button class="btn btn-primary" type="submit">{% translate "Salvar regras" %}</button>
+      </form>
+    </section>
+    <section class="app-panel schedule-week">
+      <h2 class="h5 fw-bold mb-3">{% translate "Semana padrão" %}</h2>
+      {% if hours %}
+        <ul class="app-list list-unstyled">
+          {% regroup hours by get_weekday_display as days %}
+          {% for day in days %}
+            <li class="week-day-hours">
+              <strong>{{ day.grouper }}</strong>
+              <div class="week-periods">
+                {% for item in day.list %}
+                  <div class="week-period">{% blocktranslate with start_time=item.start_time|time:'H:i' end_time=item.end_time|time:'H:i' %}{{ start_time }} às {{ end_time }}{% endblocktranslate %}<form method="post" action="{% url 'working_hours_delete' item.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" aria-label="{% blocktranslate with weekday=item.get_weekday_display start_time=item.start_time|time:'H:i' %}Excluir {{ weekday }}, {{ start_time }}{% endblocktranslate %}" title="{% translate 'Excluir' %}"><i class="bi bi-trash" aria-hidden="true"></i></button></form></div>
+                {% endfor %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{% translate "Nenhum horário de atendimento. O aluno só pede aula nos horários cadastrados aqui." %}</p>
+      {% endif %}
+      <a class="btn btn-primary" href="{% url 'working_hours_create' %}">{% translate "Novo horário" %}</a>
+    </section>
+    <section class="app-panel">
+      <h2 class="h5 fw-bold mb-3">{% translate "Dias sem atendimento" %}</h2>
+      {% if days_off %}
+        <ul class="app-list list-unstyled">
+          {% for item in days_off %}
+            <li><span class="text-break">{{ item.start_date|date:'d/m/Y' }}{% if item.end_date != item.start_date %} a {{ item.end_date|date:'d/m/Y' }}{% endif %}{% if item.reason %} · {{ item.reason }}{% endif %}</span><form method="post" action="{% url 'time_off_delete' item.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" aria-label="{% blocktranslate with start_date=item.start_date|date:'d/m/Y' %}Excluir {{ start_date }}{% endblocktranslate %}" title="{% translate 'Excluir' %}"><i class="bi bi-trash" aria-hidden="true"></i></button></form></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{% translate "Nenhuma folga, feriado ou viagem à frente." %}</p>
+      {% endif %}
+      <a class="btn btn-primary" href="{% url 'time_off_create' %}">{% translate "Novo período" %}</a>
+    </section>
+    <section class="app-panel">
+      <h2 class="h5 fw-bold mb-3">{% translate "Horários fixos dos alunos" %}</h2>
+      {% if fixed_lessons %}
+        <ul class="app-list list-unstyled">
+          {% for fixed in fixed_lessons %}
+            <li><span class="text-break"><strong>{{ fixed.link.student }}</strong><span class="d-block">{{ fixed }}</span></span><form method="post" action="{% url 'fixed_lesson_action' fixed.pk 'end' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{% blocktranslate with student=fixed.link.student %}Encerrar {{ fixed }} de {{ student }}{% endblocktranslate %}">{% translate "Encerrar" %}</button></form></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>{% translate "Nenhum horário fixo." %}</p>
+      {% endif %}
+      <a class="btn btn-primary" href="{% url 'fixed_lesson_create' %}">{% translate "Novo horário fixo" %}</a>
+    </section>
   </div>
-  <a class="btn btn-outline-primary mt-3" href="{% url 'schedule' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para a agenda" %}</a>
 {% endblock %}

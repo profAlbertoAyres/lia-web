@@ -41,6 +41,12 @@ class ScheduleSettingsForm(forms.ModelForm):
     class Meta:
         model = ScheduleSettings
         fields = ['lesson_minutes', 'capacity', 'cancel_hours']
+        # Curtos, para caber na mesma linha; a unidade fica dentro do campo.
+        labels = {
+            'lesson_minutes': _('Duração da aula'),
+            'capacity': _('Alunos por horário'),
+            'cancel_hours': _('Cancelar até'),
+        }
 
 
 class WorkingHoursForm(forms.Form):
