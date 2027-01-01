@@ -5,47 +5,61 @@
 
 {% block content %}
   <h1 class="app-page-title h3 fw-bold mb-3">{% translate "Agenda" %}</h1>
-  {% for link in links %}
-    <section class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">
-      <p class="mb-3 mb-lg-0 fw-semibold text-break">{% blocktranslate with teacher=link.teacher %}Com {{ teacher }}{% endblocktranslate %}</p>
-      {% if link.block_reason %}<p class="mb-0">{{ link.block_reason }}</p>{% else %}
-      <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-primary" href="{% url 'lesson_request' link.pk %}">{% translate "Pedir aula" %}</a>
-        <a class="btn btn-outline-primary" href="{% url 'fixed_request' link.pk %}">{% translate "Pedir horário fixo" %}</a>
-      </div>
-      {% endif %}
+  <div class="row g-3">
+    <section class="col-lg-7 col-xl-8">
+      <h2 class="h5 fw-bold mb-3">{% translate "Próximas aulas" %}</h2>
+      {% for lesson in lessons %}
+        <article class="app-panel lesson-card{% if forloop.first %} is-next{% endif %}">
+          <time class="lesson-day" datetime="{{ lesson.starts_at|date:'c' }}"><span>{{ lesson.starts_at|date:'D' }}</span><strong>{{ lesson.starts_at|date:'d' }}</strong><span>{{ lesson.starts_at|date:'M' }}</span></time>
+          <div class="lesson-info text-break">
+            <p class="lesson-time">{{ lesson.starts_at|date:'H:i' }} <span class="lesson-status{% if lesson.status == 'requested' %} is-waiting{% endif %}">{{ lesson.status_label }}</span></p>
+            <p class="d-flex align-items-center gap-2 mb-0">{% include 'includes/avatar.html' with person=lesson.link.teacher.user %}<span>{{ lesson.link.teacher }}</span></p>
+          </div>
+          {% if lesson.can_student_change %}
+            <div class="lesson-actions">
+              {% if lesson.status == 'confirmed' %}<a class="btn btn-outline-primary" href="{% url 'lesson_request' lesson.link_id %}?replace={{ lesson.pk }}">{% translate "Trocar horário" %}</a>{% endif %}
+              <form method="post" action="{% url 'my_lesson_cancel' lesson.pk %}">{% csrf_token %}<button class="btn btn-outline-danger w-100" type="submit">{% if lesson.status == 'requested' %}{% translate "Desfazer pedido" %}{% else %}{% translate "Cancelar aula" %}{% endif %}</button></form>
+            </div>
+          {% else %}
+            <p class="lesson-actions small text-body-secondary mb-0">{% translate "Para mudar, fale com seu professor." %}</p>
+          {% endif %}
+        </article>
+      {% empty %}
+        <div class="app-panel mb-3"><div class="dash-empty"><i class="bi bi-calendar-week" aria-hidden="true"></i><p>{% translate "Nenhuma aula marcada." %}</p></div></div>
+      {% endfor %}
+      <a class="btn btn-outline-primary" href="{% url 'my_lesson_history' %}"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{% translate "Ver aulas anteriores" %}</a>
     </section>
-  {% empty %}
-    <div class="app-panel mb-3"><div class="dash-empty"><i class="bi bi-calendar-week" aria-hidden="true"></i><p>{% translate "Você ainda não tem professor." %}</p></div></div>
-  {% endfor %}
 
-  <h2 class="h5 fw-bold mb-3">{% translate "Próximas aulas" %}</h2>
-  {% for lesson in lessons %}
-    <div class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">
-      <div class="text-break">
-        <span class="d-block fw-bold">{{ lesson.starts_at|date:'l, d/m, H:i'|capfirst }}</span>
-        <span class="d-block text-body-secondary">{{ lesson.link.teacher }} · {{ lesson.status_label }}</span>
-      </div>
-      {% if lesson.can_student_change %}
-        <div class="d-flex gap-2 mt-3 mt-lg-0">
-          {% if lesson.status == 'confirmed' %}<a class="btn btn-outline-primary" href="{% url 'lesson_request' lesson.link_id %}?replace={{ lesson.pk }}">{% translate "Trocar horário" %}</a>{% endif %}
-          <form method="post" action="{% url 'my_lesson_cancel' lesson.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">{% if lesson.status == 'requested' %}{% translate "Desfazer pedido" %}{% else %}{% translate "Cancelar aula" %}{% endif %}</button></form>
+    <div class="col-lg-5 col-xl-4">
+      <h2 class="h5 fw-bold mb-3">{% translate "Meus professores" %}</h2>
+      {% for link in links %}
+        <section class="app-panel mb-3">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            {% include 'includes/avatar.html' with person=link.teacher.user %}
+            <h3 class="h6 fw-bold text-break mb-0">{{ link.teacher }}</h3>
+          </div>
+          {% if link.block_reason %}
+            <p class="mb-0">{{ link.block_reason }}</p>
+          {% else %}
+            <div class="d-grid gap-2">
+              <a class="btn btn-primary" href="{% url 'lesson_request' link.pk %}">{% translate "Pedir aula" %}</a>
+              <a class="btn btn-outline-primary" href="{% url 'fixed_request' link.pk %}">{% translate "Pedir horário fixo" %}</a>
+            </div>
+          {% endif %}
+        </section>
+      {% empty %}
+        <div class="app-panel mb-3">
+          <div class="dash-empty"><i class="bi bi-person-badge" aria-hidden="true"></i><p>{% translate "Você ainda não tem professor." %}</p>{% if not view.student.has_teacher %}<a class="btn btn-primary" href="{% url 'teacher_link_choice' %}">{% translate "Escolher professor" %}</a>{% endif %}</div>
         </div>
-      {% else %}
-        <p class="text-body-secondary mt-2 mt-lg-0 mb-0">{% translate "Para mudar, fale com seu professor." %}</p>
+      {% endfor %}
+      {% if fixed_lessons %}
+        <section class="app-panel">
+          <h2 class="h5 fw-bold">{% translate "Meus horários fixos" %}</h2>
+          <ul class="app-list list-unstyled mb-0">
+            {% for fixed in fixed_lessons %}<li><span class="text-break"><span class="d-block fw-semibold">{{ fixed }}</span><span class="d-block text-body-secondary">{{ fixed.link.teacher }}</span></span>{% if fixed.status == 'requested' %}<span class="lesson-status is-waiting">{% translate "aguardando resposta" %}</span>{% endif %}</li>{% endfor %}
+          </ul>
+        </section>
       {% endif %}
     </div>
-  {% empty %}
-    <p>{% translate "Nenhuma aula marcada." %}</p>
-  {% endfor %}
-
-  {% if fixed_lessons %}
-    <section class="app-panel mb-3">
-      <h2 class="h5 fw-bold">{% translate "Meus horários fixos" %}</h2>
-      <ul class="app-list list-unstyled mb-0">
-        {% for fixed in fixed_lessons %}<li><span>{{ fixed }}</span><span class="text-body-secondary">{{ fixed.link.teacher }}{% if fixed.status == 'requested' %} · {% translate "aguardando resposta" %}{% endif %}</span></li>{% endfor %}
-      </ul>
-    </section>
-  {% endif %}
-  <a class="app-link" href="{% url 'my_lesson_history' %}">{% translate "Ver aulas anteriores" %}</a>
+  </div>
 {% endblock %}

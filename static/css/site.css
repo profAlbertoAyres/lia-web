@@ -2325,6 +2325,105 @@
   font-weight: 700;
 }
 
+/* Aulas do aluno: o dia em um bloco, a hora e a situação ao lado. */
+.lesson-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.lesson-day {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 4.25rem;
+  padding: 0.5rem 0;
+  background-color: var(--lia-tint);
+  border-radius: 0.75rem;
+  color: var(--lia-title);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.lesson-day strong {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.lesson-card.is-next {
+  border: 1px solid var(--lia-primary);
+}
+
+.is-next .lesson-day {
+  background-color: var(--lia-dark);
+  color: var(--lia-on-dark);
+}
+
+.lesson-info {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.lesson-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--lia-title);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.lesson-info .app-avatar {
+  width: 2rem;
+  height: 2rem;
+  font-size: 1rem;
+}
+
+.lesson-status {
+  flex: none;
+  padding: 0.2rem 0.75rem;
+  background-color: var(--lia-tint);
+  border: 1px solid transparent;
+  border-radius: 2rem;
+  color: var(--lia-title);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.lesson-status.is-waiting {
+  background-color: transparent;
+  border-color: var(--lia-accent);
+}
+
+/* No celular, os botões ficam embaixo, lado a lado. */
+.lesson-actions {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 0.5rem;
+}
+
+.lesson-actions > * {
+  flex: 1;
+}
+
+@media (min-width: 1200px) {
+  .lesson-actions {
+    flex: none;
+  }
+
+  .lesson-actions > * {
+    flex: none;
+  }
+}
+
 /* Escolha de registros na janela de pesquisa (includes/record_picker.html). */
 .record-open {
   width: 100%;
