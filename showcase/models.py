@@ -59,6 +59,13 @@ class PageTheme(models.Model):
         return get_text_color(self.primary)
 
     @property
+    def primary_rgb(self):
+        """Formato que o Bootstrap usa nos links."""
+        return ', '.join(
+            str(int(self.primary[i : i + 2], 16)) for i in (1, 3, 5)
+        )
+
+    @property
     def on_accent(self):
         return get_text_color(self.accent)
 

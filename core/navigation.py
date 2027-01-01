@@ -134,8 +134,15 @@ def build_navigation(request):
     is_read_only = (
         area == Role.TEACHER and request.user.teacher_profile.is_read_only
     )
+    # As cores que o professor escolheu em "Aparência" valem na área dele.
+    theme = (
+        getattr(request.user.teacher_profile, 'page_theme', None)
+        if area == Role.TEACHER
+        else None
+    )
     return {
         'area': area,
+        'theme': theme,
         'main': main,
         'more': more,
         'side': [item for item in more if item['url'] not in account_urls],

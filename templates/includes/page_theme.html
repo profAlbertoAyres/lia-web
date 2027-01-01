@@ -1,12 +1,9 @@
-{# Cores do professor. Os valores são conferidos no modelo: só #rrggbb. #}
-<style>
-  :root {
-    --page-background: {{ page_theme.background }};
-    --page-surface: {{ page_theme.surface }};
-    --page-text: {{ page_theme.text }};
-    --page-primary: {{ page_theme.primary }};
-    --page-accent: {{ page_theme.accent }};
-    --page-on-primary: {{ page_theme.on_primary }};
-    --page-on-accent: {{ page_theme.on_accent }};
-  }
-</style>
+{# Cores do professor, para um <style> ou um atributo style. Os valores são conferidos no modelo: só #rrggbb. #}
+--page-background: {{ page_theme.background }};
+--page-surface: {{ page_theme.surface }};
+--page-text: {{ page_theme.text }};
+--page-primary: {{ page_theme.primary }};
+--page-primary-rgb: {{ page_theme.primary_rgb }};
+--page-accent: {{ page_theme.accent }};
+--page-on-primary: {{ page_theme.on_primary }};
+--page-on-accent: {{ page_theme.on_accent }};

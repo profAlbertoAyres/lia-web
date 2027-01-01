@@ -4,9 +4,9 @@
 {# Telas internas. Celular: barra embaixo e painel "Mais". Computador: menu lateral e barra de título. #}
 {% block page %}
   {% get_navigation as nav %}
-  <div class="app-shell">
+  <div class="app-shell{% if nav.theme %} panel-theme{% endif %}"{% if nav.theme.is_dark %} data-bs-theme="dark"{% endif %}{% if nav.theme %} style="{% include 'includes/page_theme.html' with page_theme=nav.theme %}"{% endif %}>
     <script src="{% static 'js/sidebar-toggle.js' %}"></script>
-    <aside id="app-sidebar" class="app-sidebar d-none d-lg-flex flex-column" data-bs-theme="dark">
+    <aside id="app-sidebar" class="app-sidebar d-none d-lg-flex flex-column">
       <a class="app-brand" href="{% url 'dashboard' %}"><img src="{% static 'img/logo.webp' %}" alt="Lia Movimento" width="720" height="544"></a>
       <nav class="flex-grow-1" aria-label="Principal">
         {% include 'includes/app_menu.html' with items=nav.main %}
@@ -16,8 +16,8 @@
     </aside>
 
     <div class="app-body">
-      <header class="app-topbar d-lg-none d-flex align-items-center text-white">
-        <a class="h6 mb-0 d-flex align-items-center gap-2 text-white text-decoration-none" href="{% url 'dashboard' %}">{% include 'includes/brand.html' %}</a>
+      <header class="app-topbar d-lg-none d-flex align-items-center">
+        <a class="h6 mb-0 d-flex align-items-center gap-2 text-reset text-decoration-none" href="{% url 'dashboard' %}">{% include 'includes/brand.html' %}</a>
       </header>
       {% include 'includes/app_header.html' %}
       <main class="app-main">
