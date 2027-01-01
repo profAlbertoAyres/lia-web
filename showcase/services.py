@@ -2,15 +2,14 @@ import logging
 from smtplib import SMTPException
 
 from django.conf import settings
-from django.core.mail import EmailMessage
 from django.db import transaction
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext
 
 from core.images import clean_image, clean_logo
 from core.limits import add_hit, get_ip
 from core.subdomains import build_site_url
+from core.utils.mail import send_email
 from notifications.services import notify
 
 logger = logging.getLogger(__name__)
@@ -78,21 +77,19 @@ def receive_message(message, request):
         # No endereço do professor, as telas internas não existem.
         reverse('contact_messages', urlconf=settings.ROOT_URLCONF),
     )
-    body = render_to_string(
-        'showcase/email/contact_message.txt',
-        {
-            'message': message,
-            'user': user,
-            'url': build_site_url(request, 'contact_messages'),
-        },
-    )
     try:
-        EmailMessage(
+        send_email(
+            user.email,
             gettext('Nova mensagem pela sua página no Lia Movimento'),
-            body,
-            to=[user.email],
+            'showcase/email/contact_message.txt',
+            {
+                'message': message,
+                'user': user,
+                'url': build_site_url(request, 'contact_messages'),
+            },
+            button=gettext('Abrir mensagens'),
             reply_to=[message.email],
-        ).send()
+        )
     except (SMTPException, OSError):
         # A mensagem já está salva e avisada no sino.
         logger.exception('Falha ao enviar o e-mail da mensagem %s', message.pk)

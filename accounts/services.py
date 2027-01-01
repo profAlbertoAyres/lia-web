@@ -8,9 +8,7 @@ from django.contrib.auth.tokens import (
     default_token_generator,
 )
 from django.core import signing
-from django.core.mail import send_mail
 from django.db import transaction
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_bytes
@@ -22,6 +20,7 @@ from billing.services import update_per_lesson_charges
 from core.enums import Role
 from core.limits import add_hit, get_count, get_ip
 from core.subdomains import RESERVED_SUBDOMAINS
+from core.utils.mail import send_email
 from notifications.services import notify
 from scheduling.services import cancel_link_schedule
 
@@ -103,6 +102,7 @@ def send_email_confirmation(teacher, request):
         gettext('Confirme seu e-mail no Lia Movimento'),
         'accounts/email/teacher_confirm_email.txt',
         {'url': request.build_absolute_uri(path)},
+        button=gettext('Confirmar e-mail'),
     )
 
 
@@ -134,6 +134,7 @@ def send_student_signup_link(user, request):
         gettext('Confirme seu e-mail no Lia Movimento'),
         'accounts/email/student_confirm_email.txt',
         {'url': request.build_absolute_uri(path)},
+        button=gettext('Confirmar e-mail'),
     )
 
 
@@ -263,6 +264,7 @@ def send_teacher_approved_email(teacher, request):
         gettext('Seu cadastro no Lia Movimento foi aprovado'),
         'accounts/email/teacher_approved.txt',
         _access_context(user, request),
+        button=_access_button(user),
     )
 
 
@@ -308,6 +310,7 @@ def invite_student(link, request):
             % {'teacher': link.teacher},
             'accounts/email/student_invited.txt',
             {'teacher': link.teacher, **_access_context(user, request)},
+            button=_access_button(user),
         )
     )
 
@@ -399,11 +402,12 @@ def send_email_change_link(user, new_email, request):
             reverse('email_confirm', args=[token])
         ),
     }
-    send_mail(
+    send_email(
+        new_email,
         gettext('Confirme seu novo e-mail no Lia Movimento'),
-        render_to_string('accounts/email/email_change.txt', context),
-        None,
-        [new_email],
+        'accounts/email/email_change.txt',
+        context,
+        button=gettext('Confirmar e-mail'),
     )
 
 
@@ -431,14 +435,11 @@ def change_email(user, new_email):
     # A conta Google era a do e-mail anterior.
     user.google_id = None
     user.save()
-    send_mail(
+    send_email(
+        old_email,
         gettext('O e-mail da sua conta foi trocado'),
-        render_to_string(
-            'accounts/email/email_changed.txt',
-            {'user': user, 'new_email': new_email},
-        ),
-        None,
-        [old_email],
+        'accounts/email/email_changed.txt',
+        {'user': user, 'new_email': new_email},
     )
 
 
@@ -466,6 +467,7 @@ def send_student_approved_email(link, request):
         else gettext('Seu pedido no Lia Movimento foi aprovado'),
         'accounts/email/student_approved.txt',
         {'link': link, 'teacher': link.teacher, **_access_context(user, request)},
+        button=_access_button(user),
     )
 
 
@@ -489,7 +491,11 @@ def _access_context(user, request):
     }
 
 
-def _send_email(user, subject, template_name, context):
-    user.email_user(
-        subject, render_to_string(template_name, {'user': user, **context})
+def _access_button(user):
+    return gettext('Entrar') if user.has_access else gettext('Criar senha')
+
+
+def _send_email(user, subject, template_name, context, button=''):
+    send_email(
+        user.email, subject, template_name, {'user': user, **context}, button
     )

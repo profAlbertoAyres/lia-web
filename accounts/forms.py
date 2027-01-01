@@ -1,6 +1,9 @@
+import logging
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 from django.db import transaction
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
@@ -10,6 +13,7 @@ from django.utils.translation import gettext_lazy as _
 from core.forms import address_formfields, require_address
 from core.models import ADDRESS_FIELDS
 from core.pickers import RecordPicker
+from core.utils.mail import send_email
 
 from .models import (
     ApprovalStatus,
@@ -22,6 +26,8 @@ from .models import (
     User,
 )
 from .services import get_unconfirmed_students
+
+logger = logging.getLogger(__name__)
 
 
 class LoginForm(AuthenticationForm):
@@ -39,6 +45,32 @@ class PasswordRecoveryForm(PasswordResetForm):
             email=User.objects.normalize_email(email), is_active=True
         )
         return (user for user in users if user.has_access)
+
+    def send_mail(
+        self, subject_template_name, email_template_name, context,
+        from_email, to_email, html_email_template_name=None,
+    ):
+        path = reverse(
+            'password_reset_confirm',
+            kwargs={'uidb64': context['uid'], 'token': context['token']},
+        )
+        try:
+            send_email(
+                to_email,
+                render_to_string(subject_template_name, context).strip(),
+                email_template_name,
+                {
+                    **context,
+                    'url': f'{context["protocol"]}://{context["domain"]}{path}',
+                },
+                button=gettext('Criar nova senha'),
+            )
+        except Exception:
+            # Como no Django: a tela não revela se o e-mail tem conta.
+            logger.exception(
+                'Falha ao enviar a recuperação de senha da conta %s',
+                context['user'].pk,
+            )
 
 
 def student_link_field():
