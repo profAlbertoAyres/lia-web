@@ -1,0 +1,28 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}Adicionar vídeo{% endblock %}
+
+{% block content %}
+  <div class="app-panel page-form">
+    <h1 class="h3 fw-bold mb-3">Adicionar vídeo</h1>
+    <form method="post">
+      {% csrf_token %}
+      <p>O vídeo fica hospedado de graça no YouTube:</p>
+      <ol>
+        <li>Envie o vídeo ao YouTube.</li>
+        <li>Em visibilidade, escolha “Não listado”: só quem tem o link assiste.</li>
+        <li>Copie o link do vídeo e cole abaixo.</li>
+      </ol>
+      <p><a class="btn btn-outline-primary" href="https://www.youtube.com/upload" target="_blank" rel="noopener"><i class="bi bi-youtube me-2" aria-hidden="true"></i>Enviar vídeo ao YouTube</a></p>
+      {% bootstrap_form_errors form type='non_fields' %}
+      {% bootstrap_field form.url placeholder='https://youtu.be/…' %}
+      {% bootstrap_field form.title placeholder='' %}
+      {% bootstrap_field form.authorization %}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Adicionar vídeo</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page_media' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

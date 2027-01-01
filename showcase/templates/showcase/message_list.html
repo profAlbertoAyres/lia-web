@@ -1,0 +1,26 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}Mensagens{% endblock %}
+
+{% block content %}
+  <h1 class="app-page-title h3 fw-bold mb-3">Mensagens</h1>
+  {% for message in contact_messages %}
+    <article class="app-panel mb-3">
+      <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+        <h2 class="h6 fw-bold text-break mb-0">{{ message.name }}{% if not message.read_at %} <span class="badge text-bg-primary">Nova</span>{% endif %}</h2>
+        <span class="text-body-secondary">{{ message.created_at|date:'d/m/Y H:i' }}</span>
+      </div>
+      <p class="text-body-secondary text-break mb-2">{{ message.phone_display }} · {{ message.email }}</p>
+      <p class="text-break">{{ message.text|linebreaksbr }}</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="https://wa.me/55{{ message.phone }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>WhatsApp</a>
+        <a class="btn btn-outline-primary" href="mailto:{{ message.email|urlencode:'@' }}"><i class="bi bi-envelope me-1" aria-hidden="true"></i>E-mail</a>
+        {% if not message.read_at %}<form method="post" action="{% url 'contact_message_read' message.pk %}">{% csrf_token %}<button class="btn btn-outline-primary" type="submit"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Marcar como lida</button></form>{% endif %}
+      </div>
+    </article>
+  {% empty %}
+    <div class="app-panel"><div class="dash-empty"><i class="bi bi-chat-left-text" aria-hidden="true"></i><p>Nenhuma mensagem recebida. Elas chegam pela sua página.</p></div></div>
+  {% endfor %}
+  {% include 'includes/list_foot.html' %}
+{% endblock %}

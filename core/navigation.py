@@ -46,6 +46,7 @@ MORE_MENU = {
         MenuItem('Mensalidades', 'cash-coin', 'payments'),
         MenuItem('Exercícios', 'collection-play', 'exercises'),
         MenuItem('Minha página', 'window', 'my_page'),
+        MenuItem('Mensagens', 'chat-left-text', 'contact_messages'),
         MenuItem('Editar perfil', 'person-gear', 'profile_edit'),
         MenuItem('Minha assinatura', 'receipt', 'my_subscription'),
     ],

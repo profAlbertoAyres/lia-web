@@ -1,0 +1,19 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}WhatsApp{% endblock %}
+
+{% block content %}
+  <div class="app-panel page-form">
+    <h1 class="h3 fw-bold mb-3">WhatsApp</h1>
+    <form method="post">
+      {% csrf_token %}
+      <p>O botão abre uma conversa com o telefone da sua conta: <strong>{{ teacher.user.phone_display }}</strong>.</p>
+      {% bootstrap_form form %}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

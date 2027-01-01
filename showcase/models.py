@@ -1,0 +1,128 @@
+"""Divulgação do professor: fotos, vídeos, planos e mensagens recebidas."""
+
+from django.db import models
+
+from accounts.models import TeacherProfile
+from core.fields import PhoneField, format_phone
+from workouts.validators import get_youtube_id, validate_youtube_video
+
+
+class Photo(models.Model):
+    MAX_PER_TEACHER = 8
+
+    teacher = models.ForeignKey(
+        TeacherProfile,
+        on_delete=models.CASCADE,
+        related_name='page_photos',
+        verbose_name='professor',
+    )
+    photo = models.ImageField('foto', upload_to='showcase/')
+    # Quando o professor declarou ter a autorização de quem aparece.
+    authorized_at = models.DateTimeField('autorização declarada em')
+
+    class Meta:
+        verbose_name = 'foto da página'
+        verbose_name_plural = 'fotos da página'
+        ordering = ['pk']
+
+
+class Video(models.Model):
+    MAX_PER_TEACHER = 3
+
+    teacher = models.ForeignKey(
+        TeacherProfile,
+        on_delete=models.CASCADE,
+        related_name='page_videos',
+        verbose_name='professor',
+    )
+    title = models.CharField('título', max_length=80)
+    url = models.URLField(
+        'link do YouTube', validators=[validate_youtube_video]
+    )
+    authorized_at = models.DateTimeField('autorização declarada em')
+
+    class Meta:
+        verbose_name = 'vídeo da página'
+        verbose_name_plural = 'vídeos da página'
+        ordering = ['pk']
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def embed_url(self):
+        video_id = get_youtube_id(self.url)
+        return f'https://www.youtube-nocookie.com/embed/{video_id}'
+
+
+class Plan(models.Model):
+    """Só divulgação: não tem ligação com a cobrança dos alunos."""
+
+    MAX_PER_TEACHER = 4
+
+    class Period(models.TextChoices):
+        MONTH = 'month', 'por mês'
+        LESSON = 'lesson', 'por aula'
+        PACKAGE = 'package', 'pacote'
+
+    teacher = models.ForeignKey(
+        TeacherProfile,
+        on_delete=models.CASCADE,
+        related_name='plans',
+        verbose_name='professor',
+    )
+    name = models.CharField('nome', max_length=60)
+    description = models.CharField('descrição curta', max_length=150)
+    amount = models.DecimalField(
+        'preço',
+        max_digits=8,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text='Opcional. Vazio, aparece “Consulte”.',
+    )
+    period = models.CharField('período', max_length=10, choices=Period)
+    included = models.TextField(
+        'o que está incluído', blank=True, help_text='Um item por linha.'
+    )
+
+    class Meta:
+        verbose_name = 'plano'
+        verbose_name_plural = 'planos'
+        ordering = ['pk']
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def included_items(self):
+        return [line.strip() for line in self.included.splitlines() if line.strip()]
+
+
+class ContactMessage(models.Model):
+    """Mensagem enviada por um visitante da página."""
+
+    teacher = models.ForeignKey(
+        TeacherProfile,
+        on_delete=models.CASCADE,
+        related_name='contact_messages',
+        verbose_name='professor',
+    )
+    name = models.CharField('nome', max_length=100)
+    phone = PhoneField('telefone', max_length=20)
+    email = models.EmailField('e-mail')
+    text = models.TextField('mensagem', max_length=1000)
+    created_at = models.DateTimeField('enviada em', auto_now_add=True)
+    read_at = models.DateTimeField('lida em', null=True, blank=True)
+
+    class Meta:
+        verbose_name = 'mensagem'
+        verbose_name_plural = 'mensagens'
+        ordering = ['-created_at', '-pk']
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def phone_display(self):
+        return format_phone(self.phone)

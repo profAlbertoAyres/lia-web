@@ -60,6 +60,13 @@ class MyPageView(TeacherRequiredMixin, TemplateView):
                 teacher.work_steps.exists(),
             ),
             (
+                'Fotos e vídeos',
+                'images',
+                'my_page_media',
+                'Até 8 fotos e 3 vídeos do YouTube.',
+                teacher.page_photos.exists() or teacher.page_videos.exists(),
+            ),
+            (
                 'Onde atendo',
                 'geo-alt',
                 'my_gyms',
@@ -72,6 +79,20 @@ class MyPageView(TeacherRequiredMixin, TemplateView):
                 'schedule_settings',
                 'Vêm da semana padrão da sua agenda.',
                 teacher.working_hours.exists(),
+            ),
+            (
+                'Planos',
+                'card-checklist',
+                'my_page_plans',
+                'Até 4 planos, com preço opcional.',
+                teacher.plans.exists(),
+            ),
+            (
+                'WhatsApp',
+                'whatsapp',
+                'my_page_whatsapp',
+                'Botão opcional para falar com você.',
+                teacher.show_whatsapp,
             ),
             (
                 'Redes sociais',

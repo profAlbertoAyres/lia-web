@@ -1,0 +1,10 @@
+{% extends 'base_access.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}Mensagem enviada{% endblock %}
+{% block heading %}Mensagem enviada{% endblock %}
+
+{% block content %}
+  <p>{{ teacher }} recebeu sua mensagem e vai responder pelo telefone ou pelo e-mail que você informou.</p>
+  <a class="btn btn-primary w-100" href="{% url 'teacher_page' %}">Voltar para a página</a>
+{% endblock %}

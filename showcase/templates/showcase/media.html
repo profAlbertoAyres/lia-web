@@ -1,0 +1,37 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}Fotos e vídeos{% endblock %}
+
+{% block content %}
+  <h1 class="h3 fw-bold mb-3">Fotos e vídeos</h1>
+  <a class="app-link" href="{% url 'my_page' %}">Voltar para Minha página</a>
+  <section class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h5 fw-bold mb-0">Fotos ({{ photos|length }} de {{ max_photos }})</h2>
+      {% if photos|length < max_photos %}<a class="btn btn-primary" href="{% url 'page_photo_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Adicionar foto</a>{% endif %}
+    </div>
+    {% if photos %}
+      <ul class="teacher-gallery list-unstyled">
+        {% for item in photos %}
+          <li>
+            <img src="{{ item.photo.url }}" alt="Foto {{ forloop.counter }}" loading="lazy">
+            <form method="post" action="{% url 'page_media_delete' 'photo' item.pk %}">{% csrf_token %}<button class="btn btn-outline-danger w-100 mt-2" type="submit" aria-label="Remover foto {{ forloop.counter }}"><i class="bi bi-trash me-1" aria-hidden="true"></i>Remover</button></form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}<div class="app-panel"><p class="mb-0">Nenhuma foto adicionada.</p></div>{% endif %}
+  </section>
+  <section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h5 fw-bold mb-0">Vídeos ({{ videos|length }} de {{ max_videos }})</h2>
+      {% if videos|length < max_videos %}<a class="btn btn-primary" href="{% url 'page_video_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Adicionar vídeo</a>{% endif %}
+    </div>
+    {% for video in videos %}
+      <div class="app-panel mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="text-break"><span class="d-block fw-semibold">{{ video.title }}</span><a href="{{ video.url }}" target="_blank" rel="noopener">{{ video.url }}</a></div>
+        <form method="post" action="{% url 'page_media_delete' 'video' video.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" aria-label="Remover {{ video.title }}"><i class="bi bi-trash me-1" aria-hidden="true"></i>Remover</button></form>
+      </div>
+    {% empty %}<div class="app-panel"><p class="mb-0">Nenhum vídeo adicionado.</p></div>{% endfor %}
+  </section>
+{% endblock %}

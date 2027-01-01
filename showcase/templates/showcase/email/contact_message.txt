@@ -1,0 +1,16 @@
+{% autoescape off %}Olá, {{ user.name }}.
+
+Você recebeu uma mensagem pela sua página.
+
+Nome: {{ message.name }}
+Telefone: {{ message.phone_display }}
+E-mail: {{ message.email }}
+
+{{ message.text }}
+
+Para responder, use os contatos acima ou abra suas mensagens:
+
+{{ url }}
+
+Lia Movimento
+{% endautoescape %}

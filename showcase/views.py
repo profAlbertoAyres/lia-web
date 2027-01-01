@@ -1,0 +1,171 @@
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse_lazy
+from django.utils import timezone
+from django.views import View
+from django.views.generic import (
+    CreateView,
+    ListView,
+    TemplateView,
+    UpdateView,
+)
+
+from accounts.page_views import PageSectionView
+from accounts.views import TenantPageMixin
+from core.mixins import TeacherRequiredMixin
+
+from .forms import ContactForm, PhotoForm, PlanForm, VideoForm, WhatsappForm
+from .models import Photo, Plan, Video
+from .services import count_message, delete_photo, receive_message, save_photo
+
+
+class MediaView(TeacherRequiredMixin, TemplateView):
+    template_name = 'showcase/media.html'
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            photos=self.teacher.page_photos.all(),
+            videos=self.teacher.page_videos.all(),
+            max_photos=Photo.MAX_PER_TEACHER,
+            max_videos=Video.MAX_PER_TEACHER,
+            **kwargs,
+        )
+
+
+class LimitedCreateView(TeacherRequiredMixin, CreateView):
+    """Inclusão com quantidade máxima por professor."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if self.test_func():
+            model = self.form_class._meta.model
+            count = model.objects.filter(teacher=self.teacher).count()
+            if count >= model.MAX_PER_TEACHER:
+                messages.error(
+                    request, f'O limite é de {model.MAX_PER_TEACHER}.'
+                )
+                return redirect(self.success_url)
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        form.instance.teacher = self.teacher
+        messages.success(self.request, 'Página atualizada.')
+        return super().form_valid(form)
+
+
+class PhotoCreateView(LimitedCreateView):
+    form_class = PhotoForm
+    template_name = 'showcase/photo_form.html'
+    success_url = reverse_lazy('my_page_media')
+
+    def form_valid(self, form):
+        form.instance.teacher = self.teacher
+        save_photo(form.save(commit=False))
+        messages.success(self.request, 'Foto adicionada.')
+        return redirect(self.success_url)
+
+
+class VideoCreateView(LimitedCreateView):
+    form_class = VideoForm
+    template_name = 'showcase/video_form.html'
+    success_url = reverse_lazy('my_page_media')
+
+
+class MediaDeleteView(TeacherRequiredMixin, View):
+    http_method_names = ['post']
+
+    def post(self, request, kind, pk):
+        if kind == 'photo':
+            delete_photo(get_object_or_404(self.teacher.page_photos, pk=pk))
+            messages.success(request, 'Foto removida.')
+        else:
+            get_object_or_404(self.teacher.page_videos, pk=pk).delete()
+            messages.success(request, 'Vídeo removido.')
+        return redirect('my_page_media')
+
+
+class PlanListView(TeacherRequiredMixin, ListView):
+    template_name = 'showcase/plan_list.html'
+    context_object_name = 'plans'
+    extra_context = {'max_plans': Plan.MAX_PER_TEACHER}
+
+    def get_queryset(self):
+        return self.teacher.plans.all()
+
+
+class PlanCreateView(LimitedCreateView):
+    form_class = PlanForm
+    template_name = 'showcase/plan_form.html'
+    success_url = reverse_lazy('my_page_plans')
+
+
+class PlanUpdateView(TeacherRequiredMixin, UpdateView):
+    form_class = PlanForm
+    template_name = 'showcase/plan_form.html'
+    success_url = reverse_lazy('my_page_plans')
+
+    def get_queryset(self):
+        return self.teacher.plans.all()
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Página atualizada.')
+        return super().form_valid(form)
+
+
+class PlanDeleteView(TeacherRequiredMixin, View):
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        get_object_or_404(self.teacher.plans, pk=pk).delete()
+        messages.success(request, 'Plano removido.')
+        return redirect('my_page_plans')
+
+
+class WhatsappView(PageSectionView):
+    form_class = WhatsappForm
+    template_name = 'showcase/whatsapp_form.html'
+
+
+class ContactMessageListView(TeacherRequiredMixin, ListView):
+    template_name = 'showcase/message_list.html'
+    context_object_name = 'contact_messages'
+    paginate_by = 20
+
+    def get_queryset(self):
+        return self.teacher.contact_messages.all()
+
+
+class ContactMessageReadView(TeacherRequiredMixin, View):
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        message = get_object_or_404(self.teacher.contact_messages, pk=pk)
+        message.read_at = timezone.now()
+        message.save(update_fields=['read_at'])
+        return redirect('contact_messages')
+
+
+class ContactView(TenantPageMixin, CreateView):
+    """Formulário público, no endereço do professor."""
+
+    form_class = ContactForm
+    template_name = 'showcase/contact_form.html'
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(teacher=self.teacher, **kwargs)
+
+    def form_valid(self, form):
+        if not count_message(self.request):
+            form.add_error(
+                None, 'Você já enviou várias mensagens. Tente daqui a uma hora.'
+            )
+            return self.form_invalid(form)
+        form.instance.teacher = self.teacher
+        receive_message(form.save(commit=False), self.request)
+        return redirect('contact_done')
+
+
+class ContactDoneView(TenantPageMixin, TemplateView):
+    template_name = 'showcase/contact_done.html'
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(teacher=self.teacher, **kwargs)

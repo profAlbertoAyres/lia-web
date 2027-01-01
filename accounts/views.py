@@ -841,6 +841,9 @@ class TeacherPageView(TenantPageMixin, DetailView):
             .select_related('modality'),
             educations=self.object.educations.all(),
             work_steps=self.object.work_steps.all(),
+            photos=self.object.page_photos.all(),
+            videos=self.object.page_videos.all(),
+            plans=self.object.plans.all(),
             schedule=[
                 (day, list(periods))
                 for day, periods in groupby(

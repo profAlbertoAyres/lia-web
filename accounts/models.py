@@ -161,6 +161,9 @@ class TeacherProfile(AddressModel):
         'atende desde (ano)', null=True, blank=True
     )
     extra_info = models.TextField('outras informações', blank=True)
+    show_whatsapp = models.BooleanField(
+        'mostrar o botão do WhatsApp', default=False
+    )
     other_locations = models.TextField('outros locais', blank=True)
     instagram = models.URLField('Instagram', blank=True)
     youtube = models.URLField('YouTube', blank=True)

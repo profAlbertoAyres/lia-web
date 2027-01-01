@@ -31,6 +31,7 @@ urlpatterns = [
     path('', include('scheduling.urls')),
     path('', include('billing.urls')),
     path('', include('gyms.urls')),
+    path('', include('showcase.urls')),
     path('', include('assessments.urls')),
     path('', include('notifications.urls')),
     path(

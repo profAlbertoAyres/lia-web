@@ -1,0 +1,18 @@
+{% extends 'base_access.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}Enviar mensagem{% endblock %}
+{% block heading %}Enviar mensagem{% endblock %}
+
+{% block content %}
+  <p>Para: <strong>{{ teacher }}</strong></p>
+  <form method="post">
+    {% csrf_token %}
+    {% bootstrap_form form placeholder='' %}
+    <p class="small text-body-secondary">{{ teacher }} recebe seu telefone e e-mail para responder.</p>
+    <button class="btn btn-primary w-100" type="submit">Enviar mensagem</button>
+    <p class="mt-3 mb-0"><a href="{% url 'teacher_page' %}">Voltar para a página</a></p>
+  </form>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/input-mask.js' %}"></script>{% endblock %}

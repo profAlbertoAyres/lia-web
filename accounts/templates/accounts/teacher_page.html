@@ -99,6 +99,27 @@
           </div>
         </section>
       {% endif %}
+      {% if photos or videos %}
+        <section class="col-12">
+          <div class="teacher-card teacher-section">
+            <h2 class="h4 fw-bold mb-3">Fotos e vídeos</h2>
+            {% if photos %}
+              <ul class="teacher-gallery list-unstyled">
+                {% for item in photos %}<li><a href="{{ item.photo.url }}" target="_blank" rel="noopener"><img src="{{ item.photo.url }}" alt="Foto {{ forloop.counter }} de {{ teacher.user.name }}" loading="lazy"></a></li>{% endfor %}
+              </ul>
+            {% endif %}
+            <div class="row g-3">
+              {% for video in videos %}
+                <div class="col-md-6">
+                  {# O YouTube só toca se souber de que site vem o pedido. #}
+                  <div class="ratio ratio-16x9"><iframe class="rounded-3" src="{{ video.embed_url }}" title="{{ video.title }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+                  <p class="fw-semibold text-break mt-2 mb-0">{{ video.title }}</p>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+      {% endif %}
       {% if gyms or teacher.other_locations or schedule %}
         <section class="col-12">
           <div class="teacher-card teacher-section text-break">
@@ -130,6 +151,25 @@
           </div>
         </section>
       {% endif %}
+      {% if plans %}
+        <section class="col-12">
+          <div class="teacher-card teacher-section text-break">
+            <h2 class="h4 fw-bold mb-3">Planos</h2>
+            <div class="row g-3">
+              {% for plan in plans %}<div class="col-md-6">{% include 'showcase/plan_card.html' %}</div>{% endfor %}
+            </div>
+          </div>
+        </section>
+      {% endif %}
+      <section class="col-12">
+        <div class="teacher-card teacher-section">
+          <h2 class="h4 fw-bold mb-3">Fale comigo</h2>
+          <div class="d-grid d-sm-flex gap-2">
+            {% if teacher.show_whatsapp %}<a class="btn btn-outline-primary" href="https://wa.me/55{{ teacher.user.phone }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>WhatsApp</a>{% endif %}
+            <a class="btn btn-outline-primary" href="{% url 'contact' %}"><i class="bi bi-chat-left-text me-2" aria-hidden="true"></i>Enviar mensagem</a>
+          </div>
+        </div>
+      </section>
     </div>
     <p class="text-center mt-4 mb-0 d-none d-md-block"><a class="btn btn-primary btn-lg" href="{% url 'student_signup' %}"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Quero treinar</a></p>
   </main>

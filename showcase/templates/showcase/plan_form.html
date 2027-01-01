@@ -1,0 +1,25 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 static %}
+
+{% block title %}{% if object %}Editar plano{% else %}Novo plano{% endif %}{% endblock %}
+
+{% block content %}
+  <div class="app-panel page-form">
+    <h1 class="h3 fw-bold mb-3">{% if object %}Editar plano{% else %}Novo plano{% endif %}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      {% bootstrap_field form.name placeholder='' %}
+      {% bootstrap_field form.description placeholder='' %}
+      <div class="row gx-3">
+        <div class="col-sm-6">{% bootstrap_field form.amount addon_before='R$' placeholder='' %}</div>
+        <div class="col-sm-6">{% bootstrap_field form.period %}</div>
+      </div>
+      {% bootstrap_field form.included placeholder='' %}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar plano</button>
+        <a class="btn btn-outline-danger" href="{% url 'my_page_plans' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

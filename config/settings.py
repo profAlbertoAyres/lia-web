@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'scheduling',
     'billing',
     'gyms',
+    'showcase',
     'notifications',
     'website',
 ]

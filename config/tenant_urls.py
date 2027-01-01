@@ -8,6 +8,7 @@ from accounts.views import (
     StudentSignupView,
     TeacherPageView,
 )
+from showcase.views import ContactDoneView, ContactView
 
 urlpatterns = [
     path('', TeacherPageView.as_view(), name='teacher_page'),
@@ -17,5 +18,7 @@ urlpatterns = [
         StudentSignupDoneView.as_view(),
         name='student_signup_done',
     ),
+    path('message/', ContactView.as_view(), name='contact'),
+    path('message/done/', ContactDoneView.as_view(), name='contact_done'),
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),
 ]
