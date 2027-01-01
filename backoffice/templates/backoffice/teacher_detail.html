@@ -43,4 +43,35 @@
       <a class="btn btn-outline-primary" href="{% url 'backoffice:teacher_update' teacher.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</a>
     </div>
   {% endif %}
+  {% if teacher.is_approved %}
+    <section class="mt-4">
+      <h2 class="h5 fw-bold mb-3">Assinatura</h2>
+      <div class="app-panel mb-3">
+        {% if subscription %}
+          <p class="mb-3"><strong>R$ {{ subscription.amount }} por mês</strong><span class="d-block text-body-secondary">{{ subscription.tolerance_days }} dia{{ subscription.tolerance_days|pluralize }} de tolerância{% if not subscription.is_active %} · cobrança desligada{% endif %}</span></p>
+        {% else %}
+          <p>Este professor ainda não é cobrado.</p>
+        {% endif %}
+        {% if perms.accounts.change_teacherprofile %}<a class="btn btn-outline-primary" href="{% url 'backoffice:subscription' teacher.pk %}">{% if subscription %}Mudar{% else %}Definir{% endif %} assinatura</a>{% endif %}
+      </div>
+      {% for charge in charges %}
+        <div class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">
+          <div><span class="d-block fw-semibold">R$ {{ charge.amount }}</span><span class="d-block text-body-secondary mb-1">Vencimento: {{ charge.due_date|date:'d/m/Y' }}{% if charge.paid_on %} · paga em {{ charge.paid_on|date:'d/m/Y' }}{% endif %}</span>{% include 'billing/status.html' %}</div>
+          {% if perms.accounts.change_teacherprofile %}
+            {% if charge.paid_on %}
+              <form class="mt-3 mt-lg-0" method="post" action="{% url 'backoffice:payment_action' charge.pk 'undo' %}">{% csrf_token %}<button class="btn btn-outline-primary" type="submit">Desfazer pagamento</button></form>
+            {% else %}
+              <form class="charge-pay mt-3 mt-lg-0" method="post" action="{% url 'backoffice:payment_action' charge.pk 'pay' %}">
+                {% csrf_token %}
+                <label class="visually-hidden" for="paid-{{ charge.pk }}">Paga em</label>
+                <input class="form-control" type="date" name="paid_on" id="paid-{{ charge.pk }}" value="{% now 'Y-m-d' %}" max="{% now 'Y-m-d' %}">
+                <button class="btn btn-primary" type="submit">Marcar como paga</button>
+                <a class="btn btn-outline-primary" href="{% url 'backoffice:payment_update' charge.pk %}">Editar</a>
+              </form>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
 {% endblock %}

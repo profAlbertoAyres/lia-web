@@ -20,7 +20,10 @@ from django.views.generic import (
     View,
 )
 
+from backoffice.services import notify_platform_charges
 from backoffice.summary import build_summary
+from billing.models import Charge
+from billing.services import notify_student_charges, notify_teacher_charges
 from core.enums import Role
 from core.mixins import StudentRequiredMixin, TeacherRequiredMixin
 from core.navigation import build_navigation, get_current_area
@@ -96,6 +99,13 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 self.request.user.teacher_profile
             )[:5]
             context['requests_count'] = requests.count()
+            notify_teacher_charges(self.request.user.teacher_profile)
+            notify_platform_charges(self.request.user.teacher_profile)
+            context['overdue_charges'] = (
+                Charge.objects.for_teacher(self.request.user.teacher_profile)
+                .overdue()
+                .select_related('link__student__user')[:5]
+            )
             context['lessons_today'] = self.get_lessons_today(
                 self.request.user.teacher_profile
             )
@@ -104,6 +114,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 self.request.user.teacher_profile, context['requests_count']
             )
         else:
+            if area == Role.STUDENT:
+                notify_student_charges(self.request.user.student_profile)
             # O primeiro item é o próprio Início.
             context['shortcuts'] = build_navigation(self.request)['main'][1:]
         if area == Role.PLATFORM_ADMIN:

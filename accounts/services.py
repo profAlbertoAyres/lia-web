@@ -10,6 +10,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.utils.text import slugify
 
+from billing.services import update_per_lesson_charges
 from core.enums import Role
 from core.subdomains import RESERVED_SUBDOMAINS
 from notifications.services import notify
@@ -171,6 +172,8 @@ def end_link(link, ended_by):
     link.status = LinkStatus.ENDED
     link.save()
     cancel_link_schedule(link, ended_by)
+    # As aulas do mês em curso entram na última cobrança.
+    update_per_lesson_charges(link, close_current=True)
     if ended_by == link.teacher.user:
         notify(link.student.user, f'{link.teacher} encerrou o vínculo.')
     else:

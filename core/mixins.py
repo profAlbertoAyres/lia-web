@@ -1,4 +1,8 @@
+from django.contrib import messages
 from django.contrib.auth.mixins import UserPassesTestMixin
+from django.shortcuts import redirect
+
+SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS']
 
 
 class TeacherRequiredMixin(UserPassesTestMixin):
@@ -7,6 +11,20 @@ class TeacherRequiredMixin(UserPassesTestMixin):
     def test_func(self):
         self.teacher = getattr(self.request.user, 'teacher_profile', None)
         return self.teacher is not None and self.teacher.is_approved
+
+    def dispatch(self, request, *args, **kwargs):
+        """Em atraso com a plataforma, o professor só consulta."""
+        if (
+            request.method not in SAFE_METHODS
+            and self.test_func()
+            and self.teacher.is_read_only
+        ):
+            messages.error(
+                request,
+                'Sua assinatura está em atraso: você só pode consultar.',
+            )
+            return redirect('dashboard')
+        return super().dispatch(request, *args, **kwargs)
 
 
 class StudentRequiredMixin(UserPassesTestMixin):

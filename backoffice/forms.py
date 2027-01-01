@@ -3,6 +3,10 @@ from django.db import transaction
 
 from accounts.forms import TeacherSignupForm
 from accounts.models import TeacherProfile, User
+from billing.forms import LocalizedAmountMixin
+from scheduling.forms import date_input
+
+from .models import PlatformCharge, Subscription
 
 
 class TeacherCreateForm(TeacherSignupForm):
@@ -67,3 +71,49 @@ class TeacherUpdateForm(forms.ModelForm):
             setattr(teacher.user, name, self.cleaned_data[name])
         teacher.user.save(update_fields=fields)
         return teacher
+
+
+class SubscriptionForm(LocalizedAmountMixin, forms.ModelForm):
+    first_due_date = forms.DateField(
+        label='Primeiro vencimento', widget=date_input()
+    )
+
+    class Meta:
+        model = Subscription
+        fields = ['amount', 'tolerance_days', 'is_active']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.localize_amount()
+        # Com cobrança em aberto, a próxima sai sozinha ao marcar como paga.
+        if self.instance.teacher.platform_charges.unpaid().exists():
+            del self.fields['first_due_date']
+        else:
+            self.fields['first_due_date'].required = False
+
+    def clean(self):
+        data = super().clean()
+        if (
+            data.get('is_active')
+            and 'first_due_date' in self.fields
+            and 'first_due_date' not in self.errors
+            and not data.get('first_due_date')
+        ):
+            self.add_error('first_due_date', 'Informe o primeiro vencimento.')
+        return data
+
+
+class PlatformChargeForm(LocalizedAmountMixin, forms.ModelForm):
+    class Meta:
+        model = PlatformCharge
+        fields = ['amount', 'due_date']
+        widgets = {'due_date': date_input()}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.localize_amount()
+
+    def save(self, commit=True):
+        if 'due_date' in self.changed_data:
+            self.instance.due_day = self.cleaned_data['due_date'].day
+        return super().save(commit)

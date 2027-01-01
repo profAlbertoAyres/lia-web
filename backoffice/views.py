@@ -32,6 +32,7 @@ from workouts.models import Exercise, MuscleGroup
 from workouts.views import ExerciseFilterMixin
 
 from .forms import TeacherCreateForm, TeacherUpdateForm
+from .models import Subscription
 
 STUDENT_COUNT = Count(
     'student_links',
@@ -159,6 +160,10 @@ class TeacherDetailView(PermissionRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         return super().get_context_data(
             page_url=build_tenant_url(self.request, self.object.subdomain),
+            subscription=Subscription.objects.filter(
+                teacher=self.object
+            ).first(),
+            charges=self.object.platform_charges.order_by('-due_date'),
             **kwargs,
         )
 

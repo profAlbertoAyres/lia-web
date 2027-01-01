@@ -22,6 +22,7 @@
       {% include 'includes/app_header.html' %}
       <main class="app-main">
         {% bootstrap_messages %}
+        {% if nav.is_read_only %}<div class="alert alert-warning" role="note">Sua assinatura está em atraso. Você pode consultar tudo, mas não criar nem alterar. <a href="{% url 'my_subscription' %}">Ver assinatura</a></div>{% endif %}
         {% block content %}{% endblock %}
       </main>
       {% include 'includes/app_footer.html' %}

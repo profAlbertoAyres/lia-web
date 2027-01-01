@@ -47,12 +47,15 @@ MORE_MENU = {
         MenuItem('Mensalidades', 'cash-coin', 'payments'),
         MenuItem('Exercícios', 'collection-play', 'exercises'),
         MenuItem('Editar perfil', 'person-gear', 'profile_edit'),
+        MenuItem('Minha assinatura', 'receipt', 'my_subscription'),
     ],
     Role.STUDENT: [
+        MenuItem('Mensalidades', 'cash-coin', 'my_payments'),
         MenuItem('Meus professores', 'person-badge', 'my_teachers'),
         ACCOUNT,
     ],
     Role.PLATFORM_ADMIN: [
+        MenuItem('Pagamentos', 'cash-coin', 'backoffice:payment_list'),
         MenuItem(
             'Grupos musculares',
             'person-arms-up',
@@ -124,10 +127,12 @@ def build_navigation(request):
     # No computador, as notificações ficam no sino.
     account_urls = {item['url'] for item in [*account, more[0]]}
     teacher_page_url = ''
+    is_read_only = False
     if area == Role.TEACHER:
         teacher_page_url = build_tenant_url(
             request, request.user.teacher_profile.subdomain
         )
+        is_read_only = request.user.teacher_profile.is_read_only
     return {
         'area': area,
         'main': main,
@@ -135,6 +140,7 @@ def build_navigation(request):
         'side': [item for item in more if item['url'] not in account_urls],
         'account': account,
         'unread_count': unread_count,
+        'is_read_only': is_read_only,
         'title': next(
             (item['label'] for item in [*main, *more] if item['active']), ''
         ),

@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import LinkStatus, TeacherProfile
+from billing.services import check_can_schedule, sync_lesson, use_packages
 from notifications.services import notify
 
 from .models import (
@@ -85,6 +86,7 @@ def _create_lessons(fixed, until):
         start += datetime.timedelta(days=7)
     fixed.generated_until = until
     fixed.save()
+    use_packages(fixed.link)
 
 
 def check_slot(link, starts_at, minutes, ignore=None):
@@ -168,6 +170,7 @@ def get_free_slots(link, date, ignore=None):
 def request_lesson(link, starts_at, user, replaces=None):
     """Pedido do aluno: ocupa o lugar, mas só vale com a confirmação."""
     lock_teacher(link.teacher)
+    check_can_schedule(link, replaces)
     date = timezone.localdate(starts_at)
     limit = timezone.localdate() + datetime.timedelta(STUDENT_DAYS_AHEAD)
     if date > limit or starts_at not in get_free_slots(link, date, replaces):
@@ -190,6 +193,7 @@ def book_lesson(link, starts_at, user):
     create_fixed_lessons(link.teacher, timezone.localdate(starts_at))
     check_slot(link, starts_at, get_lesson_minutes(link))
     lesson = _create_lesson(link, starts_at, user, LessonStatus.CONFIRMED)
+    sync_lesson(lesson)
     # Aula passada é só registro do que já aconteceu.
     if not lesson.is_past:
         _notify_student(lesson, f'marcou aula em {lesson.when}')
@@ -223,6 +227,7 @@ def answer_lesson(lesson, accepted, user):
     old = lesson.replaces
     if accepted and old and old.status == LessonStatus.CONFIRMED:
         _set_cancelled(old, user)
+    sync_lesson(lesson)
     _notify_student(
         lesson,
         f'confirmou sua aula de {lesson.when}'
@@ -251,6 +256,7 @@ def _set_cancelled(lesson, user, is_charged=False):
     lesson.is_charged = is_charged
     lesson.changed_by = user
     lesson.save()
+    sync_lesson(lesson)
 
 
 @transaction.atomic
@@ -270,6 +276,8 @@ def add_fixed_lessons(link, slots, start_date, requested=False):
     Confere as próximas semanas antes de salvar.
     """
     lock_teacher(link.teacher)
+    if requested:
+        check_can_schedule(link)
     create_fixed_lessons(link.teacher)
     minutes = get_lesson_minutes(link)
     created = [

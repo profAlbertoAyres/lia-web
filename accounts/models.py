@@ -158,6 +158,13 @@ class TeacherProfile(models.Model):
         return self.status == ApprovalStatus.APPROVED
 
     @property
+    def is_read_only(self):
+        """Em atraso com a plataforma, passada a tolerância."""
+        return any(
+            charge.is_blocking for charge in self.platform_charges.unpaid()
+        )
+
+    @property
     def has_modalities(self):
         return self.modalities.filter(is_active=True).exists()
 

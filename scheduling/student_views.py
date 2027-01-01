@@ -11,6 +11,7 @@ from django.utils.dateparse import parse_datetime
 from django.views.generic import FormView, ListView, TemplateView, View
 
 from accounts.models import LinkStatus, TeacherStudent
+from billing.services import check_can_schedule
 from core.mixins import StudentRequiredMixin
 
 from .forms import FixedRequestForm
@@ -24,6 +25,15 @@ from .services import (
     request_lesson,
 )
 from .views import read_date
+
+
+def get_schedule_block(link):
+    """Motivo para o aluno não poder pedir aula; vazio se puder."""
+    try:
+        check_can_schedule(link)
+    except ValidationError as error:
+        return error.message
+    return ''
 
 
 class StudentScheduleMixin(StudentRequiredMixin):
@@ -51,6 +61,7 @@ class MyScheduleView(StudentScheduleMixin, TemplateView):
         links = list(self.get_links())
         for link in links:
             create_fixed_lessons(link.teacher)
+            link.block_reason = get_schedule_block(link)
         return super().get_context_data(
             links=links,
             lessons=self.get_lessons().busy().upcoming()[:20],

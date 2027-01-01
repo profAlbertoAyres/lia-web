@@ -1,0 +1,67 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Cobrança de {{ link.student }}{% endblock %}
+
+{% block content %}
+  <a class="app-link" href="{% url 'student_detail' link.pk %}">Voltar para {{ link.student }}</a>
+  <h1 class="h3 fw-bold mb-3 text-break">Cobrança de {{ link.student }}</h1>
+  {% if access and not access.can_schedule %}
+    <div class="alert alert-warning" role="note">Aluno bloqueado por atraso: {% if access.can_train %}não marca aula.{% else %}não marca aula nem treina.{% endif %} <a href="{% url 'billing_release' link.pk %}">Liberar até uma data</a></div>
+  {% elif release %}
+    <div class="alert alert-light" role="note">Liberado até {{ release.until|date:'d/m/Y' }}. <a href="{% url 'billing_release' link.pk %}">Mudar</a></div>
+  {% endif %}
+
+  {% if is_active %}
+    <div class="row g-3 mb-4">
+      <div class="col-lg-6">
+        <section class="app-panel h-100">
+          <h2 class="h5 fw-bold">Forma de cobrança</h2>
+          {% if plan %}
+            <p class="mb-3"><strong>{{ plan.get_kind_display }}</strong>{% if plan.amount and plan.kind != 'package' %}: R$ {{ plan.amount }}{% endif %}</p>
+            <a class="btn btn-outline-primary" href="{% url 'billing_plan' link.pk %}">Mudar</a>
+          {% else %}
+            <p>Ainda não definida.</p>
+            <a class="btn btn-primary" href="{% url 'billing_plan' link.pk %}">Definir</a>
+          {% endif %}
+          <a class="btn btn-outline-primary" href="{% url 'charge_create' link.pk %}">Nova cobrança avulsa</a>
+        </section>
+      </div>
+      {% if plan.kind == 'package' or packages %}
+        <div class="col-lg-6">
+          <section class="app-panel h-100">
+            <h2 class="h5 fw-bold">Pacotes</h2>
+            <p>Saldo: <strong>{{ balance }} aula{{ balance|pluralize }}</strong></p>
+            <ul class="app-list list-unstyled">
+              {% for package in packages %}<li><span>{{ package.left }} de {{ package.lessons }} aulas<span class="d-block text-body-secondary">{% if package.expires_on %}{% if package.is_expired %}Venceu{% else %}Vale até{% endif %} {{ package.expires_on|date:'d/m/Y' }}{% else %}Sem prazo{% endif %}</span></span><a href="{% url 'package_update' package.pk %}">Editar</a></li>{% endfor %}
+            </ul>
+            <a class="btn btn-primary" href="{% url 'package_create' link.pk %}">Novo pacote</a>
+          </section>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <h2 class="h5 fw-bold mb-3">Cobranças</h2>
+  {% for charge in charges %}
+    <div class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">
+      <div class="text-break">
+        <span class="d-block fw-semibold">{{ charge.description }} · R$ {{ charge.amount }}</span>
+        <span class="d-block text-body-secondary mb-1">Vencimento: {{ charge.due_date|date:'d/m/Y' }}{% if charge.paid_on %} · paga em {{ charge.paid_on|date:'d/m/Y' }}{% endif %}</span>
+        {% include 'billing/status.html' %}
+      </div>
+      {% if charge.paid_on %}
+        <form class="mt-3 mt-lg-0" method="post" action="{% url 'charge_action' charge.pk 'undo' %}">{% csrf_token %}<button class="btn btn-outline-primary" type="submit">Desfazer pagamento</button></form>
+      {% else %}
+        <form class="charge-pay mt-3 mt-lg-0" method="post" action="{% url 'charge_action' charge.pk 'pay' %}">
+          {% csrf_token %}
+          <label class="visually-hidden" for="paid-{{ charge.pk }}">Paga em</label>
+          <input class="form-control" type="date" name="paid_on" id="paid-{{ charge.pk }}" value="{% now 'Y-m-d' %}" max="{% now 'Y-m-d' %}">
+          <button class="btn btn-primary" type="submit">Marcar como paga</button>
+          <a class="btn btn-outline-primary" href="{% url 'charge_update' charge.pk %}">Editar</a>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>Nenhuma cobrança.</p>
+  {% endfor %}
+{% endblock %}

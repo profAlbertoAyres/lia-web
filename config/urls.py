@@ -21,6 +21,7 @@ from django.contrib.auth.views import LoginView
 from django.urls import include, path
 
 from accounts.forms import LoginForm
+from backoffice.payment_views import MySubscriptionView
 
 urlpatterns = [
     path('', include('website.urls')),
@@ -28,6 +29,7 @@ urlpatterns = [
     path('', include('accounts.urls')),
     path('', include('workouts.urls')),
     path('', include('scheduling.urls')),
+    path('', include('billing.urls')),
     path('', include('notifications.urls')),
     path(
         'accounts/login/',
@@ -35,6 +37,11 @@ urlpatterns = [
         name='login',
     ),
     path('accounts/', include('django.contrib.auth.urls')),
+    path(
+        'subscription/',
+        MySubscriptionView.as_view(),
+        name='my_subscription',
+    ),
     path('backoffice/', include('backoffice.urls')),
     path('admin/', admin.site.urls),
     # Só funciona com DEBUG; em produção, o servidor web entrega os arquivos.

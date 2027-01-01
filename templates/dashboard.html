@@ -12,7 +12,6 @@
   {% if area == 'teacher' %}
     <div class="d-none d-lg-block">{% include 'accounts/includes/teacher_summary.html' %}</div>
     <div class="row g-3 d-lg-none">
-      {# Aulas, treinos e mensalidades ficam vazios até as funções existirem. #}
       <section class="col-lg-7">
         <div class="app-panel app-panel-dark h-100">
           <h2 class="h5 fw-bold"><i class="bi bi-calendar-week me-2" aria-hidden="true"></i>Aulas de hoje</h2>
@@ -57,7 +56,13 @@
       <section class="col-md-6">
         <div class="app-panel h-100">
           <h2 class="h5 fw-bold"><i class="bi bi-cash-coin me-2" aria-hidden="true"></i>Mensalidades em atraso</h2>
-          <p class="mb-0">Nenhuma mensalidade em atraso.</p>
+          {% if overdue_charges %}
+            <ul class="app-list list-unstyled mb-0">
+              {% for charge in overdue_charges %}<li><a class="fw-semibold" href="{% url 'student_billing' charge.link_id %}">{{ charge.link.student }}</a><span class="text-body-secondary text-nowrap">R$ {{ charge.amount }}</span></li>{% endfor %}
+            </ul>
+          {% else %}
+            <p class="mb-0">Nenhuma mensalidade em atraso.</p>
+          {% endif %}
         </div>
       </section>
     </div>

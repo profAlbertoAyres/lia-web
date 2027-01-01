@@ -1,0 +1,1 @@
+<span class="badge {% if charge.paid_on %}text-bg-success{% elif charge.is_overdue %}text-bg-danger{% else %}text-bg-light border{% endif %}">{{ charge.status_label }}</span>

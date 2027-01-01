@@ -1,6 +1,5 @@
 {% include 'includes/dash_cards.html' with cards=teacher_summary.cards %}
 <div class="row g-3">
-  {# Aulas e mensalidades ficam vazias até as funções existirem. #}
   <section class="col-xl-8">
     <div class="dash-card">
       <div class="dash-card-head">
@@ -61,7 +60,13 @@
   <section class="col-xl-4">
     <div class="dash-card">
       <div class="dash-card-head"><h2>Mensalidades em atraso</h2></div>
-      <div class="dash-empty"><i class="bi bi-cash-coin" aria-hidden="true"></i><p>Nenhuma mensalidade em atraso.</p></div>
+      {% if overdue_charges %}
+        <table class="table dash-table">
+          <tbody>{% for charge in overdue_charges %}<tr><td><a class="fw-semibold text-break" href="{% url 'student_billing' charge.link_id %}">{{ charge.link.student }}</a></td><td>{{ charge.due_date|date:'d/m' }}</td><td class="text-end text-nowrap">R$ {{ charge.amount }}</td></tr>{% endfor %}</tbody>
+        </table>
+      {% else %}
+        <div class="dash-empty"><i class="bi bi-cash-coin" aria-hidden="true"></i><p>Nenhuma mensalidade em atraso.</p></div>
+      {% endif %}
     </div>
   </section>
 </div>

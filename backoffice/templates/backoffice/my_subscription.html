@@ -1,0 +1,15 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Minha assinatura{% endblock %}
+
+{% block content %}
+  <h1 class="app-page-title h3 fw-bold mb-3">Minha assinatura</h1>
+  <section class="app-panel mb-3">
+    {% if subscription %}<p>Valor: <strong>R$ {{ subscription.amount }} por mês</strong></p>{% else %}<p class="mb-0">Nenhuma cobrança da plataforma para você no momento.</p>{% endif %}
+    {% if charges %}
+      <ul class="app-list list-unstyled mb-0">
+        {% for charge in charges %}<li><span>Vencimento: {{ charge.due_date|date:'d/m/Y' }}<span class="d-block text-body-secondary">R$ {{ charge.amount }}</span></span>{% include 'billing/status.html' %}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+{% endblock %}

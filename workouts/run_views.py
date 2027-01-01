@@ -7,6 +7,7 @@ from django.views.generic import ListView, TemplateView, View
 from django.views.generic.base import ContextMixin
 
 from accounts.models import LinkStatus, TeacherStudent
+from billing.services import get_access
 from core.mixins import StudentRequiredMixin, TeacherRequiredMixin
 
 from .execution import (
@@ -61,6 +62,10 @@ class RunMixin:
     def get_workouts(self):
         return get_current_workouts(self.get_links())
 
+    def get_open_workouts(self):
+        """Os que podem ser feitos; o bloqueio vale só para o aluno."""
+        return self.get_workouts()
+
     def add_sheet_urls(self, sheet):
         sheet.url = self.get_url('sheet', sheet.pk)
         sheet.finish_url = self.get_url('sheet_finish', sheet.pk)
@@ -69,7 +74,7 @@ class RunMixin:
     def get_sheet(self, pk):
         sheet = get_object_or_404(
             WorkoutSheet.objects.filter(
-                workout__in=self.get_workouts()
+                workout__in=self.get_open_workouts()
             ).select_related('workout__link__teacher__user'),
             pk=pk,
         )
@@ -102,6 +107,20 @@ class StudentRunMixin(StudentRequiredMixin, RunMixin):
 
     def get_links(self):
         return TeacherStudent.objects.for_student(self.student)
+
+    def get_workouts(self):
+        workouts = super().get_workouts()
+        for workout in workouts:
+            access = get_access(workout.link)
+            workout.block_reason = '' if access.can_train else access.reason
+        return workouts
+
+    def get_open_workouts(self):
+        return [
+            workout
+            for workout in self.get_workouts()
+            if not workout.block_reason
+        ]
 
 
 class TeacherRunMixin(TeacherRequiredMixin, RunMixin):

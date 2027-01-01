@@ -1066,6 +1066,17 @@
   gap: 0.5rem;
 }
 
+/* Cobranças: data e botões na mesma linha quando couber. */
+.charge-pay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.charge-pay .form-control {
+  flex: 1 1 9rem;
+}
+
 /* Montagem do treino. */
 .sheet-group {
   border-left: 4px solid var(--lia-accent);

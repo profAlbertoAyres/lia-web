@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import payment_views, views
 
 app_name = 'backoffice'
 
@@ -40,6 +40,26 @@ urlpatterns = [
         'teachers/<int:pk>/resend-link/',
         views.TeacherResendLinkView.as_view(),
         name='teacher_resend_link',
+    ),
+    path(
+        'teachers/<int:pk>/subscription/',
+        payment_views.SubscriptionUpdateView.as_view(),
+        name='subscription',
+    ),
+    path(
+        'payments/',
+        payment_views.PlatformChargeListView.as_view(),
+        name='payment_list',
+    ),
+    path(
+        'payments/<int:pk>/edit/',
+        payment_views.PlatformChargeUpdateView.as_view(),
+        name='payment_update',
+    ),
+    path(
+        'payments/<int:pk>/<slug:action>/',
+        payment_views.PlatformChargeActionView.as_view(),
+        name='payment_action',
     ),
     path('modalities/', views.ModalityListView.as_view(), name='modality_list'),
     path(

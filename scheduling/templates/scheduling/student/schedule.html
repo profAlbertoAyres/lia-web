@@ -7,10 +7,12 @@
   {% for link in links %}
     <section class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">
       <p class="mb-3 mb-lg-0 fw-semibold text-break">Com {{ link.teacher }}</p>
+      {% if link.block_reason %}<p class="mb-0">{{ link.block_reason }}</p>{% else %}
       <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-primary" href="{% url 'lesson_request' link.pk %}">Pedir aula</a>
         <a class="btn btn-outline-primary" href="{% url 'fixed_request' link.pk %}">Pedir horário fixo</a>
       </div>
+      {% endif %}
     </section>
   {% empty %}
     <div class="app-panel mb-3"><div class="dash-empty"><i class="bi bi-calendar-week" aria-hidden="true"></i><p>Você ainda não tem professor.</p></div></div>

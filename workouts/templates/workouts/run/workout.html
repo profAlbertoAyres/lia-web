@@ -14,6 +14,9 @@
       <h2 class="h5 fw-bold mb-1 text-break">{{ workout.name }}</h2>
       <p class="text-body-secondary">{% if not student %}Com {{ workout.link.teacher }} · {% endif %}até {{ workout.end_date|date:'d/m/Y' }}</p>
       {% if workout.is_expired %}<div class="alert alert-warning" role="note">Este treino venceu em {{ workout.end_date|date:'d/m/Y' }}. {% if student %}Ainda pode ser feito.{% else %}Você ainda pode fazer, mas fale com seu professor.{% endif %}</div>{% endif %}
+      {% if workout.block_reason %}
+        <div class="alert alert-warning" role="note">{{ workout.block_reason }}</div>
+      {% else %}
       {% for sheet in workout.queue %}
         {% if forloop.first %}
           <div class="app-panel mb-3">
@@ -36,6 +39,7 @@
       {% empty %}
         <p>{% if student %}Este treino ainda não tem exercícios.{% else %}Seu professor ainda está montando este treino.{% endif %}</p>
       {% endfor %}
+      {% endif %}
     </section>
   {% empty %}
     <div class="app-panel">

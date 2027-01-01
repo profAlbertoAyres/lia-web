@@ -1,0 +1,66 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path(
+        'payments/',
+        views.ChargeListView.as_view(),
+        name='payments',
+    ),
+    path(
+        'payments/settings/',
+        views.BillingSettingsView.as_view(),
+        name='billing_settings',
+    ),
+    path(
+        'payments/<int:pk>/edit/',
+        views.ChargeUpdateView.as_view(),
+        name='charge_update',
+    ),
+    path(
+        'payments/<int:pk>/delete/',
+        views.ChargeDeleteView.as_view(),
+        name='charge_delete',
+    ),
+    path(
+        'payments/packages/<int:pk>/',
+        views.PackageUpdateView.as_view(),
+        name='package_update',
+    ),
+    path(
+        'payments/<int:pk>/<slug:action>/',
+        views.ChargePayView.as_view(),
+        name='charge_action',
+    ),
+    path(
+        'students/<int:pk>/billing/',
+        views.StudentBillingView.as_view(),
+        name='student_billing',
+    ),
+    path(
+        'students/<int:pk>/billing/plan/',
+        views.PlanUpdateView.as_view(),
+        name='billing_plan',
+    ),
+    path(
+        'students/<int:pk>/billing/release/',
+        views.ReleaseUpdateView.as_view(),
+        name='billing_release',
+    ),
+    path(
+        'students/<int:pk>/billing/packages/new/',
+        views.PackageCreateView.as_view(),
+        name='package_create',
+    ),
+    path(
+        'students/<int:pk>/billing/charges/new/',
+        views.ChargeCreateView.as_view(),
+        name='charge_create',
+    ),
+    path(
+        'my-payments/',
+        views.MyPaymentsView.as_view(),
+        name='my_payments',
+    ),
+]
