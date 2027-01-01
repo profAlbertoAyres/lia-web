@@ -1,11 +1,12 @@
 """Treino que o próprio aluno monta, separado dos treinos dos professores."""
+from django.db.models import Max
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
 
 from notifications.services import notify
 
-from .execution import describe_last
+from .execution import describe_performed
 from .models import PerformedSet, SessionShare, Workout
 
 
@@ -21,17 +22,46 @@ def get_sheets_with_loads(workout):
             'sheet_exercises__exercise', 'sheet_exercises__prescribed_sets'
         )
     )
+    last_times = get_last_times(workout)
     for sheet in sheets:
         sheet.items = list(sheet.sheet_exercises.all())
         for item in sheet.items:
-            item.last_time = describe_last(
-                PerformedSet.objects.filter(
-                    session__sheet=sheet,
-                    exercise=item.exercise,
-                    performed__gt=0,
-                ).select_related('session')
-            )
+            item.last_time = last_times.get((sheet.pk, item.exercise_id))
     return sheets
+
+
+def get_last_times(workout):
+    """Última vez de cada exercício em cada ficha, com duas consultas."""
+    performed = PerformedSet.objects.filter(
+        session__sheet__workout=workout, performed__gt=0
+    )
+    last_dates = {
+        (sheet, exercise): date
+        for sheet, exercise, date in performed.order_by()
+        .values_list('session__sheet', 'exercise')
+        .annotate(Max('session__started_at'))
+    }
+    found = {}
+    rows = (
+        performed.filter(session__started_at__in=set(last_dates.values()))
+        .select_related('session')
+    )
+    for row in rows:
+        key = (row.session.sheet_id, row.exercise_id)
+        if row.session.started_at == last_dates[key]:
+            found.setdefault(key, []).append(row)
+    return {
+        key: {
+            'date': last_dates[key],
+            # O mesmo exercício duas vezes na ficha: vale o primeiro.
+            'lines': describe_performed([
+                row
+                for row in rows
+                if row.exercise_order == rows[0].exercise_order
+            ]),
+        }
+        for key, rows in found.items()
+    }
 
 
 def can_share(session):

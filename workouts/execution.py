@@ -110,11 +110,6 @@ def get_last_time(workout, exercise, session=None):
     ).select_related('session')
     if session:
         rows = rows.exclude(session=session)
-    return describe_last(rows)
-
-
-def describe_last(rows):
-    """Data e resumo da vez mais recente entre as séries informadas."""
     last = rows.order_by('-session__started_at', 'exercise_order').first()
     if last is None:
         return None
