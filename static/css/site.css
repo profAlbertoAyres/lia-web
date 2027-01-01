@@ -2385,11 +2385,48 @@
   color: #fff;
 }
 
-.teacher-hero-cover {
-  display: block;
-  width: 100%;
+/* Corte diagonal: a faixa na cor de destaque é a mesma forma, atrás da foto. */
+.teacher-hero-cover,
+.teacher-hero::before {
   height: clamp(14rem, 40vw, 24rem);
+  clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+}
+
+.teacher-hero::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  right: 0;
+  width: 100%;
+  background-color: var(--lia-accent);
+}
+
+.teacher-hero-cover {
+  position: relative;
+}
+
+.teacher-hero-cover img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+}
+
+/* Na foto padrão, a pessoa está mais para cima. */
+.teacher-hero-cover.is-default img {
+  object-position: 45% 15%;
+}
+
+/* A foto se aproxima devagar, uma vez, quando a página abre. */
+@media (prefers-reduced-motion: no-preference) {
+  .teacher-hero-cover img {
+    animation: cover-zoom 8s ease-out both;
+  }
+}
+
+@keyframes cover-zoom {
+  to {
+    transform: scale(1.08);
+  }
 }
 
 .teacher-hero-text {
@@ -2753,27 +2790,20 @@ h3:has(+ .teacher-lines) {
   }
 }
 
-/* O texto ocupa a metade esquerda, toda na cor cheia; a capa surge depois. */
+/* O texto fica na metade esquerda, e a capa, na direita. */
 @media (min-width: 992px) {
-  .teacher-hero-cover {
+  .teacher-hero-cover,
+  .teacher-hero::before {
     position: absolute;
     top: 0;
     right: 0;
-    width: 62%;
+    width: 50%;
     height: 100%;
+    clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%);
   }
 
   .teacher-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: linear-gradient(90deg, var(--teacher-band) 50%, transparent 80%);
-  }
-
-  .teacher-hero .teacher-container {
-    position: relative;
-    z-index: 2;
+    width: calc(50% + 0.875rem);
   }
 
   .teacher-hero-text {

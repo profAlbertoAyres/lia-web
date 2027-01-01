@@ -24,7 +24,7 @@
   </header>
   <main class="teacher-page text-break">
     <section class="teacher-hero">
-      <img class="teacher-hero-cover" src="{% if page_theme.cover %}{{ page_theme.cover.url }}{% else %}{% static 'img/training.jpg' %}{% endif %}" alt="">
+      <div class="teacher-hero-cover{% if not page_theme.cover %} is-default{% endif %}"><img src="{% if page_theme.cover %}{{ page_theme.cover.url }}{% else %}{% static 'img/training.jpg' %}{% endif %}" alt=""></div>
       <div class="teacher-container container-xl">
         <div class="teacher-hero-text">
           {% if teacher.user.photo and not about_filled %}<img class="teacher-portrait mb-3" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}">{% endif %}
