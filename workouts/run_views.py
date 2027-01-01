@@ -26,6 +26,7 @@ from .execution import (
 )
 from .forms import PerformedForm
 from .models import SheetExercise, WorkoutSession, WorkoutSheet
+from .own import can_share
 from .services import get_blocks
 
 
@@ -52,10 +53,13 @@ class RunMixin:
             f'{self.url_prefix}_{name}', args=[*self.url_args, *args]
         )
 
+    def get_history_url(self):
+        return self.get_url('sessions')
+
     def get_context_data(self, **kwargs):
         return super().get_context_data(
             home_url=self.get_url('workout'),
-            history_url=self.get_url('sessions'),
+            history_url=self.get_history_url(),
             student=None if self.is_student else self.student,
             **kwargs,
         )
@@ -218,7 +222,7 @@ class ExerciseRunView(ContextMixin, View):
     def render_form(self, form):
         for item in self.block:
             item.last_time = get_last_time(
-                self.sheet.workout.link, item.exercise, self.session
+                self.sheet.workout, item.exercise, self.session
             )
         return render(
             self.request,
@@ -277,8 +281,11 @@ class SessionListView(ListView):
             'link__teacher__user', 'recorded_by'
         )
         for session in sessions:
-            session.url = self.get_url('session', session.pk)
+            session.url = self.get_session_url(session)
         return sessions
+
+    def get_session_url(self, session):
+        return self.get_url('session', session.pk)
 
 
 class SessionDetailView(TemplateView):
@@ -297,7 +304,7 @@ class SessionDetailView(TemplateView):
 
 
 class StudentSessionMixin(StudentRunMixin):
-    """O aluno mantém todo o histórico, mesmo de vínculo encerrado."""
+    """Com vínculo encerrado, o aluno vê só as datas em que treinou."""
 
     def get_sessions(self):
         return WorkoutSession.objects.for_student(self.student)
@@ -327,11 +334,28 @@ class MyExerciseView(StudentRunMixin, ExerciseRunView):
 
 
 class MySessionListView(StudentSessionMixin, SessionListView):
-    pass
+    def get_session_url(self, session):
+        if session.link and session.link.status != LinkStatus.APPROVED:
+            return ''
+        return super().get_session_url(session)
 
 
 class MySessionView(StudentSessionMixin, SessionDetailView):
-    pass
+    def get_sessions(self):
+        return super().get_sessions().with_details()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        session = context['session']
+        if session.student_id:
+            shared = set(session.shares.values_list('link_id', flat=True))
+            links = self.get_links().filter(status=LinkStatus.APPROVED)
+            context['share_links'] = [
+                {'link': link, 'is_shared': link.pk in shared}
+                for link in links.select_related('teacher__user')
+                if link.pk in shared or can_share(session)
+            ]
+        return context
 
 
 class StudentWorkoutView(TeacherRunMixin, WorkoutRunView):
@@ -356,3 +380,39 @@ class StudentSessionListView(TeacherSessionMixin, SessionListView):
 
 class StudentSessionView(TeacherSessionMixin, SessionDetailView):
     pass
+
+
+class SharedSessionMixin(TeacherRunMixin):
+    """Treino próprio que o aluno compartilhou com este professor."""
+
+    def get_sessions(self):
+        return WorkoutSession.objects.filter(shares__link=self.link)
+
+
+class SharedSessionListView(SharedSessionMixin, SessionListView):
+    template_name = 'workouts/run/shared_list.html'
+
+    def get_session_url(self, session):
+        return reverse(
+            'student_shared_session', args=[self.link.pk, session.pk]
+        )
+
+
+class SharedSessionView(SharedSessionMixin, TemplateView):
+    """Só o que foi feito no dia: sem o planejado e sem o que faltou."""
+
+    template_name = 'workouts/run/shared_session.html'
+
+    def get_context_data(self, **kwargs):
+        session = get_object_or_404(self.get_sessions(), pk=self.kwargs['pk'])
+        return super().get_context_data(
+            session=session,
+            exercises=[
+                {
+                    'exercise': rows[0].exercise,
+                    'lines': describe_performed(rows),
+                }
+                for rows in get_performed(session).values()
+            ],
+            **kwargs,
+        )

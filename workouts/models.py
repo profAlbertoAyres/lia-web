@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _
 
-from accounts.models import TeacherProfile, TeacherStudent
+from accounts.models import StudentProfile, TeacherProfile, TeacherStudent
 
 from .querysets import (
     ExerciseQuerySet,
@@ -145,13 +145,27 @@ class Exercise(models.Model):
 
 
 class Workout(models.Model):
-    """Treino de um aluno ou, sem vínculo e sem datas, modelo pronto."""
+    """Treino montado pelo professor ou pelo próprio aluno.
+
+    O do professor é de um aluno ou, sem vínculo e sem datas, modelo pronto.
+    O próprio só tem o aluno e a data em que foi montado.
+    """
 
     teacher = models.ForeignKey(
         TeacherProfile,
         on_delete=models.PROTECT,
         related_name='workouts',
         verbose_name=_('professor'),
+        null=True,
+        blank=True,
+    )
+    student = models.ForeignKey(
+        StudentProfile,
+        on_delete=models.PROTECT,
+        related_name='own_workouts',
+        verbose_name=_('aluno que montou'),
+        null=True,
+        blank=True,
     )
     link = models.ForeignKey(
         TeacherStudent,
@@ -173,16 +187,27 @@ class Workout(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=Q(
+                    teacher__isnull=False,
+                    student__isnull=True,
                     link__isnull=True,
                     start_date__isnull=True,
                     end_date__isnull=True,
                 )
                 | Q(
+                    teacher__isnull=False,
+                    student__isnull=True,
                     link__isnull=False,
                     start_date__isnull=False,
                     end_date__isnull=False,
+                )
+                | Q(
+                    teacher__isnull=True,
+                    student__isnull=False,
+                    link__isnull=True,
+                    start_date__isnull=False,
+                    end_date__isnull=True,
                 ),
-                name='workout_dates_only_with_student',
+                name='workout_single_owner_and_dates',
                 violation_error_message=_(
                     'Informe o início e o fim do treino do aluno. '
                     'O modelo pronto não tem datas.'
@@ -229,7 +254,7 @@ class Workout(models.Model):
 
     @property
     def is_template(self):
-        return self.link_id is None
+        return self.link_id is None and self.student_id is None
 
     @property
     def is_expired(self):
@@ -390,6 +415,17 @@ class WorkoutSession(models.Model):
         on_delete=models.PROTECT,
         related_name='workout_sessions',
         verbose_name=_('aluno'),
+        null=True,
+        blank=True,
+    )
+    # Só no treino que o próprio aluno montou.
+    student = models.ForeignKey(
+        StudentProfile,
+        on_delete=models.PROTECT,
+        related_name='own_workout_sessions',
+        verbose_name=_('aluno que montou'),
+        null=True,
+        blank=True,
     )
     sheet = models.ForeignKey(
         WorkoutSheet,
@@ -417,6 +453,11 @@ class WorkoutSession(models.Model):
         ordering = ['-started_at']
         constraints = [
             models.CheckConstraint(
+                condition=Q(link__isnull=False, student__isnull=True)
+                | Q(link__isnull=True, student__isnull=False),
+                name='workout_session_single_owner',
+            ),
+            models.CheckConstraint(
                 condition=Q(finished_at__isnull=True)
                 | Q(finished_at__gte=F('started_at')),
                 name='workout_session_finish_after_start',
@@ -430,8 +471,45 @@ class WorkoutSession(models.Model):
         return f'{self.workout_name} / {self.sheet_name}'
 
     def clean(self):
-        if self.sheet_id and self.sheet.workout.link_id != self.link_id:
+        if self.sheet_id and (
+            self.sheet.workout.link_id != self.link_id
+            or self.sheet.workout.student_id != self.student_id
+        ):
             raise ValidationError(gettext('Esta ficha não é deste aluno.'))
+
+    @property
+    def is_today(self):
+        return timezone.localdate(self.started_at) == timezone.localdate()
+
+
+class SessionShare(models.Model):
+    """Treino próprio de um dia, que o aluno mostrou a um professor dele."""
+
+    session = models.ForeignKey(
+        WorkoutSession,
+        on_delete=models.CASCADE,
+        related_name='shares',
+        verbose_name=_('treino realizado'),
+    )
+    link = models.ForeignKey(
+        TeacherStudent,
+        on_delete=models.PROTECT,
+        related_name='session_shares',
+        verbose_name=_('vínculo'),
+    )
+    created_at = models.DateTimeField(_('compartilhado em'), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('treino compartilhado')
+        verbose_name_plural = _('treinos compartilhados')
+        constraints = [
+            models.UniqueConstraint(
+                fields=['session', 'link'], name='unique_session_share'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.session} / {self.link}'
 
 
 class PerformedSet(models.Model):

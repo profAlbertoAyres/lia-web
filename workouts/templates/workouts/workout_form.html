@@ -6,6 +6,7 @@
 {% block content %}
   <div class="app-form app-panel">
     <h1 class="h3 fw-bold mb-3">{{ title }}</h1>
+    {% if replaces %}<p class="text-break">{% blocktranslate %}{{ replaces }} passa a ser o treino anterior, só para consulta.{% endblocktranslate %}</p>{% endif %}
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
@@ -20,7 +21,7 @@
       </div>
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% if object %}{% translate "Salvar treino" %}{% else %}{% translate "Criar e montar" %}{% endif %}</button>
-        <a class="btn btn-outline-danger" href="{% if object %}{% url 'workout_detail' object.pk %}{% else %}{% url 'workouts' %}{% endif %}">{% translate "Cancelar" %}</a>
+        <a class="btn btn-outline-danger" href="{% if object %}{% url view.url_prefix|add:'workout_detail' object.pk %}{% elif view.is_own %}{% url 'own_workout' %}{% else %}{% url 'workouts' %}{% endif %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

@@ -1,0 +1,20 @@
+{% extends 'base_app.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Treino compartilhado" %}{% endblock %}
+
+{% block content %}
+  <a class="app-link" href="{% url 'student_detail' view.link.pk %}">{% blocktranslate %}Voltar para {{ student }}{% endblocktranslate %}</a>
+  <h1 class="h3 fw-bold mb-1">{% translate "Treino compartilhado" %}</h1>
+  <p class="text-body-secondary text-break">{{ student }} · {{ session.started_at|date:'d/m/Y' }}</p>
+  <div class="row g-3">
+    {% for item in exercises %}
+      <div class="col-lg-6">
+        <section class="app-panel h-100">
+          <h2 class="h5 fw-bold text-break">{{ item.exercise }}</h2>
+          {% for line in item.lines %}<p class="mb-0">{{ line }}</p>{% endfor %}
+        </section>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

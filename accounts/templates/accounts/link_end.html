@@ -10,10 +10,10 @@
       <li>{% translate "As próximas aulas marcadas são canceladas." %}</li>
       {% if is_teacher %}
         <li>{% translate "Você passa a ver só o nome e as cobranças deste aluno." %}</li>
-        <li>{% translate "O aluno continua com todo o histórico dele." %}</li>
+        <li>{% translate "O aluno deixa de ver os treinos que você montou. Ele continua vendo as avaliações, o gráfico de cargas e as datas em que treinou." %}</li>
       {% else %}
         <li>{% translate "O professor deixa de ver seus treinos e avaliações, e continua vendo as cobranças." %}</li>
-        <li>{% translate "Seu histórico continua com você." %}</li>
+        <li>{% translate "Você deixa de ver os treinos deste professor. Continua vendo suas avaliações, o gráfico de cargas e as datas em que treinou." %}</li>
       {% endif %}
     </ul>
     <form method="post">

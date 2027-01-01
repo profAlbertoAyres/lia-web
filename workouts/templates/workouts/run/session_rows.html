@@ -2,13 +2,18 @@
 {% if sessions %}
   <div class="list-group mb-3">
     {% for session in sessions %}
+      {% if not session.url %}
+        {# Vínculo encerrado: o treino é do professor, e o aluno vê só a data. #}
+        <div class="list-group-item text-break"><span class="d-block fw-semibold">{{ session.started_at|date:'d/m/Y' }}</span><span class="d-block text-body-secondary">{{ session.link.teacher }}</span></div>
+      {% else %}
       <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{{ session.url }}">
         <span class="flex-grow-1 text-break">
           <span class="d-block fw-semibold">{{ session.sheet_name }}</span>
-          <span class="d-block text-body-secondary">{{ session.started_at|date:'d/m/Y' }} · {{ session.workout_name }}{% if show_teacher %} · {{ session.link.teacher }}{% endif %}{% if not session.finished_at %} · {% translate "em andamento" %}{% endif %}</span>
+          <span class="d-block text-body-secondary">{{ session.started_at|date:'d/m/Y' }} · {{ session.workout_name }}{% if show_teacher %} · {% if session.student_id %}{% translate "Meu treino" %}{% else %}{{ session.link.teacher }}{% endif %}{% endif %}{% if not session.finished_at %} · {% translate "em andamento" %}{% endif %}</span>
         </span>
         <i class="bi bi-chevron-right" aria-hidden="true"></i>
       </a>
+      {% endif %}
     {% endfor %}
   </div>
 {% else %}

@@ -916,9 +916,19 @@ class StudentDetailView(StudentLinkMixin, DetailView):
             session.url = reverse(
                 'student_session', args=[self.object.pk, session.pk]
             )
+        shared_sessions = []
+        if self.object.status == LinkStatus.APPROVED:
+            shared_sessions = WorkoutSession.objects.filter(
+                shares__link=self.object
+            )[:3]
+        for session in shared_sessions:
+            session.url = reverse(
+                'student_shared_session', args=[self.object.pk, session.pk]
+            )
         return super().get_context_data(
             workouts=self.object.workouts.order_by('-start_date'),
             sessions=sessions,
+            shared_sessions=shared_sessions,
             lesson_minutes=get_lesson_minutes(self.object),
             **kwargs,
         )

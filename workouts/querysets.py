@@ -31,7 +31,11 @@ class WorkoutQuerySet(TenantQuerySet):
         )
 
     def templates(self):
-        return self.filter(link=None)
+        return self.filter(link=None, student=None)
+
+    def own(self, student):
+        """Os que o próprio aluno montou, do atual para o mais antigo."""
+        return self.filter(student=student).order_by('-pk')
 
     def active(self):
         today = timezone.localdate()
@@ -50,3 +54,16 @@ class WorkoutSessionQuerySet(TenantQuerySet):
         return super().for_teacher(teacher).filter(
             link__status=LinkStatus.APPROVED,
         )
+
+    def for_student(self, student):
+        """Feitos com professores e no treino próprio atual ou anterior."""
+        own = student.own_workouts.order_by('-pk')[:2]
+        since = min((workout.start_date for workout in own), default=None)
+        sessions = Q(link__student=student)
+        if since:
+            sessions |= Q(student=student, started_at__date__gte=since)
+        return self.filter(sessions)
+
+    def with_details(self):
+        """Encerrado o vínculo, o treino do professor não é mais mostrado."""
+        return self.filter(Q(link=None) | Q(link__status=LinkStatus.APPROVED))

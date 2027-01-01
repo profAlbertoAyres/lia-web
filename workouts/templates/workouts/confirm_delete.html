@@ -7,7 +7,7 @@
   <div class="app-form app-panel">
     <h1 class="h3 fw-bold mb-3">{{ title }}</h1>
     <p class="text-break">{{ item }}</p>
-    <p>{% translate "O histórico do que o aluno já executou continua guardado. Esta ação não pode ser desfeita." %}</p>
+    <p>{% if view.is_own %}{% translate "Esta ação não pode ser desfeita." %}{% else %}{% translate "O histórico do que o aluno já executou continua guardado. Esta ação não pode ser desfeita." %}{% endif %}</p>
     <form method="post">
       {% csrf_token %}
       <div class="form-actions">

@@ -1,21 +1,21 @@
 {% load i18n %}
 <div class="sheet-exercise">
-  <a class="sheet-exercise-text" href="{% url 'sheet_exercise_update' item.pk %}">
+  <a class="sheet-exercise-text" href="{% url view.url_prefix|add:'sheet_exercise_update' item.pk %}">
     <span class="d-block fw-semibold">{{ item.exercise }}</span>
     {% for line in item.describe_sets %}<span class="d-block">{{ line }}</span>{% endfor %}
     {% if item.rest_seconds is not None %}<span class="d-block text-body-secondary">{% blocktranslate with rest_seconds=item.rest_seconds %}Descanso: {{ rest_seconds }} s{% endblocktranslate %}</span>{% endif %}
     {% if item.notes %}<span class="d-block text-body-secondary">{{ item.notes|linebreaksbr }}</span>{% endif %}
   </a>
   <div class="d-flex flex-wrap gap-2 mt-2">
-    <a class="btn btn-outline-primary" href="{% url 'sheet_exercise_update' item.pk %}">{% translate "Editar" %}</a>
+    <a class="btn btn-outline-primary" href="{% url view.url_prefix|add:'sheet_exercise_update' item.pk %}">{% translate "Editar" %}</a>
     {% if item != first_item %}
-      <button class="btn btn-light" type="submit" id="up-{{ item.pk }}" formaction="{% url 'sheet_exercise_arrange' item.pk 'up' %}" hx-post="{% url 'sheet_exercise_arrange' item.pk 'up' %}" aria-label="{% blocktranslate with exercise=item.exercise %}Subir {{ exercise }}{% endblocktranslate %}"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+      <button class="btn btn-light" type="submit" id="up-{{ item.pk }}" formaction="{% url view.url_prefix|add:'sheet_exercise_arrange' item.pk 'up' %}" hx-post="{% url view.url_prefix|add:'sheet_exercise_arrange' item.pk 'up' %}" aria-label="{% blocktranslate with exercise=item.exercise %}Subir {{ exercise }}{% endblocktranslate %}"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
     {% endif %}
     {% if item != last_item %}
-      <button class="btn btn-light" type="submit" id="down-{{ item.pk }}" formaction="{% url 'sheet_exercise_arrange' item.pk 'down' %}" hx-post="{% url 'sheet_exercise_arrange' item.pk 'down' %}" aria-label="{% blocktranslate with exercise=item.exercise %}Descer {{ exercise }}{% endblocktranslate %}"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+      <button class="btn btn-light" type="submit" id="down-{{ item.pk }}" formaction="{% url view.url_prefix|add:'sheet_exercise_arrange' item.pk 'down' %}" hx-post="{% url view.url_prefix|add:'sheet_exercise_arrange' item.pk 'down' %}" aria-label="{% blocktranslate with exercise=item.exercise %}Descer {{ exercise }}{% endblocktranslate %}"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
     {% endif %}
     {% if item != first_item %}
-      <button class="btn btn-light" type="submit" id="group-{{ item.pk }}" formaction="{% url 'sheet_exercise_arrange' item.pk 'group' %}" hx-post="{% url 'sheet_exercise_arrange' item.pk 'group' %}">{% if grouped %}{% translate "Separar" %}{% else %}{% translate "Juntar ao de cima" %}{% endif %}</button>
+      <button class="btn btn-light" type="submit" id="group-{{ item.pk }}" formaction="{% url view.url_prefix|add:'sheet_exercise_arrange' item.pk 'group' %}" hx-post="{% url view.url_prefix|add:'sheet_exercise_arrange' item.pk 'group' %}">{% if grouped %}{% translate "Separar" %}{% else %}{% translate "Juntar ao de cima" %}{% endif %}</button>
     {% endif %}
   </div>
 </div>

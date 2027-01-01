@@ -1,0 +1,36 @@
+{% extends 'base_app.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Meu treino" %}{% endblock %}
+
+{% block content %}
+  <h1 class="app-page-title h3 fw-bold mb-3">{% translate "Meu treino" %}</h1>
+  {% for workout in workouts %}
+    <section class="mb-4">
+      <h2 class="h5 fw-bold mb-1 text-break">{{ workout.name }}</h2>
+      <p class="text-body-secondary">{% blocktranslate with start_date=workout.start_date|date:'d/m/Y' %}desde {{ start_date }}{% endblocktranslate %}</p>
+      {% include 'workouts/run/queue.html' %}
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <a class="btn btn-outline-primary" href="{% url 'own_workout_detail' workout.pk %}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>{% translate "Editar treino" %}</a>
+        <a class="btn btn-outline-primary" href="{% url 'own_workout_loads' workout.pk %}">{% translate "Exercícios e cargas" %}</a>
+      </div>
+    </section>
+  {% empty %}
+    <div class="app-panel mb-3">
+      <div class="dash-empty"><i class="bi bi-pencil-square" aria-hidden="true"></i><p>{% translate "Monte o seu treino com os exercícios da biblioteca." %}</p><a class="btn btn-primary" href="{% url 'own_workout_create' %}">{% translate "Montar meu treino" %}</a></div>
+    </div>
+  {% endfor %}
+  {% if previous %}
+    <h2 class="h5 fw-bold mb-3">{% translate "Treino anterior" %}</h2>
+    <div class="list-group mb-4">
+      <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% url 'own_workout_loads' previous.pk %}">
+        <span class="flex-grow-1 text-break"><span class="d-block fw-semibold">{{ previous.name }}</span><span class="d-block text-body-secondary">{% translate "Exercícios e cargas" %}</span></span>
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  {% endif %}
+  <div class="d-flex flex-wrap gap-2">
+    {% if workouts %}<a class="btn btn-outline-primary" href="{% url 'own_workout_create' %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{% translate "Montar outro treino" %}</a>{% endif %}
+    <a class="btn btn-outline-primary" href="{{ history_url }}"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{% translate "Ver treinos feitos" %}</a>
+  </div>
+{% endblock %}

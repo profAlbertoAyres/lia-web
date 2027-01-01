@@ -18,28 +18,7 @@
       {% if workout.block_reason %}
         <div class="alert alert-warning" role="note">{{ workout.block_reason }}</div>
       {% else %}
-      {% for sheet in workout.queue %}
-        {% if forloop.first %}
-          <div class="app-panel mb-3">
-            <p class="mb-1 fw-semibold text-body-secondary">{% if sheet.in_progress %}{% translate "Em andamento" %}{% else %}{% translate "Da vez" %}{% endif %}</p>
-            <h3 class="h4 fw-bold mb-1 text-break">{{ sheet.name }}</h3>
-            <p>{% blocktranslate count number=sheet.exercise_count %}{{ number }} exercício{% plural %}{{ number }} exercícios{% endblocktranslate %}{% if sheet.last_done %} · {% blocktranslate with last_done=sheet.last_done|date:'d/m' %}última vez: {{ last_done }}{% endblocktranslate %}{% endif %}</p>
-            <a class="btn btn-primary" href="{{ sheet.url }}" aria-label="{% if sheet.in_progress %}{% translate 'Continuar' %}{% else %}{% translate 'Começar' %}{% endif %} {{ sheet.name }}">{% if sheet.in_progress %}{% translate "Continuar" %}{% else %}{% translate "Começar" %}{% endif %}</a>
-          </div>
-          {% if not forloop.last %}<h3 class="h6 fw-bold mb-2">{% translate "Ou escolha outro" %}</h3><div class="list-group">{% endif %}
-        {% else %}
-          <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{{ sheet.url }}">
-            <span class="flex-grow-1 text-break">
-              <span class="d-block fw-semibold">{{ sheet.name }}</span>
-              <span class="d-block text-body-secondary">{% blocktranslate count number=sheet.exercise_count %}{{ number }} exercício{% plural %}{{ number }} exercícios{% endblocktranslate %} · {% if sheet.in_progress %}{% translate "em andamento" %}{% elif sheet.last_done %}{% blocktranslate with last_done=sheet.last_done|date:'d/m' %}última vez: {{ last_done }}{% endblocktranslate %}{% else %}{% translate "ainda não feito" %}{% endif %}</span>
-            </span>
-            <i class="bi bi-chevron-right" aria-hidden="true"></i>
-          </a>
-          {% if forloop.last %}</div>{% endif %}
-        {% endif %}
-      {% empty %}
-        <p>{% if student %}{% translate "Este treino ainda não tem exercícios." %}{% else %}{% translate "Seu professor ainda está montando este treino." %}{% endif %}</p>
-      {% endfor %}
+      {% include 'workouts/run/queue.html' %}
       {% endif %}
     </section>
   {% empty %}
@@ -47,5 +26,8 @@
       <div class="dash-empty"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><p>{% if student %}{% translate "Este aluno não tem treino ativo." %}{% elif view.student.has_teacher %}{% translate "Você ainda não tem treino. Quando seu professor montar, ele aparece aqui." %}{% else %}{% translate "Você ainda não tem professor. Escolha um para ele montar o seu treino." %}{% endif %}</p>{% if not student and not view.student.has_teacher %}<a class="btn btn-primary" href="{% url 'teacher_link_choice' %}">{% translate "Escolher professor" %}</a>{% endif %}</div>
     </div>
   {% endfor %}
-  <a class="app-link" href="{{ history_url }}">{% translate "Ver treinos feitos" %}</a>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <a class="btn btn-outline-primary" href="{{ history_url }}"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{% translate "Ver treinos feitos" %}</a>
+    {% if not student %}<a class="btn btn-outline-primary" href="{% url 'own_workout' %}"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>{% translate "Meu treino" %}</a>{% endif %}
+  </div>
 {% endblock %}

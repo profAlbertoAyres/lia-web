@@ -1,5 +1,6 @@
 from django import forms
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
@@ -107,6 +108,20 @@ class WorkoutForm(WorkoutTemplateForm):
             self.fields[name].required = True
 
 
+class OwnWorkoutForm(forms.ModelForm):
+    """Treino que o próprio aluno monta: só tem nome e começa em branco."""
+
+    class Meta:
+        model = Workout
+        fields = ['name']
+
+    def __init__(self, *args, student, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk is None:
+            self.instance.student = student
+            self.instance.start_date = timezone.localdate()
+
+
 class WorkoutSourceMixin(forms.Form):
     """Na criação, o treino pode partir de um modelo ou de outro treino."""
 
@@ -177,8 +192,11 @@ class SheetExercisesAddForm(forms.Form):
     )
     sets = sets_field()
 
-    def __init__(self, *args, teacher, **kwargs):
+    def __init__(self, *args, teacher, search_url=None, **kwargs):
+        """Sem professor, só a biblioteca comum."""
         super().__init__(*args, **kwargs)
+        if search_url:
+            self.fields['exercises'].widget.url_name = search_url
         self.fields['exercises'].queryset = Exercise.objects.available_to(
             teacher
         ).select_related('muscle_group')

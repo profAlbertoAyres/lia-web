@@ -66,5 +66,12 @@
       {% include 'workouts/run/session_rows.html' %}
       {% if sessions %}<a class="app-link" href="{% url 'student_sessions' link.pk %}">{% translate "Ver todos" %}</a>{% endif %}
     </section>
+    {% if shared_sessions %}
+      <section class="mt-4">
+        <h2 class="h5 fw-bold mb-3">{% translate "Compartilhados pelo aluno" %}</h2>
+        {% include 'workouts/run/shared_rows.html' with sessions=shared_sessions %}
+        <a class="app-link" href="{% url 'student_shared_sessions' link.pk %}">{% translate "Ver todos" %}</a>
+      </section>
+    {% endif %}
   {% endif %}
 {% endblock %}

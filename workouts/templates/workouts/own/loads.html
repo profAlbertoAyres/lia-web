@@ -1,0 +1,28 @@
+{% extends 'base_app.html' %}
+{% load i18n %}
+
+{% block title %}{{ workout.name }}{% endblock %}
+
+{% block content %}
+  <p class="mb-1 text-body-secondary">{% if is_current %}{% translate "Treino atual" %}{% else %}{% translate "Treino anterior" %}{% endif %}</p>
+  <h1 class="h3 fw-bold mb-3 text-break">{{ workout.name }}</h1>
+  <div class="row g-3 mb-3">
+    {% for sheet in sheets %}
+      <div class="col-lg-6">
+        <section class="app-panel h-100">
+          <h2 class="h5 fw-bold text-break">{{ sheet.name }}</h2>
+          <ul class="app-list list-unstyled mb-0">
+            {% for item in sheet.items %}
+              <li class="d-block text-break">
+                <span class="d-block fw-semibold">{{ item.exercise }}</span>
+                {% for line in item.describe_sets %}<span class="d-block">{{ line }}</span>{% endfor %}
+                {% if item.last_time %}<span class="d-block text-body-secondary"><strong>{% blocktranslate with date=item.last_time.date|date:'d/m' %}Última vez, em {{ date }}:{% endblocktranslate %}</strong> {{ item.last_time.lines|join:'; ' }}</span>{% else %}<span class="d-block text-body-secondary">{% translate "ainda não feito" %}</span>{% endif %}
+              </li>
+            {% empty %}<li>{% translate "Sem exercícios" %}</li>{% endfor %}
+          </ul>
+        </section>
+      </div>
+    {% endfor %}
+  </div>
+  <a class="btn btn-outline-primary" href="{% url 'own_workout' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para o meu treino" %}</a>
+{% endblock %}

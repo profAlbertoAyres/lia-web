@@ -3,11 +3,11 @@ import datetime
 from itertools import groupby
 
 from django.db import transaction
-from django.db.models import Count, Max
+from django.db.models import Count, Max, Q
 from django.utils import timezone
 from django.utils.translation import gettext
 
-from accounts.models import LinkStatus, TeacherStudent
+from accounts.models import LinkStatus, StudentProfile, TeacherStudent
 
 from .models import (
     PerformedSet,
@@ -79,7 +79,7 @@ def get_performed(session):
     """Séries anotadas, por exercício e posição; só o que foi feito."""
     performed = {}
     if session:
-        for row in session.performed_sets.all():
+        for row in session.performed_sets.select_related('exercise'):
             key = (row.exercise_id, row.exercise_order)
             performed.setdefault(key, []).append(row)
     return {
@@ -100,13 +100,21 @@ def describe_performed(rows):
     return describe_sets(rows[0].measure, sets)
 
 
-def get_last_time(link, exercise, session=None):
-    """Última vez que o aluno fez o exercício com este professor."""
+def get_last_time(workout, exercise, session=None):
+    """Última vez com o mesmo professor ou, no treino próprio, sem ele."""
     rows = PerformedSet.objects.filter(
-        session__link=link, exercise=exercise, performed__gt=0
+        session__link=workout.link_id,
+        session__student=workout.student_id,
+        exercise=exercise,
+        performed__gt=0,
     ).select_related('session')
     if session:
         rows = rows.exclude(session=session)
+    return describe_last(rows)
+
+
+def describe_last(rows):
+    """Data e resumo da vez mais recente entre as séries informadas."""
     last = rows.order_by('-session__started_at', 'exercise_order').first()
     if last is None:
         return None
@@ -156,13 +164,17 @@ def record_exercises(sheet, results, user):
     Os valores são {(série, etapa): (realizado, carga)}. Anotar de novo
     substitui o que havia, para o clique repetido não duplicar.
     """
-    link = TeacherStudent.objects.select_for_update().get(
-        pk=sheet.workout.link_id
-    )
+    workout = sheet.workout
+    # Trava o dono do treino, para dois cliques não abrirem duas anotações.
+    if workout.student_id:
+        StudentProfile.objects.select_for_update().get(pk=workout.student_id)
+    else:
+        TeacherStudent.objects.select_for_update().get(pk=workout.link_id)
     session = get_today_session(sheet) or WorkoutSession.objects.create(
-        link=link,
+        link_id=workout.link_id,
+        student_id=workout.student_id,
         sheet=sheet,
-        workout_name=sheet.workout.name,
+        workout_name=workout.name,
         sheet_name=sheet.name,
         recorded_by=user,
     )
@@ -201,7 +213,7 @@ def finish_session(session, finished_at=None):
 def close_old_sessions(student):
     """Fecha o que ficou aberto em dias anteriores, com o que foi feito."""
     sessions = WorkoutSession.objects.filter(
-        link__student=student,
+        Q(link__student=student) | Q(student=student),
         finished_at=None,
         started_at__date__lt=timezone.localdate(),
     ).select_related('sheet')

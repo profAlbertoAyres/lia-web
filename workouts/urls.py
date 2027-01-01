@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import run_views, views
+from . import own_views, run_views, views
 
 urlpatterns = [
     path('exercises/', views.ExerciseListView.as_view(), name='exercises'),
@@ -163,5 +163,115 @@ urlpatterns = [
         'students/<int:link_pk>/workout/history/<int:pk>/',
         run_views.StudentSessionView.as_view(),
         name='student_session',
+    ),
+    path(
+        'my-own-workout/',
+        own_views.OwnWorkoutView.as_view(),
+        name='own_workout',
+    ),
+    path(
+        'my-own-workout/new/',
+        own_views.OwnWorkoutCreateView.as_view(),
+        name='own_workout_create',
+    ),
+    path(
+        'my-own-workout/exercises/search/',
+        own_views.OwnExerciseSearchView.as_view(),
+        name='own_exercise_search',
+    ),
+    path(
+        'my-own-workout/run/sheets/<int:pk>/',
+        own_views.OwnSheetView.as_view(),
+        name='own_sheet',
+    ),
+    path(
+        'my-own-workout/run/sheets/<int:pk>/finish/',
+        own_views.OwnSheetFinishView.as_view(),
+        name='own_sheet_finish',
+    ),
+    path(
+        'my-own-workout/run/exercises/<int:pk>/',
+        own_views.OwnExerciseView.as_view(),
+        name='own_exercise',
+    ),
+    path(
+        'my-own-workout/<int:pk>/',
+        own_views.OwnWorkoutDetailView.as_view(),
+        name='own_workout_detail',
+    ),
+    path(
+        'my-own-workout/<int:pk>/loads/',
+        own_views.OwnWorkoutLoadsView.as_view(),
+        name='own_workout_loads',
+    ),
+    path(
+        'my-own-workout/<int:pk>/edit/',
+        own_views.OwnWorkoutUpdateView.as_view(),
+        name='own_workout_update',
+    ),
+    path(
+        'my-own-workout/<int:pk>/delete/',
+        own_views.OwnWorkoutDeleteView.as_view(),
+        name='own_workout_delete',
+    ),
+    path(
+        'my-own-workout/<int:pk>/sheets/new/',
+        own_views.OwnSheetCreateView.as_view(),
+        name='own_sheet_create',
+    ),
+    path(
+        'my-own-workout/sheets/<int:pk>/',
+        own_views.OwnSheetDetailView.as_view(),
+        name='own_sheet_detail',
+    ),
+    path(
+        'my-own-workout/sheets/<int:pk>/edit/',
+        own_views.OwnSheetUpdateView.as_view(),
+        name='own_sheet_update',
+    ),
+    path(
+        'my-own-workout/sheets/<int:pk>/delete/',
+        own_views.OwnSheetDeleteView.as_view(),
+        name='own_sheet_delete',
+    ),
+    path(
+        'my-own-workout/sheets/<int:pk>/add/',
+        own_views.OwnSheetExercisesAddView.as_view(),
+        name='own_sheet_exercises_add',
+    ),
+    path(
+        'my-own-workout/items/<int:pk>/',
+        own_views.OwnSheetExerciseUpdateView.as_view(),
+        name='own_sheet_exercise_update',
+    ),
+    path(
+        'my-own-workout/items/<int:pk>/sets/',
+        own_views.OwnSheetExerciseSetsView.as_view(),
+        name='own_sheet_exercise_sets',
+    ),
+    path(
+        'my-own-workout/items/<int:pk>/delete/',
+        own_views.OwnSheetExerciseDeleteView.as_view(),
+        name='own_sheet_exercise_delete',
+    ),
+    path(
+        'my-own-workout/items/<int:pk>/<slug:action>/',
+        own_views.OwnSheetExerciseArrangeView.as_view(),
+        name='own_sheet_exercise_arrange',
+    ),
+    path(
+        'my-workout/history/<int:pk>/share/<int:link_pk>/',
+        own_views.SessionShareView.as_view(),
+        name='session_share',
+    ),
+    path(
+        'students/<int:link_pk>/shared/',
+        run_views.SharedSessionListView.as_view(),
+        name='student_shared_sessions',
+    ),
+    path(
+        'students/<int:link_pk>/shared/<int:pk>/',
+        run_views.SharedSessionView.as_view(),
+        name='student_shared_session',
     ),
 ]

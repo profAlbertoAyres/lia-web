@@ -14,7 +14,7 @@
       </div>
       <div class="form-actions">
         <button class="btn btn-primary" type="submit">{% translate "Salvar ficha" %}</button>
-        <a class="btn btn-outline-danger" href="{% url 'sheet_detail' sheet.pk %}">{% translate "Cancelar" %}</a>
+        <a class="btn btn-outline-danger" href="{% url view.url_prefix|add:'sheet_detail' sheet.pk %}">{% translate "Cancelar" %}</a>
       </div>
     </form>
   </div>

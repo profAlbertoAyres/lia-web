@@ -61,5 +61,6 @@
     </div>
   {% elif session %}
     <p class="text-body-secondary mt-3">{% translate "Você pode corrigir as anotações até o fim do dia." %}</p>
+    {% if share_url %}<a class="btn btn-outline-primary" href="{{ share_url }}"><i class="bi bi-share me-2" aria-hidden="true"></i>{% translate "Compartilhar com meu professor" %}</a>{% endif %}
   {% endif %}
 {% endblock %}

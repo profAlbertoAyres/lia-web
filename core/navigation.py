@@ -54,6 +54,7 @@ MORE_MENU = {
         MenuItem(_('Minha assinatura'), 'receipt', 'my_subscription'),
     ],
     Role.STUDENT: [
+        MenuItem(_('Meu treino'), 'pencil-square', 'own_workout'),
         MenuItem(_('Mensalidades'), 'cash-coin', 'my_payments'),
         MenuItem(_('Meus professores'), 'person-badge', 'my_teachers'),
         ACCOUNT,

@@ -9,7 +9,7 @@
     {% if missing %}
       <p>{% blocktranslate count number=missing|length %}Falta {{ number }} exercício:{% plural %}Faltam {{ number }} exercícios:{% endblocktranslate %}</p>
       <ul>{% for item in missing %}<li class="text-break">{{ item.exercise }}</li>{% endfor %}</ul>
-      {% if not student %}<p>{% translate "Seu professor verá o que ficou sem fazer." %}</p>{% endif %}
+      {% if not student and not sheet.workout.student_id %}<p>{% translate "Seu professor verá o que ficou sem fazer." %}</p>{% endif %}
     {% endif %}
     <form method="post">
       {% csrf_token %}
