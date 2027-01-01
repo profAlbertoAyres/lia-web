@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 
 from .models import (
+    ApprovalStatus,
     LinkStatus,
     Modality,
     StudentProfile,
@@ -88,17 +89,48 @@ class TeacherPublicSignupForm(TeacherSignupForm):
 
     def clean_email(self):
         email = User.objects.normalize_email(self.cleaned_data['email'])
-        awaiting = TeacherProfile.objects.awaiting_email()
-        if awaiting.filter(user__email=email).exists():
-            raise forms.ValidationError(
-                format_html(
-                    'Este e-mail já tem um cadastro aguardando confirmação. '
-                    '<a class="text-reset fw-semibold" href="{}">'
-                    'Pedir outro link</a>',
-                    reverse('teacher_email_resend'),
-                )
-            )
+        user = (
+            User.objects.select_related('teacher_profile')
+            .filter(email=email)
+            .first()
+        )
+        message = self.get_taken_message(user) if user else None
+        if message:
+            raise forms.ValidationError(message)
         return email
+
+    @staticmethod
+    def get_taken_message(user):
+        """Sem aviso próprio, vale o geral, de e-mail já cadastrado."""
+        link = '<a class="text-reset fw-semibold" href="{}">{}</a>'
+        teacher = getattr(user, 'teacher_profile', None)
+        if teacher is None:
+            # Aluno que ainda não foi aprovado não consegue entrar.
+            if not user.is_active:
+                return None
+            return format_html(
+                f'Você já tem conta. {link} e peça para ser professor.',
+                reverse('login'),
+                'Entre nela',
+            )
+        if teacher.is_awaiting_email:
+            return format_html(
+                f'Este e-mail já tem um cadastro aguardando confirmação. {link}',
+                reverse('teacher_email_resend'),
+                'Pedir outro link',
+            )
+        if teacher.is_approved:
+            return format_html(
+                f'Este e-mail já é de um professor cadastrado. {link}',
+                reverse('login'),
+                'Entrar',
+            )
+        if teacher.status == ApprovalStatus.REJECTED:
+            return (
+                'Este cadastro foi recusado. '
+                'Veja o motivo no e-mail que enviamos.'
+            )
+        return 'Este e-mail já tem um pedido aguardando aprovação.'
 
 
 def clean_birth_date(birth_date):
