@@ -1,0 +1,87 @@
+from django.urls import path
+
+from . import student_views, views
+
+urlpatterns = [
+    path('schedule/', views.ScheduleView.as_view(), name='schedule'),
+    path(
+        'schedule/settings/',
+        views.ScheduleSettingsView.as_view(),
+        name='schedule_settings',
+    ),
+    path(
+        'schedule/hours/new/',
+        views.WorkingHoursCreateView.as_view(),
+        name='working_hours_create',
+    ),
+    path(
+        'schedule/hours/<int:pk>/delete/',
+        views.WorkingHoursDeleteView.as_view(),
+        name='working_hours_delete',
+    ),
+    path(
+        'schedule/time-off/new/',
+        views.TimeOffCreateView.as_view(),
+        name='time_off_create',
+    ),
+    path(
+        'schedule/time-off/<int:pk>/delete/',
+        views.TimeOffDeleteView.as_view(),
+        name='time_off_delete',
+    ),
+    path(
+        'schedule/lessons/new/',
+        views.LessonCreateView.as_view(),
+        name='lesson_create',
+    ),
+    path(
+        'schedule/lessons/<int:pk>/',
+        views.LessonDetailView.as_view(),
+        name='lesson_detail',
+    ),
+    path(
+        'schedule/lessons/<int:pk>/<slug:action>/',
+        views.LessonActionView.as_view(),
+        name='lesson_action',
+    ),
+    path(
+        'schedule/fixed/new/',
+        views.FixedLessonCreateView.as_view(),
+        name='fixed_lesson_create',
+    ),
+    path(
+        'schedule/fixed/<int:pk>/<slug:action>/',
+        views.FixedLessonActionView.as_view(),
+        name='fixed_lesson_action',
+    ),
+    path(
+        'students/<int:pk>/duration/',
+        views.StudentDurationView.as_view(),
+        name='student_duration',
+    ),
+    path(
+        'my-schedule/',
+        student_views.MyScheduleView.as_view(),
+        name='my_schedule',
+    ),
+    path(
+        'my-schedule/history/',
+        student_views.MyLessonHistoryView.as_view(),
+        name='my_lesson_history',
+    ),
+    path(
+        'my-schedule/<int:link_pk>/new/',
+        student_views.LessonRequestView.as_view(),
+        name='lesson_request',
+    ),
+    path(
+        'my-schedule/<int:link_pk>/fixed/',
+        student_views.FixedRequestView.as_view(),
+        name='fixed_request',
+    ),
+    path(
+        'my-schedule/lessons/<int:pk>/cancel/',
+        student_views.MyLessonCancelView.as_view(),
+        name='my_lesson_cancel',
+    ),
+]

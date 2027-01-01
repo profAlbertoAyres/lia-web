@@ -1,0 +1,66 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Configurar agenda{% endblock %}
+
+{% block content %}
+  <a class="app-link" href="{% url 'schedule' %}">Voltar para a agenda</a>
+  <h1 class="h3 fw-bold mb-3">Configurar agenda</h1>
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <section class="app-panel h-100">
+        <h2 class="h5 fw-bold mb-3">Regras</h2>
+        <form method="post">
+          {% csrf_token %}
+          {% bootstrap_form form %}
+          <button class="btn btn-primary" type="submit">Salvar regras</button>
+        </form>
+      </section>
+    </div>
+    <div class="col-lg-6">
+      <section class="app-panel h-100">
+        <h2 class="h5 fw-bold mb-3">Semana padrão</h2>
+        {% if hours %}
+          <ul class="app-list list-unstyled">
+            {% for item in hours %}
+              <li><span><strong>{{ item.get_weekday_display }}</strong>, {{ item.start_time|time:'H:i' }} às {{ item.end_time|time:'H:i' }}</span><form method="post" action="{% url 'working_hours_delete' item.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" aria-label="Excluir {{ item.get_weekday_display }}, {{ item.start_time|time:'H:i' }}" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i></button></form></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>Nenhum horário de atendimento. O aluno só pede aula nos horários cadastrados aqui.</p>
+        {% endif %}
+        <a class="btn btn-primary" href="{% url 'working_hours_create' %}">Novo horário</a>
+      </section>
+    </div>
+    <div class="col-lg-6">
+      <section class="app-panel h-100">
+        <h2 class="h5 fw-bold mb-3">Dias sem atendimento</h2>
+        {% if days_off %}
+          <ul class="app-list list-unstyled">
+            {% for item in days_off %}
+              <li><span class="text-break">{{ item.start_date|date:'d/m/Y' }}{% if item.end_date != item.start_date %} a {{ item.end_date|date:'d/m/Y' }}{% endif %}{% if item.reason %} · {{ item.reason }}{% endif %}</span><form method="post" action="{% url 'time_off_delete' item.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" aria-label="Excluir {{ item.start_date|date:'d/m/Y' }}" title="Excluir"><i class="bi bi-trash" aria-hidden="true"></i></button></form></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>Nenhuma folga, feriado ou viagem à frente.</p>
+        {% endif %}
+        <a class="btn btn-primary" href="{% url 'time_off_create' %}">Novo período</a>
+      </section>
+    </div>
+    <div class="col-lg-6">
+      <section class="app-panel h-100">
+        <h2 class="h5 fw-bold mb-3">Horários fixos dos alunos</h2>
+        {% if fixed_lessons %}
+          <ul class="app-list list-unstyled">
+            {% for fixed in fixed_lessons %}
+              <li><span class="text-break"><strong>{{ fixed.link.student }}</strong><span class="d-block">{{ fixed }}</span></span><form method="post" action="{% url 'fixed_lesson_action' fixed.pk 'end' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Encerrar {{ fixed }} de {{ fixed.link.student }}">Encerrar</button></form></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>Nenhum horário fixo.</p>
+        {% endif %}
+        <a class="btn btn-primary" href="{% url 'fixed_lesson_create' %}">Novo horário fixo</a>
+      </section>
+    </div>
+  </div>
+{% endblock %}

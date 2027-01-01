@@ -998,6 +998,74 @@
   gap: 1rem;
 }
 
+/* Agenda: faixa de dias no celular, semana no computador. */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: inherit;
+  font-size: 0.875rem;
+  text-decoration: none;
+  text-transform: capitalize;
+}
+
+.week-day strong {
+  font-size: 1.125rem;
+}
+
+.week-day.active {
+  background: var(--lia-dark);
+  color: #fff;
+}
+
+.week-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.week-grid .dash-card {
+  padding: 0.75rem;
+}
+
+.week-today {
+  border-color: var(--lia-accent);
+}
+
+.week-lesson {
+  display: block;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  border-left: 3px solid var(--lia-primary);
+  border-radius: 0.25rem;
+  background: var(--lia-light);
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.week-lesson-requested {
+  border-left-color: var(--lia-accent);
+}
+
+.week-lesson-missed {
+  border-left-color: var(--bs-danger);
+}
+
+.slot-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.5rem;
+}
+
 /* Montagem do treino. */
 .sheet-group {
   border-left: 4px solid var(--lia-accent);

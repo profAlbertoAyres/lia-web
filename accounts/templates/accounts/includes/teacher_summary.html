@@ -28,7 +28,13 @@
   <section class="col-xl-4">
     <div class="dash-card">
       <div class="dash-card-head"><h2>Aulas de hoje</h2></div>
-      <div class="dash-empty"><i class="bi bi-calendar-week" aria-hidden="true"></i><p>Nenhuma aula marcada para hoje.</p></div>
+      {% if lessons_today %}
+        <table class="table dash-table">
+          <tbody>{% for lesson in lessons_today %}<tr><td class="fw-semibold">{{ lesson.starts_at|date:'H:i' }}</td><td><a class="fw-semibold text-break" href="{% url 'lesson_detail' lesson.pk %}">{{ lesson.link.student }}</a></td></tr>{% endfor %}</tbody>
+        </table>
+      {% else %}
+        <div class="dash-empty"><i class="bi bi-calendar-week" aria-hidden="true"></i><p>Nenhuma aula marcada para hoje.</p></div>
+      {% endif %}
     </div>
   </section>
   <section class="col-xl-8">

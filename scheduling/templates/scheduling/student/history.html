@@ -1,0 +1,18 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Aulas anteriores{% endblock %}
+
+{% block content %}
+  <a class="app-link" href="{% url 'my_schedule' %}">Voltar para a agenda</a>
+  <h1 class="h3 fw-bold mb-3">Aulas anteriores</h1>
+  {% if lessons %}
+    <div class="list-group mb-3">
+      {% for lesson in lessons %}
+        <div class="list-group-item d-flex justify-content-between align-items-center gap-3"><span class="text-break"><span class="d-block fw-semibold">{{ lesson.starts_at|date:'d/m/Y, H:i' }}</span><span class="d-block text-body-secondary">{{ lesson.link.teacher }}</span></span><span class="text-end">{{ lesson.status_label }}</span></div>
+      {% endfor %}
+    </div>
+    {% include 'includes/list_foot.html' %}
+  {% else %}
+    <p>Nenhuma aula anterior.</p>
+  {% endif %}
+{% endblock %}

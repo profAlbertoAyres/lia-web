@@ -31,7 +31,7 @@ MAIN_MENU = {
     Role.STUDENT: [
         HOME,
         MenuItem('Treino', 'clipboard2-check', 'my_workout'),
-        MenuItem('Agenda', 'calendar-week', 'schedule'),
+        MenuItem('Agenda', 'calendar-week', 'my_schedule'),
         MenuItem('Evolução', 'graph-up', 'progress'),
     ],
     Role.PLATFORM_ADMIN: [

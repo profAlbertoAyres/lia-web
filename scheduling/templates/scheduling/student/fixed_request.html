@@ -1,0 +1,26 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Pedir horário fixo{% endblock %}
+
+{% block content %}
+  <div class="narrow-form app-panel">
+    <h1 class="h3 fw-bold mb-3 text-break">Horário fixo com {{ link.teacher }}</h1>
+    {% if form.slots.field.choices %}
+      <p>A aula se repete toda semana. O professor confirma uma vez para todas.</p>
+      <form method="post">
+        {% csrf_token %}
+        {% bootstrap_form_errors form type='non_fields' %}
+        {% bootstrap_field form.slots %}
+        {% bootstrap_field form.start_date %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Enviar pedido</button>
+          <a class="btn btn-outline-danger" href="{% url 'my_schedule' %}">Cancelar</a>
+        </div>
+      </form>
+    {% else %}
+      <p>Este professor ainda não cadastrou os horários de atendimento.</p>
+      <a class="btn btn-outline-primary" href="{% url 'my_schedule' %}">Voltar</a>
+    {% endif %}
+  </div>
+{% endblock %}

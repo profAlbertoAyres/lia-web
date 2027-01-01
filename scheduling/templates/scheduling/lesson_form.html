@@ -1,0 +1,24 @@
+{% extends 'base_app.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Marcar aula{% endblock %}
+
+{% block content %}
+  <div class="narrow-form app-panel">
+    <h1 class="h3 fw-bold mb-3">Marcar aula</h1>
+    <p>A aula já fica confirmada, e o aluno é avisado.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% bootstrap_form_errors form type='non_fields' %}
+      <div class="row gx-3">
+        <div class="col-lg-6">{% bootstrap_field form.link %}</div>
+        <div class="col-lg-3">{% bootstrap_field form.date %}</div>
+        <div class="col-lg-3">{% bootstrap_field form.time %}</div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Marcar aula</button>
+        <a class="btn btn-outline-danger" href="{% url 'schedule' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

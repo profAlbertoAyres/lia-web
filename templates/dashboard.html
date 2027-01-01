@@ -16,7 +16,13 @@
       <section class="col-lg-7">
         <div class="app-panel app-panel-dark h-100">
           <h2 class="h5 fw-bold"><i class="bi bi-calendar-week me-2" aria-hidden="true"></i>Aulas de hoje</h2>
-          <p class="mb-0">Nenhuma aula marcada para hoje.</p>
+          {% if lessons_today %}
+            <ul class="app-list list-unstyled mb-0">
+              {% for lesson in lessons_today %}<li><a class="fw-semibold text-reset" href="{% url 'lesson_detail' lesson.pk %}">{{ lesson.link.student }}</a><span>{{ lesson.starts_at|date:'H:i' }}</span></li>{% endfor %}
+            </ul>
+          {% else %}
+            <p class="mb-0">Nenhuma aula marcada para hoje.</p>
+          {% endif %}
         </div>
       </section>
       <section class="col-lg-5">

@@ -13,6 +13,7 @@ from django.utils.text import slugify
 from core.enums import Role
 from core.subdomains import RESERVED_SUBDOMAINS
 from notifications.services import notify
+from scheduling.services import cancel_link_schedule
 
 from .models import (
     ApprovalStatus,
@@ -169,6 +170,7 @@ def end_link(link, ended_by):
     """Professor ou aluno encerra. O histórico fica com o aluno."""
     link.status = LinkStatus.ENDED
     link.save()
+    cancel_link_schedule(link, ended_by)
     if ended_by == link.teacher.user:
         notify(link.student.user, f'{link.teacher} encerrou o vínculo.')
     else:

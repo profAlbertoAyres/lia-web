@@ -9,6 +9,7 @@ from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.views.generic import (
     CreateView,
     DetailView,
@@ -25,6 +26,8 @@ from core.mixins import StudentRequiredMixin, TeacherRequiredMixin
 from core.navigation import build_navigation, get_current_area
 from core.subdomains import build_site_url, build_tenant_url
 from core.text import fold_text, matches, only_digits
+from scheduling.models import Lesson, LessonStatus, get_lesson_minutes
+from scheduling.services import create_fixed_lessons
 from workouts.models import WorkoutSession
 from workouts.reminders import get_expiring_workouts, notify_workout_ends
 
@@ -93,6 +96,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 self.request.user.teacher_profile
             )[:5]
             context['requests_count'] = requests.count()
+            context['lessons_today'] = self.get_lessons_today(
+                self.request.user.teacher_profile
+            )
             context['requests'] = requests[:5]
             context['teacher_summary'] = build_teacher_summary(
                 self.request.user.teacher_profile, context['requests_count']
@@ -103,6 +109,15 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         if area == Role.PLATFORM_ADMIN:
             context['summary'] = build_summary()
         return context
+
+    def get_lessons_today(self, teacher):
+        create_fixed_lessons(teacher)
+        return (
+            Lesson.objects.for_teacher(teacher)
+            .on_date(timezone.localdate())
+            .filter(status__in=[LessonStatus.CONFIRMED, LessonStatus.MISSED])
+            .select_related('link__teacher__user', 'link__student__user')
+        )
 
 
 class TeacherSignupView(CreateView):
@@ -542,6 +557,7 @@ class StudentDetailView(StudentLinkMixin, DetailView):
         return super().get_context_data(
             workouts=self.object.workouts.order_by('-start_date'),
             sessions=sessions,
+            lesson_minutes=get_lesson_minutes(self.object),
             **kwargs,
         )
 

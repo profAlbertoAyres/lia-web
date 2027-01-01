@@ -24,6 +24,7 @@
           <div><dt>Telefone</dt><dd>{{ student.user.phone }}</dd></div>
           <div><dt>E-mail</dt><dd>{{ student.user.email }}</dd></div>
           {% if link.status == 'approved' %}
+            <div><dt>Duração da aula</dt><dd>{{ lesson_minutes }} minutos <a class="ms-1" href="{% url 'student_duration' link.pk %}">Mudar</a></dd></div>
             <div><dt>Senha</dt><dd>{% if student.user.has_usable_password %}Criada{% else %}Ainda não criada{% endif %}</dd></div>
           {% endif %}
         </dl>

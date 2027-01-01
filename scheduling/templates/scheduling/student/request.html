@@ -1,0 +1,31 @@
+{% extends 'base_app.html' %}
+
+{% block title %}Pedir aula{% endblock %}
+
+{% block content %}
+  <a class="app-link" href="{% url 'my_schedule' %}">Voltar para a agenda</a>
+  <h1 class="h3 fw-bold mb-1 text-break">{% if replaces %}Trocar horário{% else %}Pedir aula{% endif %} com {{ link.teacher }}</h1>
+  <p>{% if replaces %}A aula de {{ replaces.starts_at|date:'d/m, H:i' }} continua valendo até o professor confirmar o novo horário.{% else %}A aula só vale depois que o professor confirmar.{% endif %}</p>
+  {% with extra=replaces.pk %}
+    <div class="d-flex align-items-center gap-1 mb-3">
+      {% if previous %}<a class="btn btn-icon" href="?date={{ previous|date:'Y-m-d' }}{% if extra %}&amp;replace={{ extra }}{% endif %}" aria-label="Dias anteriores"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>{% endif %}
+      <div class="week-strip flex-grow-1">
+        {% for day in days %}
+          <a class="week-day{% if day == date %} active{% endif %}" href="?date={{ day|date:'Y-m-d' }}{% if extra %}&amp;replace={{ extra }}{% endif %}"{% if day == date %} aria-current="date"{% endif %}><span>{{ day|date:'D' }}</span><strong>{{ day|date:'d' }}</strong></a>
+        {% endfor %}
+      </div>
+      {% if next %}<a class="btn btn-icon" href="?date={{ next|date:'Y-m-d' }}{% if extra %}&amp;replace={{ extra }}{% endif %}" aria-label="Próximos dias"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>{% endif %}
+    </div>
+  {% endwith %}
+  <section class="app-panel">
+    <h2 class="h5 fw-bold mb-3">{{ date|date:'l, d/m'|capfirst }}</h2>
+    {% if slots %}
+      <form class="slot-list" method="post">
+        {% csrf_token %}
+        {% for slot in slots %}<button class="btn btn-outline-primary" type="submit" name="starts_at" value="{{ slot.isoformat }}">{{ slot|date:'H:i' }}</button>{% endfor %}
+      </form>
+    {% else %}
+      <p class="mb-0">Nenhum horário livre neste dia. Escolha outro.</p>
+    {% endif %}
+  </section>
+{% endblock %}

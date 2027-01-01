@@ -27,6 +27,7 @@ urlpatterns = [
     path('', include('core.urls')),
     path('', include('accounts.urls')),
     path('', include('workouts.urls')),
+    path('', include('scheduling.urls')),
     path('', include('notifications.urls')),
     path(
         'accounts/login/',
