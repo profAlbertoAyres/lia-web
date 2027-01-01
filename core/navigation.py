@@ -57,6 +57,9 @@ MORE_MENU = {
     Role.PLATFORM_ADMIN: [
         MenuItem('Pagamentos', 'cash-coin', 'backoffice:payment_list'),
         MenuItem(
+            'Formas de atendimento', 'laptop', 'backoffice:service_mode_list'
+        ),
+        MenuItem(
             'Grupos musculares',
             'person-arms-up',
             'backoffice:muscle_group_list',

@@ -20,6 +20,7 @@
             <div><dt>Motivo da recusa</dt><dd>{{ link.rejection_reason|linebreaksbr }}</dd></div>
           {% endif %}
           <div><dt>Modalidade</dt><dd>{{ link.modality }}</dd></div>
+          <div><dt>Atendimento</dt><dd>{{ link.service_mode }}</dd></div>
           <div><dt>Idade</dt><dd>{{ student.age }} ano{{ student.age|pluralize }}</dd></div>
           <div><dt>Telefone</dt><dd>{{ student.user.phone_display }}</dd></div>
           <div><dt>E-mail</dt><dd>{{ student.user.email }}</dd></div>

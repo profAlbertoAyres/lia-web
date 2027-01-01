@@ -24,10 +24,10 @@
       <a class="btn btn-outline-light" href="{{ page_url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Ver página</a>
     </div>
   </section>
-  {% if has_modalities %}
-    <p>Só a modalidade é necessária para receber alunos. O resto é opcional.</p>
+  {% if accepts_students %}
+    <p>Só a modalidade e o atendimento são necessários para receber alunos. O resto é opcional.</p>
   {% else %}
-    <div class="alert alert-warning" role="note"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Marque pelo menos uma modalidade. Sem isso, você não aparece na lista e sua página não recebe cadastros. O resto é opcional.</div>
+    <div class="alert alert-warning" role="note"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>Marque pelo menos uma modalidade e uma forma de atendimento. Sem isso, você não aparece na lista e sua página não recebe cadastros. O resto é opcional.</div>
   {% endif %}
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
@@ -36,15 +36,8 @@
         <div class="app-panel h-100">
           {% include 'accounts/includes/photo_field.html' %}
           {% bootstrap_field profile_form.bio %}
-          <fieldset>
-            <legend class="form-label fs-6">Modalidades</legend>
-            <div class="choice-grid" style="--choice-length: {{ profile_form.longest_modality }}">
-              {% for option in profile_form.modalities %}
-                {{ option.tag }}<label class="btn btn-outline-primary" for="{{ option.id_for_label }}">{{ option.choice_label }}</label>
-              {% endfor %}
-            </div>
-            {% for error in profile_form.modalities.errors %}<p class="text-danger small mt-2 mb-0" role="alert">{{ error }}</p>{% endfor %}
-          </fieldset>
+          {% include 'includes/choice_grid.html' with field=profile_form.modalities %}
+          {% include 'includes/choice_grid.html' with field=profile_form.service_modes %}
         </div>
       </div>
       <div class="col-lg-6">

@@ -1,7 +1,7 @@
 {# Computador: tabela. #}
 <div class="dash-card list-card mb-3 d-none d-lg-block">
   <table class="table dash-table list-table">
-    <thead><tr><th scope="col">Aluno</th><th scope="col">Modalidade</th><th scope="col">Telefone</th><th scope="col">Idade</th><th class="text-end" scope="col">Ações</th></tr></thead>
+    <thead><tr><th scope="col">Aluno</th><th scope="col">Modalidade e atendimento</th><th scope="col">Telefone</th><th scope="col">Idade</th><th class="text-end" scope="col">Ações</th></tr></thead>
     <tbody>
       {% for link in links %}
         <tr>
@@ -11,7 +11,7 @@
               <div class="text-break"><span class="d-block fw-semibold">{{ link.student }}</span><span class="d-block dash-muted">{{ link.student.user.email }}</span></div>
             </div>
           </td>
-          <td>{{ link.modality }}</td>
+          <td>{{ link.service_display }}</td>
           <td>{{ link.student.user.phone_display }}</td>
           <td>{{ link.student.age }} ano{{ link.student.age|pluralize }}</td>
           <td class="text-end"><a class="btn btn-icon" href="{% url 'student_detail' link.pk %}" aria-label="Ver {{ link.student }}" title="Ver"><i class="bi bi-eye" aria-hidden="true"></i></a></td>
@@ -37,7 +37,7 @@
           {% include 'accounts/includes/student_avatar.html' %}
           <span class="flex-grow-1 text-break">
             <span class="d-block fw-semibold">{{ link.student }}</span>
-            <span class="d-block text-body-secondary">{{ link.modality }}</span>
+            <span class="d-block text-body-secondary">{{ link.service_display }}</span>
           </span>
           <i class="bi bi-chevron-right" aria-hidden="true"></i>
         </a>

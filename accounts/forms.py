@@ -10,6 +10,7 @@ from .models import (
     ApprovalStatus,
     LinkStatus,
     Modality,
+    ServiceMode,
     StudentProfile,
     TeacherProfile,
     TeacherStudent,
@@ -145,20 +146,30 @@ def birth_date_field():
     )
 
 
+def service_field(model, label):
+    return forms.ModelChoiceField(
+        label=label, queryset=model.objects.none(), empty_label='Selecione'
+    )
+
+
+def limit_services(form, teacher):
+    """O aluno escolhe só entre o que o professor atende."""
+    active = {'is_active': True}
+    form.fields['modality'].queryset = teacher.modalities.filter(**active)
+    form.fields['service_mode'].queryset = teacher.service_modes.filter(
+        **active
+    )
+
+
 class StudentSignupForm(SignupForm):
     birth_date = birth_date_field()
-    modality = forms.ModelChoiceField(
-        label='Modalidade',
-        queryset=Modality.objects.none(),
-        empty_label='Selecione',
-    )
+    modality = service_field(Modality, 'Modalidade')
+    service_mode = service_field(ServiceMode, 'Atendimento')
 
     def __init__(self, *args, teacher, **kwargs):
         super().__init__(*args, **kwargs)
         self.teacher = teacher
-        self.fields['modality'].queryset = teacher.modalities.filter(
-            is_active=True
-        )
+        limit_services(self, teacher)
 
     def clean_birth_date(self):
         return clean_birth_date(self.cleaned_data['birth_date'])
@@ -173,6 +184,7 @@ class StudentSignupForm(SignupForm):
             teacher=self.teacher,
             student=student,
             modality=self.cleaned_data['modality'],
+            service_mode=self.cleaned_data['service_mode'],
             requested_by=TeacherStudent.RequestedBy.STUDENT,
         )
         return user
@@ -227,6 +239,7 @@ class StudentCreateForm(StudentSignupForm):
             link.invites_sent = 0
         link.status = LinkStatus.PENDING
         link.modality = self.cleaned_data['modality']
+        link.service_mode = self.cleaned_data['service_mode']
         link.requested_by = TeacherStudent.RequestedBy.TEACHER
         link.rejection_reason = ''
         link.save()
@@ -236,17 +249,12 @@ class StudentCreateForm(StudentSignupForm):
 class TeacherLinkForm(forms.Form):
     """Pedido de professor feito por quem já tem conta."""
 
-    modality = forms.ModelChoiceField(
-        label='Modalidade',
-        queryset=Modality.objects.none(),
-        empty_label='Selecione',
-    )
+    modality = service_field(Modality, 'Modalidade')
+    service_mode = service_field(ServiceMode, 'Atendimento')
 
     def __init__(self, *args, teacher, student, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['modality'].queryset = teacher.modalities.filter(
-            is_active=True
-        )
+        limit_services(self, teacher)
         if student is None:
             self.fields['birth_date'] = birth_date_field()
 
@@ -286,12 +294,25 @@ class UserPhotoForm(forms.ModelForm):
         return photo
 
 
+class ChoiceButtons(forms.CheckboxSelectMultiple):
+    """Opções como botões só com o texto (includes/choice_grid.html)."""
+
+    def __init__(self, attrs=None, choices=()):
+        # Classe do Bootstrap que esconde a caixa e deixa só o botão.
+        super().__init__({'class': 'btn-check', **(attrs or {})}, choices)
+
+    def longest_label(self):
+        """Letras do maior nome, que define a largura dos botões."""
+        return max((len(str(label)) for _, label in self.choices), default=0)
+
+
 class TeacherProfileForm(forms.ModelForm):
     class Meta:
         model = TeacherProfile
         fields = [
             'bio',
             'modalities',
+            'service_modes',
             'instagram',
             'youtube',
             'tiktok',
@@ -299,23 +320,18 @@ class TeacherProfileForm(forms.ModelForm):
         ]
         widgets = {
             'bio': forms.Textarea(attrs={'rows': 4}),
-            # Classe do Bootstrap que esconde a caixa e deixa só o botão.
-            'modalities': forms.CheckboxSelectMultiple(
-                attrs={'class': 'btn-check'}
-            ),
+            'modalities': ChoiceButtons,
+            'service_modes': ChoiceButtons,
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Modalidade desativada só aparece para quem já a atende.
-        self.fields['modalities'].queryset = Modality.objects.filter(
-            Q(is_active=True) | Q(teachers=self.instance)
-        ).distinct()
-
-    def longest_modality(self):
-        """Letras do maior nome, que define a largura dos botões."""
-        names = self.fields['modalities'].queryset
-        return max((len(str(name)) for name in names), default=0)
+        # O item desativado só aparece para quem já o atende.
+        for name in ['modalities', 'service_modes']:
+            field = self.fields[name]
+            field.queryset = field.queryset.filter(
+                Q(is_active=True) | Q(teachers=self.instance)
+            ).distinct()
 
 
 class AccountForm(UserPhotoForm):

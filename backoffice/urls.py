@@ -73,6 +73,21 @@ urlpatterns = [
         name='modality_update',
     ),
     path(
+        'service-modes/',
+        views.ServiceModeListView.as_view(),
+        name='service_mode_list',
+    ),
+    path(
+        'service-modes/new/',
+        views.ServiceModeCreateView.as_view(),
+        name='service_mode_create',
+    ),
+    path(
+        'service-modes/<int:pk>/',
+        views.ServiceModeUpdateView.as_view(),
+        name='service_mode_update',
+    ),
+    path(
         'muscle-groups/',
         views.MuscleGroupListView.as_view(),
         name='muscle_group_list',

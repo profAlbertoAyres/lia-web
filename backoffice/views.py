@@ -19,7 +19,13 @@ from django.views.generic import (
 )
 
 from accounts.forms import RejectionForm, SubdomainForm
-from accounts.models import ApprovalStatus, LinkStatus, Modality, TeacherProfile
+from accounts.models import (
+    ApprovalStatus,
+    LinkStatus,
+    Modality,
+    ServiceMode,
+    TeacherProfile,
+)
 from accounts.services import (
     approve_teacher,
     delete_unconfirmed_signups,
@@ -315,7 +321,8 @@ class ModalityCreateView(
     permission_required = 'accounts.add_modality'
     model = Modality
     fields = ['name', 'is_active']
-    template_name = 'backoffice/modality_form.html'
+    template_name = 'backoffice/catalog_form.html'
+    extra_context = {'item_label': 'modalidade'}
     success_url = reverse_lazy('backoffice:modality_list')
     success_message = 'Modalidade salva.'
 
@@ -326,9 +333,55 @@ class ModalityUpdateView(
     permission_required = 'accounts.change_modality'
     model = Modality
     fields = ['name', 'is_active']
-    template_name = 'backoffice/modality_form.html'
+    template_name = 'backoffice/catalog_form.html'
+    extra_context = {'item_label': 'modalidade'}
     success_url = reverse_lazy('backoffice:modality_list')
     success_message = 'Modalidade salva.'
+
+
+class ServiceModeListView(CatalogListView):
+    permission_required = 'accounts.view_servicemode'
+    add_permission = 'accounts.add_servicemode'
+    queryset = ServiceMode.objects.annotate(
+        use_count=Count(
+            'teachers', filter=Q(teachers__status=ApprovalStatus.APPROVED)
+        )
+    )
+    extra_context = {
+        'title': 'Formas de atendimento',
+        'icon': 'laptop',
+        'new_label': 'Nova forma de atendimento',
+        'use_label': 'Professores',
+        'status_labels': 'Ativa,Desativada',
+        'empty_title': 'Nenhuma forma de atendimento cadastrada.',
+        'empty_text': 'Cada professor marca no perfil as que atende.',
+        'create_url': reverse_lazy('backoffice:service_mode_create'),
+        'update_url_name': 'backoffice:service_mode_update',
+    }
+
+
+class ServiceModeCreateView(
+    PermissionRequiredMixin, SuccessMessageMixin, CreateView
+):
+    permission_required = 'accounts.add_servicemode'
+    model = ServiceMode
+    fields = ['name', 'is_active']
+    template_name = 'backoffice/catalog_form.html'
+    extra_context = {'item_label': 'forma de atendimento'}
+    success_url = reverse_lazy('backoffice:service_mode_list')
+    success_message = 'Forma de atendimento salva.'
+
+
+class ServiceModeUpdateView(
+    PermissionRequiredMixin, SuccessMessageMixin, UpdateView
+):
+    permission_required = 'accounts.change_servicemode'
+    model = ServiceMode
+    fields = ['name', 'is_active']
+    template_name = 'backoffice/catalog_form.html'
+    extra_context = {'item_label': 'forma de atendimento'}
+    success_url = reverse_lazy('backoffice:service_mode_list')
+    success_message = 'Forma de atendimento salva.'
 
 
 class MuscleGroupListView(CatalogListView):

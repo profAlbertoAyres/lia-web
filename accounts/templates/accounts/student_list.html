@@ -18,7 +18,7 @@
                 {% include 'accounts/includes/student_avatar.html' %}
                 <div class="text-break">
                   <a class="fw-semibold" href="{% url 'student_detail' link.pk %}">{{ link.student }}</a>
-                  <span class="d-block text-body-secondary">{{ link.modality }} · {{ link.student.age }} ano{{ link.student.age|pluralize }}</span>
+                  <span class="d-block text-body-secondary">{{ link.service_display }} · {{ link.student.age }} ano{{ link.student.age|pluralize }}</span>
                 </div>
               </div>
               <div class="student-answer d-flex gap-2">

@@ -71,12 +71,29 @@ class User(AbstractUser):
 
 
 class Modality(models.Model):
+    """O que o professor ensina, como musculação e corrida."""
+
     name = models.CharField('nome', max_length=50, unique=True)
     is_active = models.BooleanField('ativa', default=True)
 
     class Meta:
         verbose_name = 'modalidade'
         verbose_name_plural = 'modalidades'
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
+class ServiceMode(models.Model):
+    """Como o professor atende: online, presencial."""
+
+    name = models.CharField('nome', max_length=50, unique=True)
+    is_active = models.BooleanField('ativa', default=True)
+
+    class Meta:
+        verbose_name = 'forma de atendimento'
+        verbose_name_plural = 'formas de atendimento'
         ordering = ['name']
 
     def __str__(self):
@@ -108,10 +125,14 @@ class TeacherProfileQuerySet(models.QuerySet):
         )
 
     def open_to_students(self):
-        """Sem modalidade ativa, o aluno não teria como se cadastrar."""
+        """Sem modalidade ou atendimento, o aluno não teria como se cadastrar."""
         return self.published().filter(
-            pk__in=self.model.modalities.through.objects.filter(
+            pk__in=TeacherModality.objects.filter(
                 modality__is_active=True
+            ).values('teacher')
+        ).filter(
+            pk__in=self.model.service_modes.through.objects.filter(
+                servicemode__is_active=True
             ).values('teacherprofile')
         )
 
@@ -140,9 +161,16 @@ class TeacherProfile(models.Model):
     facebook = models.URLField('Facebook', blank=True)
     modalities = models.ManyToManyField(
         Modality,
+        through='TeacherModality',
         blank=True,
         related_name='teachers',
         verbose_name='modalidades',
+    )
+    service_modes = models.ManyToManyField(
+        ServiceMode,
+        blank=True,
+        related_name='teachers',
+        verbose_name='atendimento',
     )
     status = models.CharField(
         'situação',
@@ -204,8 +232,44 @@ class TeacherProfile(models.Model):
         )
 
     @property
-    def has_modalities(self):
-        return self.modalities.filter(is_active=True).exists()
+    def accepts_students(self):
+        """O cadastro do aluno pede uma modalidade e um atendimento."""
+        return (
+            self.modalities.filter(is_active=True).exists()
+            and self.service_modes.filter(is_active=True).exists()
+        )
+
+
+class TeacherModality(models.Model):
+    """Modalidade atendida, com a descrição feita pelo professor."""
+
+    teacher = models.ForeignKey(
+        TeacherProfile,
+        on_delete=models.CASCADE,
+        related_name='teacher_modalities',
+        verbose_name='professor',
+    )
+    modality = models.ForeignKey(
+        Modality,
+        on_delete=models.PROTECT,
+        related_name='teacher_modalities',
+        verbose_name='modalidade',
+    )
+    description = models.TextField('descrição', blank=True)
+    differential = models.TextField('diferencial', blank=True)
+
+    class Meta:
+        verbose_name = 'modalidade do professor'
+        verbose_name_plural = 'modalidades do professor'
+        ordering = ['modality__name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['teacher', 'modality'], name='unique_teacher_modality'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.teacher} / {self.modality}'
 
 
 class StudentProfile(models.Model):
@@ -294,6 +358,12 @@ class TeacherStudent(models.Model):
         related_name='teacher_student_links',
         verbose_name='modalidade',
     )
+    service_mode = models.ForeignKey(
+        ServiceMode,
+        on_delete=models.PROTECT,
+        related_name='teacher_student_links',
+        verbose_name='atendimento',
+    )
     status = models.CharField(
         'situação',
         max_length=10,
@@ -336,6 +406,10 @@ class TeacherStudent(models.Model):
 
     def __str__(self):
         return f'{self.teacher} / {self.student}'
+
+    @property
+    def service_display(self):
+        return f'{self.modality} · {self.service_mode}'
 
     @property
     def can_be_invited_again(self):

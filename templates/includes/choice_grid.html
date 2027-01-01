@@ -1,0 +1,10 @@
+{# Opções de marcar só com o texto, todas com a largura da maior (ChoiceButtons). #}
+<fieldset class="mb-3">
+  <legend class="form-label fs-6">{{ field.label }}</legend>
+  <div class="choice-grid" style="--choice-length: {{ field.field.widget.longest_label }}">
+    {% for option in field %}
+      {{ option.tag }}<label class="btn btn-outline-primary" for="{{ option.id_for_label }}">{{ option.choice_label }}</label>
+    {% endfor %}
+  </div>
+  {% for error in field.errors %}<p class="text-danger small mt-2 mb-0" role="alert">{{ error }}</p>{% endfor %}
+</fieldset>

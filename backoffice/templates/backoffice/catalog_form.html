@@ -1,11 +1,11 @@
 {% extends 'backoffice/base.html' %}
 {% load django_bootstrap5 %}
 
-{% block title %}{% if object %}Editar modalidade{% else %}Nova modalidade{% endif %}{% endblock %}
+{% block title %}{% if object %}Editar {{ item_label }}{% else %}Nova {{ item_label }}{% endif %}{% endblock %}
 
 {% block backoffice_content %}
   <div class="narrow-form app-panel">
-    <h1 class="h3 fw-bold mb-3">{% if object %}Editar modalidade{% else %}Nova modalidade{% endif %}</h1>
+    <h1 class="h3 fw-bold mb-3">{% if object %}Editar {{ item_label }}{% else %}Nova {{ item_label }}{% endif %}</h1>
     <form method="post">
       {% csrf_token %}
       {% bootstrap_form_errors form type='non_fields' %}
@@ -14,8 +14,8 @@
         <div class="col-12">{% bootstrap_field form.is_active placeholder='' %}</div>
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Salvar modalidade</button>
-        <a class="btn btn-outline-danger" href="{% url 'backoffice:modality_list' %}">Cancelar</a>
+        <button class="btn btn-primary" type="submit">Salvar {{ item_label }}</button>
+        <a class="btn btn-outline-danger" href="{{ view.success_url }}">Cancelar</a>
       </div>
     </form>
   </div>

@@ -6,7 +6,7 @@
 {% block content %}
   <div class="row g-3">
     <div class="col-xl-8">
-      {% if has_modalities %}
+      {% if accepts_students %}
         <form class="app-panel" method="post">
           {% csrf_token %}
           <h1 class="h3 fw-bold mb-3">Cadastrar aluno</h1>
@@ -18,7 +18,8 @@
             <div class="col-lg-8 col-xxl-4">{% bootstrap_field form.email placeholder='' %}</div>
             <div class="col-lg-4 col-xxl-3">{% bootstrap_field form.phone placeholder='' %}</div>
             <div class="col-lg-4 col-xxl-3">{% bootstrap_field form.birth_date placeholder='' %}</div>
-            <div class="col-lg-8 col-xxl-5">{% bootstrap_field form.modality placeholder='' %}</div>
+            <div class="col-lg-4 col-xxl-5">{% bootstrap_field form.modality placeholder='' %}</div>
+            <div class="col-lg-4">{% bootstrap_field form.service_mode placeholder='' %}</div>
           </div>
           <div class="form-actions">
             <button class="btn btn-primary" type="submit">Cadastrar aluno</button>
@@ -28,7 +29,7 @@
       {% else %}
         <div class="app-panel">
           <h1 class="h3 fw-bold mb-3">Cadastrar aluno</h1>
-          <p>Antes, marque no seu perfil as modalidades que você atende.</p>
+          <p>Antes, marque no seu perfil as modalidades e as formas de atendimento.</p>
           <a class="btn btn-primary" href="{% url 'profile_edit' %}">Editar perfil</a>
         </div>
       {% endif %}

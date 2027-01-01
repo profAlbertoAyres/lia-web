@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 
-from .models import Modality, User
+from .models import Modality, ServiceMode, User
 
 
 @admin.register(User)
@@ -44,6 +44,6 @@ class UserAdmin(DjangoUserAdmin):
     ]
 
 
-@admin.register(Modality)
+@admin.register(Modality, ServiceMode)
 class ModalityAdmin(admin.ModelAdmin):
     list_display = ['name', 'is_active']

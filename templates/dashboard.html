@@ -30,7 +30,7 @@
           {% if requests %}
             <ul class="app-list list-unstyled mb-0">
               {% for link in requests %}
-                <li><a class="fw-semibold" href="{% url 'student_detail' link.pk %}">{{ link.student.user.name }}</a><span class="text-body-secondary">{{ link.modality.name }}</span></li>
+                <li><a class="fw-semibold" href="{% url 'student_detail' link.pk %}">{{ link.student.user.name }}</a><span class="text-body-secondary">{{ link.service_display }}</span></li>
               {% endfor %}
             </ul>
             <a class="btn btn-primary mt-3" href="{% url 'students' %}">Responder pedidos</a>

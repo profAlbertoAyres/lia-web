@@ -14,7 +14,7 @@
         {% include 'includes/avatar.html' with person=link.teacher.user %}
         <div class="text-break">
           <span class="d-block fw-semibold">{{ link.teacher }}</span>
-          <span class="d-block text-body-secondary">{{ link.modality }} · {{ link.get_status_display }}</span>
+          <span class="d-block text-body-secondary">{{ link.service_display }} · {{ link.get_status_display }}</span>
           {% if link.status == 'rejected' and link.requested_by == 'student' %}<span class="d-block">Motivo: {{ link.rejection_reason }}</span>{% endif %}
         </div>
       </div>

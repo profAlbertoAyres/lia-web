@@ -229,12 +229,13 @@ def answer_invite(link, accepted, reason=''):
 
 
 @transaction.atomic
-def request_teacher(student, teacher, modality):
+def request_teacher(student, teacher, modality, service_mode):
     """Pedido de quem já tem conta. O professor aprova ou recusa."""
     link = TeacherStudent.objects.filter(
         teacher=teacher, student=student
     ).first() or TeacherStudent(teacher=teacher, student=student)
     link.modality = modality
+    link.service_mode = service_mode
     link.status = LinkStatus.PENDING
     link.requested_by = TeacherStudent.RequestedBy.STUDENT
     link.rejection_reason = ''

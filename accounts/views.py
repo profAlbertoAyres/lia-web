@@ -92,7 +92,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['invites'] = (
             TeacherStudent.objects.filter(student__user=self.request.user)
             .open_invites()
-            .select_related('teacher__user', 'modality')
+            .select_related('teacher__user', 'modality', 'service_mode')
         )
         if area == Role.TEACHER:
             requests = (
@@ -100,7 +100,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                     self.request.user.teacher_profile
                 )
                 .pending_requests()
-                .select_related('student__user', 'modality')
+                .select_related('student__user', 'modality', 'service_mode')
                 .order_by('pk')
             )
             notify_workout_ends(self.request.user.teacher_profile)
@@ -408,7 +408,7 @@ class ProfileEditView(TeacherRequiredMixin, View):
             'accounts/profile_edit.html',
             {
                 'photo_form': photo_form,
-                'has_modalities': self.teacher.has_modalities,
+                'accepts_students': self.teacher.accepts_students,
                 'profile_form': profile_form,
                 'teacher': self.teacher,
                 'domain_suffix': f'.{settings.SITE_DOMAIN}',
@@ -424,7 +424,7 @@ class StudentLinkMixin(TeacherRequiredMixin):
 
     def get_links(self):
         return TeacherStudent.objects.for_teacher(self.teacher).select_related(
-            'teacher__user', 'student__user', 'modality'
+            'teacher__user', 'student__user', 'modality', 'service_mode'
         )
 
     def get_link(self, **filters):
@@ -456,7 +456,7 @@ class StudentListView(StudentLinkMixin, ListView):
             user.email,
             user.phone,
             user.phone_display,
-            link.modality.name,
+            link.service_display,
         )
 
     def get_context_data(self, **kwargs):
@@ -483,7 +483,7 @@ class StudentCreateView(TeacherRequiredMixin, SignupCleanupMixin, CreateView):
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(
-            has_modalities=self.teacher.has_modalities,
+            accepts_students=self.teacher.accepts_students,
             **kwargs,
         )
 
@@ -549,7 +549,7 @@ class MyTeachersView(StudentRequiredMixin, ListView):
     def get_queryset(self):
         links = TeacherStudent.objects.for_student(
             self.student
-        ).select_related('teacher__user', 'modality')
+        ).select_related('teacher__user', 'modality', 'service_mode')
         self.invites = links.open_invites()
         return links.exclude(
             pk__in=links.unaccepted_invites().values('pk')
@@ -614,7 +614,12 @@ class TeacherLinkRequestView(TeacherLinkMixin, FormView):
             student = self.student or StudentProfile.objects.create(
                 user=self.request.user, birth_date=data['birth_date']
             )
-            request_teacher(student, self.teacher, data['modality'])
+            request_teacher(
+                student,
+                self.teacher,
+                data['modality'],
+                data['service_mode'],
+            )
         messages.success(
             self.request, f'Pedido enviado. Aguarde a resposta de {self.teacher}.'
         )
@@ -825,6 +830,7 @@ class TeacherPageView(TenantPageMixin, DetailView):
         ]
         return super().get_context_data(
             modalities=self.object.modalities.filter(is_active=True),
+            service_modes=self.object.service_modes.filter(is_active=True),
             social_links=links,
             **kwargs,
         )
@@ -845,7 +851,7 @@ class StudentSignupView(
     def get_context_data(self, **kwargs):
         return super().get_context_data(
             teacher=self.teacher,
-            has_modalities=self.teacher.has_modalities,
+            accepts_students=self.teacher.accepts_students,
             login_url=build_site_url(self.request, 'login'),
             teacher_choice_url=build_site_url(self.request, 'teacher_choice'),
             **kwargs,
