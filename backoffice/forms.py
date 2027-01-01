@@ -32,7 +32,7 @@ class TeacherUpdateForm(forms.ModelForm):
     email = User._meta.get_field('email').formfield(
         help_text='Ao corrigir, o link para criar a senha é enviado de novo.'
     )
-    phone = User._meta.get_field('phone').formfield(widget=forms.TelInput)
+    phone = User._meta.get_field('phone').formfield()
 
     class Meta:
         model = TeacherProfile

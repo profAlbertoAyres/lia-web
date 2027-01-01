@@ -3,6 +3,7 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from core.fields import CrefField, PhoneField, format_cref, format_phone
 from core.querysets import TenantQuerySet
 from core.subdomains import (
     validate_subdomain_available,
@@ -46,7 +47,7 @@ class User(AbstractUser):
         unique=True,
         error_messages={'unique': 'Já existe uma conta com este e-mail.'},
     )
-    phone = models.CharField('telefone', max_length=20)
+    phone = PhoneField('telefone', max_length=20)
     photo = models.ImageField('foto', upload_to='users/', blank=True)
 
     USERNAME_FIELD = 'email'
@@ -57,6 +58,10 @@ class User(AbstractUser):
     class Meta:
         verbose_name = 'usuário'
         verbose_name_plural = 'usuários'
+
+    @property
+    def phone_display(self):
+        return format_phone(self.phone)
 
     def get_full_name(self):
         return self.name
@@ -107,7 +112,7 @@ class TeacherProfile(models.Model):
         related_name='teacher_profile',
         verbose_name='usuário',
     )
-    cref = models.CharField('CREF', max_length=20)
+    cref = CrefField('CREF', max_length=20)
     subdomain = models.CharField(
         'endereço da página',
         max_length=63,
@@ -152,6 +157,10 @@ class TeacherProfile(models.Model):
 
     def __str__(self):
         return self.user.name
+
+    @property
+    def cref_display(self):
+        return format_cref(self.cref)
 
     @property
     def is_approved(self):

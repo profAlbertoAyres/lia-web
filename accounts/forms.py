@@ -27,8 +27,6 @@ class SignupForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ['name', 'email', 'phone']
-        # No celular, abre o teclado de números.
-        widgets = {'phone': forms.TelInput()}
         error_messages = {
             'email': {
                 'unique': (
@@ -259,7 +257,6 @@ class AccountForm(UserPhotoForm):
 
     class Meta(UserPhotoForm.Meta):
         fields = ['name', 'phone', 'photo']
-        widgets = {'phone': forms.TelInput()}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
