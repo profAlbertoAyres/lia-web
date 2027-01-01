@@ -142,6 +142,9 @@ TIME_ZONE = 'America/Porto_Velho'
 
 USE_I18N = True
 
+# Compilar com `python manage.py compilemessages -l pt_BR` depois de mudar.
+LOCALE_PATHS = [BASE_DIR / 'locale']
+
 USE_TZ = True
 
 
