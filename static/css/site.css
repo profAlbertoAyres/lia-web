@@ -502,6 +502,10 @@
   font-size: 2.75rem;
 }
 
+.app-form {
+  max-width: 40rem;
+}
+
 .app-link {
   display: inline-flex;
   align-items: center;
@@ -537,7 +541,7 @@
   box-shadow: inset 0 0 0 2px var(--lia-primary);
 }
 
-.app-main :is(.btn, .form-control, .input-group-text) {
+.app-main :is(.btn, .form-control, .form-select, .input-group-text) {
   min-height: 3rem;
 }
 

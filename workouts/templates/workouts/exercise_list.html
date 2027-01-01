@@ -1,0 +1,18 @@
+{% extends 'base_app.html' %}
+{% load static %}
+
+{% block title %}Exercícios{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 fw-bold mb-0">Exercícios</h1>
+    <a class="btn btn-primary" href="{% url 'exercise_create' %}">Novo exercício</a>
+  </div>
+  {% include 'workouts/includes/exercise_filter.html' %}
+  {% include 'workouts/includes/exercise_results.html' with item_url='exercise_detail' show_owner=True %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% static 'js/htmx-setup.js' %}"></script>
+{% endblock %}

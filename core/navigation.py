@@ -35,6 +35,7 @@ MAIN_MENU = {
     Role.PLATFORM_ADMIN: [
         HOME,
         MenuItem('Professores', 'person-badge', 'backoffice:teacher_list'),
+        MenuItem('Exercícios', 'collection-play', 'backoffice:exercise_list'),
         MenuItem('Modalidades', 'tags', 'backoffice:modality_list'),
     ],
 }
@@ -44,6 +45,13 @@ MORE_MENU = {
         MenuItem('Mensalidades', 'cash-coin', 'payments'),
         MenuItem('Exercícios', 'collection-play', 'exercises'),
         MenuItem('Editar perfil', 'person-gear', 'profile_edit'),
+    ],
+    Role.PLATFORM_ADMIN: [
+        MenuItem(
+            'Grupos musculares',
+            'person-arms-up',
+            'backoffice:muscle_group_list',
+        ),
     ],
 }
 

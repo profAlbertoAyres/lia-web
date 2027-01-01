@@ -1,0 +1,6 @@
+{% load django_bootstrap5 %}
+{# A resposta é a tela inteira; o htmx troca só os resultados. #}
+<form class="row g-3 mb-3" method="get" role="search" hx-get="{{ request.path }}" hx-trigger="input delay:300ms, submit" hx-target="#exercise-results" hx-select="#exercise-results" hx-swap="outerHTML" hx-replace-url="true" hx-sync="this:replace">
+  <div class="col-sm-7">{% bootstrap_field filter_form.q addon_before='<i class="bi bi-search" aria-hidden="true"></i>' wrapper_class='' success_css_class='' placeholder='' %}</div>
+  <div class="col-sm-5">{% bootstrap_field filter_form.muscle_group wrapper_class='' success_css_class='' %}</div>
+</form>

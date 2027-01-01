@@ -42,4 +42,34 @@ urlpatterns = [
         views.ModalityUpdateView.as_view(),
         name='modality_update',
     ),
+    path(
+        'muscle-groups/',
+        views.MuscleGroupListView.as_view(),
+        name='muscle_group_list',
+    ),
+    path(
+        'muscle-groups/new/',
+        views.MuscleGroupCreateView.as_view(),
+        name='muscle_group_create',
+    ),
+    path(
+        'muscle-groups/<int:pk>/',
+        views.MuscleGroupUpdateView.as_view(),
+        name='muscle_group_update',
+    ),
+    path(
+        'exercises/',
+        views.ExerciseListView.as_view(),
+        name='exercise_list',
+    ),
+    path(
+        'exercises/new/',
+        views.ExerciseCreateView.as_view(),
+        name='exercise_create',
+    ),
+    path(
+        'exercises/<int:pk>/',
+        views.ExerciseUpdateView.as_view(),
+        name='exercise_update',
+    ),
 ]

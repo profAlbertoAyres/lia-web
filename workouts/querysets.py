@@ -13,6 +13,12 @@ class ExerciseQuerySet(models.QuerySet):
             is_active=True,
         )
 
+    def visible_to(self, teacher):
+        """Inclui os desativados do professor, para ele poder reativar."""
+        return self.filter(
+            Q(teacher=None, is_active=True) | Q(teacher=teacher)
+        )
+
 
 class WorkoutQuerySet(TenantQuerySet):
     teacher_lookup = 'teacher'

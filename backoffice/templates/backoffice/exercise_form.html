@@ -1,0 +1,8 @@
+{% extends 'backoffice/base.html' %}
+
+{% block title %}{% if object %}Editar exercício{% else %}Novo exercício{% endif %}{% endblock %}
+
+{% block backoffice_content %}
+  {% url 'backoffice:exercise_list' as cancel_url %}
+  {% include 'workouts/includes/exercise_form.html' %}
+{% endblock %}

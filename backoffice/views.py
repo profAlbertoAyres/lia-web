@@ -22,6 +22,9 @@ from accounts.services import (
     send_teacher_approved_email,
 )
 from core.subdomains import build_tenant_url
+from workouts.forms import ExerciseForm
+from workouts.models import Exercise, MuscleGroup
+from workouts.views import ExerciseFilterMixin
 
 
 class TeacherListView(PermissionRequiredMixin, ListView):
@@ -168,3 +171,63 @@ class ModalityUpdateView(
     template_name = 'backoffice/modality_form.html'
     success_url = reverse_lazy('backoffice:modality_list')
     success_message = 'Modalidade salva.'
+
+
+class MuscleGroupListView(PermissionRequiredMixin, ListView):
+    permission_required = 'workouts.view_musclegroup'
+    model = MuscleGroup
+    template_name = 'backoffice/muscle_group_list.html'
+    context_object_name = 'muscle_groups'
+
+
+class MuscleGroupCreateView(
+    PermissionRequiredMixin, SuccessMessageMixin, CreateView
+):
+    permission_required = 'workouts.add_musclegroup'
+    model = MuscleGroup
+    fields = ['name', 'is_active']
+    template_name = 'backoffice/muscle_group_form.html'
+    success_url = reverse_lazy('backoffice:muscle_group_list')
+    success_message = 'Grupo muscular salvo.'
+
+
+class MuscleGroupUpdateView(
+    PermissionRequiredMixin, SuccessMessageMixin, UpdateView
+):
+    permission_required = 'workouts.change_musclegroup'
+    model = MuscleGroup
+    fields = ['name', 'is_active']
+    template_name = 'backoffice/muscle_group_form.html'
+    success_url = reverse_lazy('backoffice:muscle_group_list')
+    success_message = 'Grupo muscular salvo.'
+
+
+class LibraryExerciseMixin(PermissionRequiredMixin):
+    """Só a biblioteca comum; os exercícios dos professores ficam de fora."""
+
+    queryset = Exercise.objects.filter(teacher=None)
+
+
+class ExerciseListView(ExerciseFilterMixin, LibraryExerciseMixin, ListView):
+    permission_required = 'workouts.view_exercise'
+    template_name = 'backoffice/exercise_list.html'
+
+
+class ExerciseCreateView(
+    LibraryExerciseMixin, SuccessMessageMixin, CreateView
+):
+    permission_required = 'workouts.add_exercise'
+    form_class = ExerciseForm
+    template_name = 'backoffice/exercise_form.html'
+    success_url = reverse_lazy('backoffice:exercise_list')
+    success_message = 'Exercício salvo.'
+
+
+class ExerciseUpdateView(
+    LibraryExerciseMixin, SuccessMessageMixin, UpdateView
+):
+    permission_required = 'workouts.change_exercise'
+    form_class = ExerciseForm
+    template_name = 'backoffice/exercise_form.html'
+    success_url = reverse_lazy('backoffice:exercise_list')
+    success_message = 'Exercício salvo.'

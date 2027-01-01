@@ -11,7 +11,6 @@ UNDER_CONSTRUCTION = {
     'workouts': 'Treinos',
     'schedule': 'Agenda',
     'payments': 'Mensalidades',
-    'exercises': 'Exercícios',
     'my-workout': 'Treino',
     'progress': 'Evolução',
 }

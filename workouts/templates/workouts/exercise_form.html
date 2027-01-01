@@ -1,0 +1,8 @@
+{% extends 'base_app.html' %}
+
+{% block title %}{% if object %}Editar exercício{% else %}Novo exercício{% endif %}{% endblock %}
+
+{% block content %}
+  {% if object %}{% url 'exercise_detail' object.pk as cancel_url %}{% else %}{% url 'exercises' as cancel_url %}{% endif %}
+  {% include 'workouts/includes/exercise_form.html' %}
+{% endblock %}

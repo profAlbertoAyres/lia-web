@@ -23,6 +23,7 @@ urlpatterns = [
     path('', include('website.urls')),
     path('', include('core.urls')),
     path('', include('accounts.urls')),
+    path('', include('workouts.urls')),
     path('accounts/', include('django.contrib.auth.urls')),
     path('backoffice/', include('backoffice.urls')),
     path('admin/', admin.site.urls),

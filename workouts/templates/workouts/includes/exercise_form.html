@@ -1,0 +1,12 @@
+{% load django_bootstrap5 %}
+<div class="app-form app-panel">
+  <h1 class="h3 fw-bold mb-3">{% if object %}Editar exercício{% else %}Novo exercício{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% bootstrap_form form %}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Salvar exercício</button>
+      <a class="btn btn-link" href="{{ cancel_url }}">Cancelar</a>
+    </div>
+  </form>
+</div>
