@@ -18,7 +18,7 @@
       </div>
       <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-outline-primary" href="{% url 'page_video_update' video.pk %}" aria-label="{% blocktranslate %}Editar {{ video }}{% endblocktranslate %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% translate "Editar" %}</a>
-        <form method="post" action="{% url 'page_video_delete' video.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" aria-label="{% blocktranslate %}Remover {{ video }}{% endblocktranslate %}"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% translate "Remover" %}</button></form>
+        <form method="post" action="{% url 'page_video_delete' video.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" data-confirm="{% translate 'Remover este vídeo?' %}" data-confirm-note="{% translate 'Sai da sua página. Esta ação não pode ser desfeita.' %}" aria-label="{% blocktranslate %}Remover {{ video }}{% endblocktranslate %}"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% translate "Remover" %}</button></form>
       </div>
     </div>
   {% empty %}<div class="app-panel"><div class="dash-empty"><i class="bi bi-play-btn" aria-hidden="true"></i><p>{% translate "Nenhum vídeo adicionado." %}</p></div></div>{% endfor %}

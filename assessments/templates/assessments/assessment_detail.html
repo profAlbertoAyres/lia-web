@@ -21,7 +21,7 @@
   {% if can_change %}
     <div class="d-flex gap-2">
       <a class="btn btn-outline-primary" href="{% url 'assessment_update' link.pk assessment.pk %}">{% translate "Editar" %}</a>
-      <a class="btn btn-outline-danger" href="{% url 'assessment_delete' link.pk assessment.pk %}">{% translate "Excluir" %}</a>
+      <a class="btn btn-outline-danger" href="{% url 'assessment_delete' link.pk assessment.pk %}" data-confirm-page>{% translate "Excluir" %}</a>
     </div>
   {% endif %}
 {% endblock %}

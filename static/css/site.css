@@ -2989,6 +2989,27 @@ altcha-widget {
   --bs-modal-bg: var(--lia-surface);
 }
 
+/* Janela de confirmação: no celular, os botões dividem a largura. */
+.confirm-modal .btn {
+  min-height: 3rem;
+}
+
+.confirm-modal .modal-body > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 575.98px) {
+  .confirm-modal .modal-footer .btn {
+    flex: 1;
+  }
+}
+
+@media (min-width: 992px) {
+  .confirm-modal .btn {
+    min-height: 2.5rem;
+  }
+}
+
 .record-search {
   padding: 1rem 1rem 0;
 }

@@ -32,7 +32,7 @@
               <strong>{{ day.grouper }}</strong>
               <div class="week-periods">
                 {% for item in day.list %}
-                  <div class="week-period">{% blocktranslate with start_time=item.start_time|time:'H:i' end_time=item.end_time|time:'H:i' %}{{ start_time }} às {{ end_time }}{% endblocktranslate %}<form method="post" action="{% url 'working_hours_delete' item.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" aria-label="{% blocktranslate with weekday=item.get_weekday_display start_time=item.start_time|time:'H:i' %}Excluir {{ weekday }}, {{ start_time }}{% endblocktranslate %}" title="{% translate 'Excluir' %}"><i class="bi bi-trash" aria-hidden="true"></i></button></form></div>
+                  <div class="week-period">{% blocktranslate with start_time=item.start_time|time:'H:i' end_time=item.end_time|time:'H:i' %}{{ start_time }} às {{ end_time }}{% endblocktranslate %}<form method="post" action="{% url 'working_hours_delete' item.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" data-confirm="{% translate 'Excluir este horário de atendimento?' %}" data-confirm-note="{% translate 'As aulas já marcadas continuam.' %}" aria-label="{% blocktranslate with weekday=item.get_weekday_display start_time=item.start_time|time:'H:i' %}Excluir {{ weekday }}, {{ start_time }}{% endblocktranslate %}" title="{% translate 'Excluir' %}"><i class="bi bi-trash" aria-hidden="true"></i></button></form></div>
                 {% endfor %}
               </div>
             </li>
@@ -48,7 +48,7 @@
       {% if days_off %}
         <ul class="app-list list-unstyled">
           {% for item in days_off %}
-            <li><span class="text-break">{{ item.start_date|date:'d/m/Y' }}{% if item.end_date != item.start_date %} a {{ item.end_date|date:'d/m/Y' }}{% endif %}{% if item.reason %} · {{ item.reason }}{% endif %}</span><form method="post" action="{% url 'time_off_delete' item.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" aria-label="{% blocktranslate with start_date=item.start_date|date:'d/m/Y' %}Excluir {{ start_date }}{% endblocktranslate %}" title="{% translate 'Excluir' %}"><i class="bi bi-trash" aria-hidden="true"></i></button></form></li>
+            <li><span class="text-break">{{ item.start_date|date:'d/m/Y' }}{% if item.end_date != item.start_date %} a {{ item.end_date|date:'d/m/Y' }}{% endif %}{% if item.reason %} · {{ item.reason }}{% endif %}</span><form method="post" action="{% url 'time_off_delete' item.pk %}">{% csrf_token %}<button class="btn btn-icon" type="submit" data-confirm="{% translate 'Excluir esta folga?' %}" data-confirm-note="{% translate 'O período volta a ter atendimento, com as aulas fixas.' %}" aria-label="{% blocktranslate with start_date=item.start_date|date:'d/m/Y' %}Excluir {{ start_date }}{% endblocktranslate %}" title="{% translate 'Excluir' %}"><i class="bi bi-trash" aria-hidden="true"></i></button></form></li>
           {% endfor %}
         </ul>
       {% else %}
@@ -61,7 +61,7 @@
       {% if fixed_lessons %}
         <ul class="app-list list-unstyled">
           {% for fixed in fixed_lessons %}
-            <li><span class="text-break"><strong>{{ fixed.link.student }}</strong><span class="d-block">{{ fixed }}</span></span><form method="post" action="{% url 'fixed_lesson_action' fixed.pk 'end' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{% blocktranslate with student=fixed.link.student %}Encerrar {{ fixed }} de {{ student }}{% endblocktranslate %}">{% translate "Encerrar" %}</button></form></li>
+            <li><span class="text-break"><strong>{{ fixed.link.student }}</strong><span class="d-block">{{ fixed }}</span></span><form method="post" action="{% url 'fixed_lesson_action' fixed.pk 'end' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" data-confirm="{% translate 'Encerrar este horário fixo?' %}" data-confirm-note="{% translate 'As próximas aulas dele são canceladas, e o aluno é avisado.' %}" aria-label="{% blocktranslate with student=fixed.link.student %}Encerrar {{ fixed }} de {{ student }}{% endblocktranslate %}">{% translate "Encerrar" %}</button></form></li>
           {% endfor %}
         </ul>
       {% else %}

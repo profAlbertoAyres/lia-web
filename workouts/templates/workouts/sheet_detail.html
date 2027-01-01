@@ -30,7 +30,7 @@
     <a class="btn btn-primary" href="{% url view.url_prefix|add:'sheet_exercises_add' sheet.pk %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>{% translate "Adicionar exercícios" %}</a>
   </div>
     <a class="btn btn-outline-primary" href="{% url view.url_prefix|add:'sheet_update' sheet.pk %}">{% translate "Mudar nome da ficha" %}</a>
-    <a class="btn btn-outline-danger ms-lg-auto" href="{% url view.url_prefix|add:'sheet_delete' sheet.pk %}">{% translate "Excluir ficha" %}</a>
+    <a class="btn btn-outline-danger ms-lg-auto" href="{% url view.url_prefix|add:'sheet_delete' sheet.pk %}" data-confirm-page>{% translate "Excluir ficha" %}</a>
   </div>
 {% endblock %}
 

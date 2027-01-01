@@ -17,7 +17,7 @@
           <div class="flex-grow-1">{% include 'showcase/plan_card.html' %}</div>
           <div class="d-flex gap-2">
             <a class="btn btn-outline-primary" href="{% url 'plan_update' plan.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% translate "Editar" %}</a>
-            <form method="post" action="{% url 'plan_delete' plan.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" aria-label="{% blocktranslate with name=plan.name %}Remover {{ name }}{% endblocktranslate %}"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% translate "Remover" %}</button></form>
+            <form method="post" action="{% url 'plan_delete' plan.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" data-confirm="{% translate 'Remover este plano?' %}" data-confirm-note="{% translate 'Sai da sua página. Esta ação não pode ser desfeita.' %}" aria-label="{% blocktranslate with name=plan.name %}Remover {{ name }}{% endblocktranslate %}"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% translate "Remover" %}</button></form>
           </div>
         </div>
       </div>

@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Janela de confirmação, preenchida por confirm.js. #}
+<div class="modal fade record-modal confirm-modal" id="confirm-modal" tabindex="-1" aria-labelledby="confirm-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5 fw-bold text-break" id="confirm-title"></h2>
+        <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="{% translate 'Fechar' %}"></button>
+      </div>
+      <div class="modal-body text-break" data-confirm-body></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-primary" type="button" data-bs-dismiss="modal">{% translate "Voltar" %}</button>
+        <button class="btn btn-danger" type="button" data-confirm-ok></button>
+      </div>
+    </div>
+  </div>
+</div>

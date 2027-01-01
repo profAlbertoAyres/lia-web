@@ -46,6 +46,10 @@
       </nav>
     </div>
   </div>
+  {% include 'includes/confirm_modal.html' %}
 {% endblock %}
 
-{% block app_scripts %}<script src="{% static 'js/toasts.js' %}"></script>{% endblock %}
+{% block app_scripts %}
+  <script src="{% static 'js/toasts.js' %}"></script>
+  <script src="{% static 'js/confirm.js' %}"></script>
+{% endblock %}

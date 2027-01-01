@@ -18,7 +18,7 @@
           {% if lesson.can_student_change %}
             <div class="lesson-actions">
               {% if lesson.status == 'confirmed' %}<a class="btn btn-outline-primary" href="{% url 'lesson_request' lesson.link_id %}?replace={{ lesson.pk }}">{% translate "Trocar horário" %}</a>{% endif %}
-              <form method="post" action="{% url 'my_lesson_cancel' lesson.pk %}">{% csrf_token %}<button class="btn btn-outline-danger w-100" type="submit">{% if lesson.status == 'requested' %}{% translate "Desfazer pedido" %}{% else %}{% translate "Cancelar aula" %}{% endif %}</button></form>
+              <form method="post" action="{% url 'my_lesson_cancel' lesson.pk %}">{% csrf_token %}<button class="btn btn-outline-danger w-100" type="submit" data-confirm="{% if lesson.status == 'requested' %}{% translate 'Desfazer este pedido de aula?' %}{% else %}{% translate 'Cancelar esta aula?' %}{% endif %}" data-confirm-note="{% translate 'O professor é avisado.' %}">{% if lesson.status == 'requested' %}{% translate "Desfazer pedido" %}{% else %}{% translate "Cancelar aula" %}{% endif %}</button></form>
             </div>
           {% else %}
             <p class="lesson-actions small text-body-secondary mb-0">{% translate "Para mudar, fale com seu professor." %}</p>

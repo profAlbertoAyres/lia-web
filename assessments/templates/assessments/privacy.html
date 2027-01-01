@@ -22,7 +22,7 @@
         {% csrf_token %}
         {% if has_consent %}
           <p>{% blocktranslate with accepted_at=consent.accepted_at|date:'d/m/Y' %}Você autorizou em {{ accepted_at }}.{% endblocktranslate %}</p>
-          <button class="btn btn-outline-danger" type="submit" name="action" value="revoke">{% translate "Retirar autorização" %}</button>
+          <button class="btn btn-outline-danger" type="submit" name="action" value="revoke" data-confirm="{% translate 'Retirar a autorização?' %}" data-confirm-note="{% translate 'Os professores deixam de ver seus dados de saúde e fotos. O histórico continua com você.' %}">{% translate "Retirar autorização" %}</button>
         {% else %}
           <button class="btn btn-primary" type="submit" name="action" value="accept">{% translate "Li e autorizo" %}</button>
         {% endif %}
@@ -36,7 +36,7 @@
       <ul class="app-list list-unstyled mb-0">
         {% for link in links %}
           <li><span class="text-break">{{ link.teacher }}<span class="d-block text-body-secondary">{% if link.assessment_access %}{% translate "Pode ver" %}{% else %}{% translate "Não pode ver" %}{% endif %}</span></span>
-            <form method="post" action="{% url 'assessment_access' link.pk %}">{% csrf_token %}{% if link.assessment_access %}<button class="btn btn-outline-danger" type="submit">{% translate "Retirar" %}</button>{% else %}<button class="btn btn-outline-primary" type="submit" name="allow" value="1">{% translate "Autorizar" %}</button>{% endif %}</form></li>
+            <form method="post" action="{% url 'assessment_access' link.pk %}">{% csrf_token %}{% if link.assessment_access %}<button class="btn btn-outline-danger" type="submit" data-confirm="{% translate 'Retirar o acesso deste professor?' %}" data-confirm-note="{% translate 'Ele deixa de ver as avaliações feitas por outros professores.' %}">{% translate "Retirar" %}</button>{% else %}<button class="btn btn-outline-primary" type="submit" name="allow" value="1">{% translate "Autorizar" %}</button>{% endif %}</form></li>
         {% endfor %}
       </ul>
     </section>

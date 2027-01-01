@@ -50,7 +50,7 @@
       <a class="btn btn-outline-primary" href="{% url 'backoffice:teacher_update' teacher.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{% translate "Editar" %}</a>
       {% if teacher.is_approved and can_change_access %}
         {% if teacher.user.is_active %}
-          <a class="btn btn-outline-danger" href="{% url 'backoffice:teacher_deactivate' teacher.pk %}">{% translate "Desativar conta" %}</a>
+          <a class="btn btn-outline-danger" href="{% url 'backoffice:teacher_deactivate' teacher.pk %}" data-confirm-page>{% translate "Desativar conta" %}</a>
         {% else %}
           <form method="post" action="{% url 'backoffice:teacher_activate' teacher.pk %}">
             {% csrf_token %}

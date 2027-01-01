@@ -23,7 +23,7 @@
             {% else %}
               <p class="mb-2"><span class="dash-dot dash-dot-good me-1"></span>{% translate "Aparece na sua página" %}</p>
             {% endif %}
-            <form class="mt-auto" method="post" action="{% url 'gym_leave' gym.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" aria-label="{% blocktranslate with name=gym.name %}Remover {{ name }}{% endblocktranslate %}"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% if gym.status == 'pending' %}{% translate "Cancelar pedido" %}{% else %}{% translate "Remover" %}{% endif %}</button></form>
+            <form class="mt-auto" method="post" action="{% url 'gym_leave' gym.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" data-confirm="{% if gym.status == 'pending' %}{% translate 'Cancelar o pedido desta academia?' %}{% else %}{% translate 'Remover esta academia da sua lista?' %}{% endif %}" aria-label="{% blocktranslate with name=gym.name %}Remover {{ name }}{% endblocktranslate %}"><i class="bi bi-trash me-1" aria-hidden="true"></i>{% if gym.status == 'pending' %}{% translate "Cancelar pedido" %}{% else %}{% translate "Remover" %}{% endif %}</button></form>
           </div>
         </div>
       {% empty %}

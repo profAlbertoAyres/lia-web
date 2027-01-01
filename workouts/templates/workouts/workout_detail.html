@@ -48,6 +48,6 @@
       <a class="btn btn-outline-primary" href="{% url 'workout_create' %}?source={{ workout.pk }}">{% translate "Copiar para outro treino" %}</a>
       <a class="btn btn-outline-primary" href="{% url 'workout_template_create' %}?source={{ workout.pk }}">{% translate "Salvar como modelo" %}</a>
     {% endif %}
-    <a class="btn btn-outline-danger ms-lg-auto" href="{% url view.url_prefix|add:'workout_delete' workout.pk %}">{% translate "Excluir treino" %}</a>
+    <a class="btn btn-outline-danger ms-lg-auto" href="{% url view.url_prefix|add:'workout_delete' workout.pk %}" data-confirm-page>{% translate "Excluir treino" %}</a>
   </div>
 {% endblock %}

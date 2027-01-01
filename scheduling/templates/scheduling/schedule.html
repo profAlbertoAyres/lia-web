@@ -24,7 +24,7 @@
             <p class="mb-3 text-break"><strong>{{ lesson.link.student }}</strong><span class="d-block">{{ lesson.starts_at|date:'l, d/m, H:i'|capfirst }}</span>{% if lesson.replaces %}<span class="d-block text-body-secondary">{% blocktranslate with starts_at=lesson.replaces.starts_at|date:'d/m, H:i' %}No lugar de {{ starts_at }}{% endblocktranslate %}</span>{% endif %}</p>
             <div class="d-flex gap-2">
               <form class="flex-fill" method="post" action="{% url 'lesson_action' lesson.pk 'confirm' %}">{% csrf_token %}<button class="btn btn-primary w-100" type="submit">{% translate "Confirmar" %}</button></form>
-              <form class="flex-fill" method="post" action="{% url 'lesson_action' lesson.pk 'reject' %}">{% csrf_token %}<button class="btn btn-outline-danger w-100" type="submit">{% translate "Recusar" %}</button></form>
+              <form class="flex-fill" method="post" action="{% url 'lesson_action' lesson.pk 'reject' %}">{% csrf_token %}<button class="btn btn-outline-danger w-100" type="submit" data-confirm="{% translate 'Recusar este pedido de aula?' %}" data-confirm-note="{% translate 'O aluno é avisado.' %}">{% translate "Recusar" %}</button></form>
             </div>
           </div></div>
         {% endfor %}
@@ -33,7 +33,7 @@
             <p class="mb-3 text-break"><strong>{{ fixed.link.student }}</strong><span class="d-block">{% blocktranslate %}Toda semana: {{ fixed }}{% endblocktranslate %}</span><span class="d-block text-body-secondary">{% blocktranslate with start_date=fixed.start_date|date:'d/m/Y' %}A partir de {{ start_date }}{% endblocktranslate %}</span></p>
             <div class="d-flex gap-2">
               <form class="flex-fill" method="post" action="{% url 'fixed_lesson_action' fixed.pk 'confirm' %}">{% csrf_token %}<button class="btn btn-primary w-100" type="submit">{% translate "Confirmar" %}</button></form>
-              <form class="flex-fill" method="post" action="{% url 'fixed_lesson_action' fixed.pk 'reject' %}">{% csrf_token %}<button class="btn btn-outline-danger w-100" type="submit">{% translate "Recusar" %}</button></form>
+              <form class="flex-fill" method="post" action="{% url 'fixed_lesson_action' fixed.pk 'reject' %}">{% csrf_token %}<button class="btn btn-outline-danger w-100" type="submit" data-confirm="{% translate 'Recusar este pedido de horário fixo?' %}" data-confirm-note="{% translate 'O aluno é avisado.' %}">{% translate "Recusar" %}</button></form>
             </div>
           </div></div>
         {% endfor %}

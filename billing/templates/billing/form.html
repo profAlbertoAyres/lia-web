@@ -18,7 +18,7 @@
         {% if later_url %}<a class="btn btn-outline-primary" href="{{ later_url }}">{% translate "Definir depois" %}</a>{% else %}<a class="btn btn-outline-danger" href="{{ cancel_url }}">{% translate "Cancelar" %}</a>{% endif %}
       </div>
     </form>
-    {% if delete_url and not form.instance.period_start %}<a class="btn btn-outline-danger mt-3" href="{{ delete_url }}"><i class="bi bi-trash me-2" aria-hidden="true"></i>{% translate "Excluir cobrança" %}</a>{% endif %}
+    {% if delete_url and not form.instance.period_start %}<a class="btn btn-outline-danger mt-3" href="{{ delete_url }}" data-confirm-page><i class="bi bi-trash me-2" aria-hidden="true"></i>{% translate "Excluir cobrança" %}</a>{% endif %}
   </div>
 {% endblock %}
 

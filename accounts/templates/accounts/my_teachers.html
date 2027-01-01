@@ -19,7 +19,7 @@
           {% if link.status == 'rejected' and link.requested_by == 'student' %}<span class="d-block">{% blocktranslate with rejection_reason=link.rejection_reason %}Motivo: {{ rejection_reason }}{% endblocktranslate %}</span>{% endif %}
         </div>
       </div>
-      {% if link.status == 'approved' %}<a class="btn btn-outline-danger mt-3 mt-lg-0" href="{% url 'my_teacher_end' link.pk %}">{% translate "Encerrar" %}</a>{% endif %}
+      {% if link.status == 'approved' %}<a class="btn btn-outline-danger mt-3 mt-lg-0" href="{% url 'my_teacher_end' link.pk %}" data-confirm-page>{% translate "Encerrar" %}</a>{% endif %}
     </div>
   {% empty %}
     <div class="app-panel"><div class="dash-empty"><i class="bi bi-person-badge" aria-hidden="true"></i><p>{% translate "Você ainda não tem professor." %}</p></div></div>
