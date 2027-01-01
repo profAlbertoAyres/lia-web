@@ -8,7 +8,16 @@
   {% cycle 'is-surface' 'is-plain' as section_tone silent %}
   <header class="teacher-header">
     <div class="teacher-container container-xl">
-      <a class="teacher-brand plain-link" href="{% url 'teacher_page' %}">{% if page_theme.logo %}<img src="{{ page_theme.logo.url }}" alt="{{ teacher }}">{% else %}{{ teacher.user.name }}{% endif %}</a>
+      <a class="teacher-brand plain-link" href="{% url 'teacher_page' %}">
+        {% if page_theme.logo %}
+          {% with shape=page_theme.logo_shape %}
+            <img class="is-{{ shape }}" src="{{ page_theme.logo.url }}" alt="{% if shape == 'wide' %}{{ teacher.user.name }}{% endif %}">
+            {% if shape != 'wide' %}<span>{{ teacher.user.name }}</span>{% endif %}
+          {% endwith %}
+        {% else %}
+          <span>{{ teacher.user.name }}</span>
+        {% endif %}
+      </a>
       <nav class="d-none d-xl-block" aria-label="{% translate "Seções da página" %}">
         <ul class="list-unstyled d-flex mb-0">
           {% if about_filled %}<li><a class="plain-link" href="#about">{% translate "Sobre" %}</a></li>{% endif %}

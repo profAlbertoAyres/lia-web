@@ -75,6 +75,18 @@ class PageTheme(models.Model):
         return get_text_color(self.accent)
 
     @property
+    def logo_shape(self):
+        """Deitada aparece sozinha; quadrada ou em pé, com o nome ao lado."""
+        try:
+            ratio = self.logo.width / self.logo.height
+        except OSError:
+            # Sem o arquivo, o nome precisa aparecer.
+            return 'square'
+        if ratio >= 1.5:
+            return 'wide'
+        return 'square' if ratio >= 0.9 else 'tall'
+
+    @property
     def is_dark(self):
         """Fundo escuro: o Bootstrap troca os detalhes dos campos."""
         return get_luminance(self.background) < 0.18

@@ -2338,18 +2338,35 @@
 }
 
 .teacher-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin-right: auto;
+  padding: 0.5rem 0;
   color: var(--lia-title);
   font-size: 1.25rem;
   font-weight: 800;
+  line-height: 1.2;
 }
 
 .teacher-brand img {
-  display: block;
+  flex: none;
   max-width: 13rem;
   height: 3.5rem;
   object-fit: contain;
   object-position: left;
+}
+
+.teacher-brand .is-square {
+  border-radius: 0.5rem;
+}
+
+/* Em pé, vira um círculo com a parte de cima da imagem. */
+.teacher-brand .is-tall {
+  width: 3.5rem;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 50%;
 }
 
 .teacher-page {
