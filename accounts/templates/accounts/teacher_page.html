@@ -54,8 +54,8 @@
     {% if teacher.since_year or modalities or service_modes or teacher.city_display %}
       <div class="teacher-facts">
         <div class="teacher-container container-xl">
-          {% if modalities %}<div class="teacher-fact"><h2>{% translate "Modalidades" %}</h2><ul class="list-unstyled">{% for item in modalities %}<li>{{ item.name }}</li>{% endfor %}</ul></div>{% endif %}
           {% if service_modes %}<div class="teacher-fact"><h2>{% translate "Atendimento" %}</h2><ul class="list-unstyled">{% for item in service_modes %}<li>{{ item.name }}</li>{% endfor %}</ul></div>{% endif %}
+          {% if modalities %}<div class="teacher-fact"><h2>{% translate "Modalidades" %}</h2><ul class="list-unstyled">{% for item in modalities %}<li>{{ item.name }}</li>{% endfor %}</ul></div>{% endif %}
           {% if teacher.since_year %}<div class="teacher-fact"><h2>{% translate "Atende desde" %}</h2><ul class="list-unstyled"><li>{{ teacher.since_year|stringformat:'d' }}</li></ul></div>{% endif %}
           {% if teacher.city_display %}<div class="teacher-fact"><h2>{% translate "Cidade" %}</h2><ul class="list-unstyled"><li>{{ teacher.city_display }}</li></ul></div>{% endif %}
         </div>

@@ -2489,8 +2489,8 @@
   text-decoration: underline;
 }
 
-/* Um cartão por informação. No celular, o primeiro ocupa a linha toda, para
-   não quebrar os nomes, e o que sobrar sozinho também. */
+/* Um cartão por informação. No celular, os dois primeiros ocupam a linha
+   toda, para não quebrar os nomes, e o que sobrar sozinho também. */
 .teacher-facts .teacher-container {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2507,8 +2507,8 @@
 }
 
 @media (max-width: 767.98px) {
-  .teacher-fact:first-child,
-  .teacher-fact:last-child:nth-child(even) {
+  .teacher-fact:nth-child(-n + 2),
+  .teacher-fact:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }
