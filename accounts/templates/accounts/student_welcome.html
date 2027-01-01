@@ -1,0 +1,16 @@
+{% extends 'base_app.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Quer treinar com um professor?" %}{% endblock %}
+
+{% block content %}
+  <div class="narrow-form app-panel">
+    <h1 class="h3 fw-bold mb-3">{% translate "Quer treinar com um professor?" %}</h1>
+    <p>{% translate "Escolha um professor e envie o pedido. Ele monta o seu treino depois de aceitar." %}</p>
+    <p>{% translate "Se preferir, escolha depois, pelo Início." %}</p>
+    <div class="form-actions">
+      <a class="btn btn-primary" href="{% url 'teacher_link_choice' %}">{% translate "Escolher professor" %}</a>
+      <a class="btn btn-outline-primary" href="{% url 'dashboard' %}">{% translate "Agora não" %}</a>
+    </div>
+  </div>
+{% endblock %}

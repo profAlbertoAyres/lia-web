@@ -7,6 +7,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordResetConfirmView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db import transaction
+from django.db.models import Prefetch
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -47,6 +48,7 @@ from .forms import (
     RejectionForm,
     SignupEmailForm,
     StudentCreateForm,
+    StudentRegisterForm,
     StudentSignupForm,
     TeacherLinkForm,
     TeacherProfileForm,
@@ -56,6 +58,8 @@ from .forms import (
 from .models import (
     ApprovalStatus,
     LinkStatus,
+    Modality,
+    ServiceMode,
     StudentProfile,
     TeacherProfile,
     TeacherStudent,
@@ -65,10 +69,12 @@ from .services import (
     answer_invite,
     approve_student,
     change_email,
+    confirm_student,
     confirm_teacher_email,
     delete_unconfirmed_signups,
     end_link,
     get_teacher_to_confirm,
+    get_unconfirmed_students,
     invite_student,
     is_signup_only,
     notify_request,
@@ -78,11 +84,11 @@ from .services import (
     send_email_change_link,
     send_email_confirmation,
     send_student_approved_email,
+    send_student_signup_link,
+    student_signup_token,
     suggest_subdomain,
 )
 from .summary import build_teacher_summary
-
-SIGNUP_SESSION_KEY = 'signup_teacher'
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):
@@ -129,7 +135,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             )
         else:
             if area == Role.STUDENT:
-                notify_student_charges(self.request.user.student_profile)
+                student = self.request.user.student_profile
+                notify_student_charges(student)
+                context['needs_teacher'] = not student.has_teacher
             # O primeiro item é o próprio Início.
             context['shortcuts'] = build_navigation(self.request)['main'][1:]
         if area == Role.PLATFORM_ADMIN:
@@ -193,58 +201,109 @@ class TeacherSignupView(SignupCleanupMixin, FieldCheckMixin, CreateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         send_email_confirmation(self.object.teacher_profile, self.request)
-        self.request.session[SIGNUP_SESSION_KEY] = self.object.teacher_profile.pk
+        self.request.session[TeacherFlow.session_key] = self.object.pk
         return response
 
 
-def get_signup_teacher(request):
-    """Cadastro feito neste navegador, enquanto o e-mail não é confirmado."""
-    return (
-        TeacherProfile.objects.awaiting_email()
-        .select_related('user')
-        .filter(pk=request.session.get(SIGNUP_SESSION_KEY))
-        .first()
-    )
+class TeacherFlow:
+    """O que muda na confirmação de e-mail do professor."""
+
+    session_key = 'signup_teacher_user'
+    urls = {
+        'signup_url': reverse_lazy('teacher_signup'),
+        'done_url': reverse_lazy('teacher_signup_done'),
+        'email_url': reverse_lazy('teacher_signup_email'),
+        'resend_url': reverse_lazy('teacher_email_resend'),
+    }
+
+    def get_awaiting(self):
+        return User.objects.filter(
+            teacher_profile__in=TeacherProfile.objects.awaiting_email()
+        )
+
+    def can_fix_email(self, user):
+        return is_signup_only(user)
+
+    def send_link(self, user):
+        send_email_confirmation(user.teacher_profile, self.request)
 
 
-class TeacherSignupDoneView(TemplateView):
-    template_name = 'accounts/teacher_signup_done.html'
+class StudentFlow:
+    """O que muda na confirmação de e-mail do aluno."""
+
+    session_key = 'signup_student_user'
+    urls = {
+        'signup_url': reverse_lazy('student_register'),
+        'done_url': reverse_lazy('student_register_done'),
+        'email_url': reverse_lazy('student_register_email'),
+        'resend_url': reverse_lazy('student_resend'),
+        'is_student': True,
+    }
+
+    def get_awaiting(self):
+        return get_unconfirmed_students()
+
+    def can_fix_email(self, user):
+        return True
+
+    def send_link(self, user):
+        send_student_signup_link(user, self.request)
+
+
+class SignupFlowMixin:
+    """Telas da confirmação de e-mail, iguais para professor e aluno."""
+
+    def get_signup_user(self):
+        """Cadastro feito neste navegador, ainda sem confirmação."""
+        return (
+            self.get_awaiting()
+            .filter(pk=self.request.session.get(self.session_key))
+            .first()
+        )
+
+    def get_success_url(self):
+        return str(self.urls['done_url'])
 
     def get_context_data(self, **kwargs):
-        teacher = get_signup_teacher(self.request)
+        return super().get_context_data(**self.urls, **kwargs)
+
+
+class SignupDoneView(SignupFlowMixin, TemplateView):
+    template_name = 'accounts/signup_done.html'
+
+    def get_context_data(self, **kwargs):
+        user = self.get_signup_user()
         return super().get_context_data(
-            email=teacher.user.email if teacher else None, **kwargs
+            email=user.email if user else None, **kwargs
         )
 
 
-class TeacherSignupEmailView(FieldCheckMixin, UpdateView):
+class SignupEmailView(SignupFlowMixin, FieldCheckMixin, UpdateView):
     """Corrige o e-mail digitado errado e envia o link ao novo."""
 
     form_class = SignupEmailForm
-    template_name = 'accounts/teacher_signup_email.html'
+    template_name = 'accounts/signup_email.html'
     context_object_name = 'signup_user'
-    success_url = reverse_lazy('teacher_signup_done')
 
     def dispatch(self, request, *args, **kwargs):
         delete_unconfirmed_signups()
-        self.teacher = get_signup_teacher(request)
-        if self.teacher is None:
-            return redirect('teacher_signup_done')
-        if not is_signup_only(self.teacher.user):
+        self.object = self.get_signup_user()
+        if self.object is None:
+            return redirect(self.get_success_url())
+        if not self.can_fix_email(self.object):
             messages.error(
                 request,
                 gettext('Este cadastro não permite mais corrigir o e-mail.'),
             )
-            return redirect('teacher_signup_done')
-        self.object = self.teacher.user
+            return redirect(self.get_success_url())
         return super().dispatch(request, *args, **kwargs)
 
     def get_object(self):
-        return self.teacher.user
+        return self.object
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        send_email_confirmation(self.teacher, self.request)
+        self.send_link(self.object)
         messages.success(
             self.request,
             gettext('Enviamos o link ao e-mail informado.'),
@@ -252,22 +311,20 @@ class TeacherSignupEmailView(FieldCheckMixin, UpdateView):
         return response
 
 
-class EmailConfirmationResendView(FormView):
+class SignupResendView(SignupFlowMixin, FormView):
     """Não diz se o e-mail tem cadastro, como na recuperação de senha."""
 
     form_class = EmailConfirmationResendForm
-    template_name = 'accounts/teacher_email_resend.html'
-    success_url = reverse_lazy('teacher_signup_done')
+    template_name = 'accounts/signup_resend.html'
 
     def form_valid(self, form):
-        teacher = (
-            TeacherProfile.objects.awaiting_email()
-            .select_related('user')
-            .filter(user__email=form.cleaned_data['email'])
+        user = (
+            self.get_awaiting()
+            .filter(email=form.cleaned_data['email'])
             .first()
         )
-        if teacher:
-            send_email_confirmation(teacher, self.request)
+        if user:
+            self.send_link(user)
         messages.success(
             self.request,
             gettext(
@@ -276,6 +333,49 @@ class EmailConfirmationResendView(FormView):
             ),
         )
         return super().form_valid(form)
+
+
+class TeacherSignupDoneView(TeacherFlow, SignupDoneView):
+    pass
+
+
+class TeacherSignupEmailView(TeacherFlow, SignupEmailView):
+    pass
+
+
+class EmailConfirmationResendView(TeacherFlow, SignupResendView):
+    pass
+
+
+class StudentRegisterDoneView(StudentFlow, SignupDoneView):
+    pass
+
+
+class StudentRegisterEmailView(StudentFlow, SignupEmailView):
+    pass
+
+
+class StudentResendView(StudentFlow, SignupResendView):
+    pass
+
+
+class StudentRegisterView(SignupCleanupMixin, FieldCheckMixin, CreateView):
+    """Cadastro do aluno por conta própria, sem escolher professor."""
+
+    form_class = StudentRegisterForm
+    template_name = 'accounts/student_register.html'
+    success_url = reverse_lazy('student_register_done')
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect('dashboard')
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        send_student_signup_link(self.object, self.request)
+        self.request.session[StudentFlow.session_key] = self.object.pk
+        return response
 
 
 class TeacherEmailConfirmView(View):
@@ -336,6 +436,28 @@ class PasswordCreateView(PasswordResetConfirmView):
         if get_current_area(self.request) == Role.TEACHER:
             return reverse('profile_edit')
         return reverse('account_edit')
+
+
+class StudentConfirmView(PasswordCreateView):
+    """Link do cadastro por conta própria: criar a senha confirma o e-mail."""
+
+    token_generator = student_signup_token
+    success_url = reverse_lazy('student_welcome')
+    extra_context = {'resend_url': reverse_lazy('student_resend')}
+
+    def get_success_url(self):
+        return str(self.success_url)
+
+    @transaction.atomic
+    def form_valid(self, form):
+        confirm_student(self.user)
+        return super().form_valid(form)
+
+
+class StudentWelcomeView(StudentRequiredMixin, TemplateView):
+    """Depois de criar a senha, pergunta se a pessoa quer um professor."""
+
+    template_name = 'accounts/student_welcome.html'
 
 
 class AccountEditView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
@@ -602,17 +724,65 @@ class TeacherLinkMixin(LoginRequiredMixin):
             TeacherProfile.objects.open_to_students()
             .exclude(pk__in=taken)
             .exclude(user=self.request.user)
-            .order_by('user__name', 'pk')
         )
 
 
-class TeacherLinkChoiceView(TeacherLinkMixin, ListView):
-    template_name = 'accounts/teacher_link_choice.html'
+class TeacherCardsMixin:
+    """Cartões de professores, com pesquisa (includes/teacher_cards.html)."""
+
     context_object_name = 'teachers'
     paginate_by = 20
 
     def get_queryset(self):
-        return self.get_teachers()
+        self.query = self.request.GET.get('q', '').strip()
+        active = {'is_active': True}
+        teachers = self.get_teachers().prefetch_related(
+            Prefetch(
+                'modalities',
+                Modality.objects.filter(**active),
+                to_attr='active_modalities',
+            ),
+            Prefetch(
+                'service_modes',
+                ServiceMode.objects.filter(**active),
+                to_attr='active_service_modes',
+            ),
+        )
+        return sorted(
+            (
+                teacher
+                for teacher in teachers
+                if matches(
+                    self.query,
+                    teacher.user.name,
+                    teacher.headline,
+                    teacher.city_display,
+                    *map(str, teacher.active_modalities),
+                    *map(str, teacher.active_service_modes),
+                )
+            ),
+            key=lambda teacher: (fold_text(teacher.user.name), teacher.pk),
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(
+            query=self.query,
+            page_extra=urlencode({'q': self.query}) if self.query else '',
+            **kwargs,
+        )
+        for teacher in context['teachers']:
+            teacher.page_url = build_tenant_url(
+                self.request, teacher.subdomain
+            )
+            teacher.choose_url = self.get_choose_url(teacher)
+        return context
+
+
+class TeacherLinkChoiceView(TeacherCardsMixin, TeacherLinkMixin, ListView):
+    template_name = 'accounts/teacher_link_choice.html'
+
+    def get_choose_url(self, teacher):
+        return reverse('teacher_link_request', args=[teacher.pk])
 
 
 class TeacherLinkRequestView(TeacherLinkMixin, FormView):
@@ -823,23 +993,18 @@ class StudentResendLinkView(StudentLinkMixin, View):
         return redirect('student_detail', pk=pk)
 
 
-class TeacherChoiceView(ListView):
-    """O aluno sem professor escolhe um antes de se cadastrar."""
+class TeacherChoiceView(TeacherCardsMixin, ListView):
+    """Quem ainda não entrou escolhe o professor e já se cadastra com ele."""
 
-    queryset = TeacherProfile.objects.open_to_students().order_by(
-        'user__name', 'pk'
-    )
     template_name = 'accounts/teacher_choice.html'
-    context_object_name = 'teachers'
-    paginate_by = 20
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        for teacher in context['teachers']:
-            teacher.signup_url = build_tenant_url(
-                self.request, teacher.subdomain, 'student_signup'
-            )
-        return context
+    def get_teachers(self):
+        return TeacherProfile.objects.open_to_students()
+
+    def get_choose_url(self, teacher):
+        return build_tenant_url(
+            self.request, teacher.subdomain, 'student_signup'
+        )
 
 
 class TenantPageMixin:

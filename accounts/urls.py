@@ -84,6 +84,36 @@ urlpatterns = [
         name='student_resend_link',
     ),
     path(
+        'students/signup/',
+        views.StudentRegisterView.as_view(),
+        name='student_register',
+    ),
+    path(
+        'students/signup/done/',
+        views.StudentRegisterDoneView.as_view(),
+        name='student_register_done',
+    ),
+    path(
+        'students/signup/email/',
+        views.StudentRegisterEmailView.as_view(),
+        name='student_register_email',
+    ),
+    path(
+        'students/signup/resend/',
+        views.StudentResendView.as_view(),
+        name='student_resend',
+    ),
+    path(
+        'students/signup/confirm/<uidb64>/<token>/',
+        views.StudentConfirmView.as_view(),
+        name='student_confirm',
+    ),
+    path(
+        'students/welcome/',
+        views.StudentWelcomeView.as_view(),
+        name='student_welcome',
+    ),
+    path(
         'students/choose-teacher/',
         views.TeacherChoiceView.as_view(),
         name='teacher_choice',

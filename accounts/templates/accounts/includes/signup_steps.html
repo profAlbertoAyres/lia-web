@@ -1,7 +1,7 @@
 {% load i18n %}
-{# Passos do cadastro de professor. Com `current`, destaca o passo em andamento. #}
+{# Passos do cadastro. Com `current`, destaca o passo em andamento; o de aluno (is_student) não tem aprovação. #}
 <ol class="signup-steps">
   <li{% if current == 1 %} aria-current="step"{% elif current == 2 %} class="is-done"{% endif %}>{% translate "Confirme seu" %} <span class="text-nowrap">{% translate "e-mail" %}</span></li>
-  <li{% if current == 2 %} aria-current="step"{% endif %}>{% translate "Aguarde a aprovação" %}</li>
+  {% if not is_student %}<li{% if current == 2 %} aria-current="step"{% endif %}>{% translate "Aguarde a aprovação" %}</li>{% endif %}
   <li>{% translate "Crie sua senha" %}</li>
 </ol>

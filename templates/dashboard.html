@@ -73,6 +73,12 @@
     {% elif user.teacher_profile.status == 'rejected' %}
       <div class="alert alert-light" role="note">{% blocktranslate with rejection_reason=user.teacher_profile.rejection_reason %}Seu pedido para ser professor foi recusado. Motivo: {{ rejection_reason }}{% endblocktranslate %}</div>
     {% endif %}
+    {% if needs_teacher and not invites %}
+      <section class="app-panel mb-3 d-lg-flex align-items-center justify-content-between gap-3">
+        <p class="mb-3 mb-lg-0">{% translate "Você ainda não tem professor. Escolha um para ele montar o seu treino." %}</p>
+        <a class="btn btn-primary flex-shrink-0" href="{% url 'teacher_link_choice' %}">{% translate "Escolher professor" %}</a>
+      </section>
+    {% endif %}
     {% if summary %}
       <div class="d-none d-lg-block">{% include 'backoffice/includes/summary.html' %}</div>
     {% endif %}

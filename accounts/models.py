@@ -344,6 +344,13 @@ class StudentProfile(models.Model):
         return self.user.name
 
     @property
+    def has_teacher(self):
+        """Tem professor, ou espera a resposta de um."""
+        return self.teacher_links.filter(
+            status__in=[LinkStatus.PENDING, LinkStatus.APPROVED]
+        ).exists()
+
+    @property
     def age(self):
         today, birth = timezone.localdate(), self.birth_date
         had_birthday = (today.month, today.day) >= (birth.month, birth.day)

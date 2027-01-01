@@ -44,7 +44,7 @@
     </section>
   {% empty %}
     <div class="app-panel">
-      <div class="dash-empty"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><p>{% if student %}{% translate "Este aluno não tem treino ativo." %}{% else %}{% translate "Você ainda não tem treino. Quando seu professor montar, ele aparece aqui." %}{% endif %}</p></div>
+      <div class="dash-empty"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><p>{% if student %}{% translate "Este aluno não tem treino ativo." %}{% elif view.student.has_teacher %}{% translate "Você ainda não tem treino. Quando seu professor montar, ele aparece aqui." %}{% else %}{% translate "Você ainda não tem professor. Escolha um para ele montar o seu treino." %}{% endif %}</p>{% if not student and not view.student.has_teacher %}<a class="btn btn-primary" href="{% url 'teacher_link_choice' %}">{% translate "Escolher professor" %}</a>{% endif %}</div>
     </div>
   {% endfor %}
   <a class="app-link" href="{{ history_url }}">{% translate "Ver treinos feitos" %}</a>

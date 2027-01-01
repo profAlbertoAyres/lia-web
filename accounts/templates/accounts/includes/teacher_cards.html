@@ -1,0 +1,42 @@
+{% load i18n %}
+{# Pesquisa e cartões de professores (TeacherCardsMixin). O htmx troca só os resultados. #}
+<form class="teacher-search mb-3" method="get" role="search" hx-get="{{ request.path }}" hx-trigger="input delay:300ms, submit" hx-target="#teacher-results" hx-select="#teacher-results" hx-swap="outerHTML" hx-replace-url="true" hx-sync="this:replace">
+  <label class="visually-hidden" for="teacher-search">{% translate "Pesquisar professor" %}</label>
+  <div class="input-group">
+    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+    <input class="form-control" type="search" name="q" id="teacher-search" placeholder="{% translate 'Nome, cidade ou modalidade' %}" value="{{ query }}" autocomplete="off" enterkeyhint="search">
+  </div>
+</form>
+<div id="teacher-results" aria-live="polite">
+  {% if teachers %}
+    <ul class="row g-3 list-unstyled mb-3">
+      {% for teacher in teachers %}
+        <li class="col-md-6 col-xl-4">
+          <article class="teacher-option">
+            <div class="teacher-option-head">
+              {% if teacher.user.photo %}<img class="teacher-option-photo" src="{{ teacher.user.photo.url }}" alt="">{% else %}<span class="teacher-option-photo"><i class="bi bi-person" aria-hidden="true"></i></span>{% endif %}
+              <div class="text-break">
+                <h2 class="h5 fw-bold mb-0">{{ teacher.user.name }}</h2>
+                {% if teacher.city_display %}<p class="mb-0 text-body-secondary"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ teacher.city_display }}</p>{% endif %}
+              </div>
+            </div>
+            {% if teacher.headline %}<p class="text-break mb-0">{{ teacher.headline }}</p>{% endif %}
+            <ul class="teacher-option-tags list-unstyled mb-0">
+              {% for item in teacher.active_service_modes %}<li class="is-mode">{{ item }}</li>{% endfor %}
+              {% for item in teacher.active_modalities %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+            <div class="teacher-option-buttons">
+              <a class="btn btn-outline-primary" href="{{ teacher.page_url }}" aria-label="{% blocktranslate with name=teacher.user.name %}Ver página de {{ name }}{% endblocktranslate %}">{% translate "Ver página" %}</a>
+              <a class="btn btn-primary" href="{{ teacher.choose_url }}" aria-label="{% blocktranslate with name=teacher.user.name %}Escolher {{ name }}{% endblocktranslate %}">{% translate "Escolher" %}</a>
+            </div>
+          </article>
+        </li>
+      {% endfor %}
+    </ul>
+    {% include 'includes/list_foot.html' %}
+  {% elif query %}
+    {% include 'includes/list_no_results.html' with clear_url=request.path %}
+  {% else %}
+    <p>{% translate "Nenhum professor disponível no momento." %}</p>
+  {% endif %}
+</div>

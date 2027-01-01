@@ -5,11 +5,11 @@
 {% block heading %}{% translate "Pedir outro link" %}{% endblock %}
 
 {% block content %}
-  <p>{% translate "Informe o e-mail usado no cadastro de professor." %}</p>
+  <p>{% if is_student %}{% translate "Informe o e-mail usado no cadastro de aluno." %}{% else %}{% translate "Informe o e-mail usado no cadastro de professor." %}{% endif %}</p>
   <form method="post">
     {% csrf_token %}
     {% bootstrap_form form %}
     <button class="btn btn-primary w-100" type="submit">{% translate "Enviar link" %}</button>
   </form>
-  <p class="mt-3 mb-0">{% translate "O cadastro foi apagado?" %} <a href="{% url 'teacher_signup' %}">{% translate "Cadastrar de novo" %}</a></p>
+  <p class="mt-3 mb-0">{% translate "O cadastro foi apagado?" %} <a href="{{ signup_url }}">{% translate "Cadastrar de novo" %}</a></p>
 {% endblock %}

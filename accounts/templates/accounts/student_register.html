@@ -1,0 +1,31 @@
+{% extends 'base_access.html' %}
+{% load django_bootstrap5 i18n static %}
+
+{% block title %}{% translate "Cadastro de aluno" %}{% endblock %}
+{% block heading %}{% translate "Cadastro de aluno" %}{% endblock %}
+
+{% block content %}
+  <p>{% translate "Envie seus dados. Depois, são dois passos:" %}</p>
+  {% include 'accounts/includes/signup_steps.html' with is_student=True %}
+  <form method="post">
+    {% csrf_token %}
+    {% bootstrap_form_errors form type='non_fields' %}
+    {% bootstrap_field form.name %}
+    {% include 'includes/checked_field.html' with field=form.email placeholder=_('nome@exemplo.com') %}
+    <div class="row gx-3">
+      <div class="col-lg-6">{% bootstrap_field form.phone %}</div>
+      <div class="col-lg-6">{% bootstrap_field form.birth_date %}</div>
+    </div>
+    <div class="row g-2">
+      <div class="col-lg-6"><button class="btn btn-primary w-100" type="submit">{% translate "Enviar cadastro" %}</button></div>
+      <div class="col-lg-6"><a class="btn btn-outline-primary w-100" href="{% url 'login' %}">{% translate "Já tenho conta" %}</a></div>
+    </div>
+  </form>
+  <p class="mt-3 mb-0">{% translate "Você pode escolher um professor depois de entrar." %}</p>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% static 'js/field-check.js' %}"></script>
+  <script src="{% static 'js/input-mask.js' %}"></script>
+{% endblock %}

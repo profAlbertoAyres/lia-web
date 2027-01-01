@@ -21,6 +21,7 @@ from .models import (
     TeacherStudent,
     User,
 )
+from .services import get_unconfirmed_students
 
 
 class LoginForm(AuthenticationForm):
@@ -116,6 +117,19 @@ class TeacherSignupForm(SignupForm):
         return user
 
 
+def awaiting_email_message(resend_url_name):
+    return format_html(
+        gettext(
+            'Este e-mail já tem um cadastro aguardando confirmação. {link}'
+        ),
+        link=format_html(
+            '<a class="text-reset fw-semibold" href="{}">{}</a>',
+            reverse(resend_url_name),
+            gettext('Pedir outro link'),
+        ),
+    )
+
+
 class TeacherPublicSignupForm(TeacherSignupForm):
     """Cadastro pelo site, que depende da confirmação do e-mail."""
 
@@ -145,17 +159,7 @@ class TeacherPublicSignupForm(TeacherSignupForm):
                 link=format_html(link, reverse('login'), gettext('Entre nela')),
             )
         if teacher.is_awaiting_email:
-            return format_html(
-                gettext(
-                    'Este e-mail já tem um cadastro aguardando confirmação. '
-                    '{link}'
-                ),
-                link=format_html(
-                    link,
-                    reverse('teacher_email_resend'),
-                    gettext('Pedir outro link'),
-                ),
-            )
+            return awaiting_email_message('teacher_email_resend')
         if teacher.is_approved:
             return format_html(
                 gettext('Este e-mail já é de um professor cadastrado. {link}'),
@@ -200,8 +204,36 @@ def limit_services(form, teacher):
     )
 
 
-class StudentSignupForm(SignupForm):
+class StudentAccountForm(SignupForm):
     birth_date = birth_date_field()
+
+    def clean_birth_date(self):
+        return clean_birth_date(self.cleaned_data['birth_date'])
+
+    @transaction.atomic
+    def save(self):
+        user = super().save()
+        StudentProfile.objects.create(
+            user=user, birth_date=self.cleaned_data['birth_date']
+        )
+        return user
+
+
+class StudentRegisterForm(StudentAccountForm):
+    """Cadastro por conta própria, sem escolher professor."""
+
+    def clean_email(self):
+        email = User.objects.normalize_email(self.cleaned_data['email'])
+        if get_unconfirmed_students().filter(email=email).exists():
+            raise forms.ValidationError(
+                awaiting_email_message('student_resend')
+            )
+        return email
+
+
+class StudentSignupForm(StudentAccountForm):
+    """Cadastro já ligado a um professor."""
+
     modality = service_field(Modality, _('Modalidade'))
     service_mode = service_field(ServiceMode, _('Atendimento'))
 
@@ -210,18 +242,12 @@ class StudentSignupForm(SignupForm):
         self.teacher = teacher
         limit_services(self, teacher)
 
-    def clean_birth_date(self):
-        return clean_birth_date(self.cleaned_data['birth_date'])
-
     @transaction.atomic
     def save(self):
         user = super().save()
-        student = StudentProfile.objects.create(
-            user=user, birth_date=self.cleaned_data['birth_date']
-        )
         TeacherStudent.objects.create(
             teacher=self.teacher,
-            student=student,
+            student=user.student_profile,
             modality=self.cleaned_data['modality'],
             service_mode=self.cleaned_data['service_mode'],
             requested_by=TeacherStudent.RequestedBy.STUDENT,

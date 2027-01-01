@@ -1,26 +1,16 @@
 {% extends 'base_app.html' %}
-{% load i18n %}
+{% load i18n static %}
 
-{% block title %}{% translate "Pedir outro professor" %}{% endblock %}
+{% block title %}{% translate "Escolha seu professor" %}{% endblock %}
 
 {% block content %}
-  <a class="app-link" href="{% url 'dashboard' %}">{% translate "Voltar para o Início" %}</a>
-  <h1 class="h3 fw-bold mb-3">{% translate "Escolha o professor" %}</h1>
-  {% if teachers %}
-    <div class="list-group mb-3">
-      {% for teacher in teachers %}
-        <a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% url 'teacher_link_request' teacher.pk %}">
-          {% include 'includes/avatar.html' with person=teacher.user %}
-          <span class="flex-grow-1 text-break">
-            <span class="d-block fw-semibold">{{ teacher }}</span>
-            {% if teacher.bio %}<span class="d-block text-body-secondary">{{ teacher.bio|truncatewords:20 }}</span>{% endif %}
-          </span>
-          <i class="bi bi-chevron-right" aria-hidden="true"></i>
-        </a>
-      {% endfor %}
-    </div>
-    {% include 'includes/list_foot.html' %}
-  {% else %}
-    <div class="app-panel"><div class="dash-empty"><i class="bi bi-person-badge" aria-hidden="true"></i><p>{% translate "Nenhum outro professor disponível no momento." %}</p></div></div>
-  {% endif %}
+  <h1 class="h3 fw-bold mb-3">{% translate "Escolha seu professor" %}</h1>
+  {% include 'accounts/includes/teacher_cards.html' %}
+  <a class="btn btn-outline-primary" href="{% url 'dashboard' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{% translate "Voltar para o Início" %}</a>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/htmx.min.js' %}"></script>
+  <script src="{% url 'javascript-catalog' %}"></script>
+  <script src="{% static 'js/htmx-setup.js' %}"></script>
 {% endblock %}

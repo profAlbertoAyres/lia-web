@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth.hashers import UNUSABLE_PASSWORD_PREFIX
 from django.contrib.auth.models import Group
 from django.contrib.auth.tokens import (
     PasswordResetTokenGenerator,
@@ -49,6 +50,15 @@ class EmailConfirmationTokenGenerator(PasswordResetTokenGenerator):
 email_confirmation_token = EmailConfirmationTokenGenerator()
 
 
+class StudentSignupTokenGenerator(PasswordResetTokenGenerator):
+    """Link do aluno, que confirma o e-mail ao criar a senha."""
+
+    key_salt = 'accounts.StudentSignupTokenGenerator'
+
+
+student_signup_token = StudentSignupTokenGenerator()
+
+
 def send_email_confirmation(teacher, request):
     user = teacher.user
     path = reverse(
@@ -64,6 +74,42 @@ def send_email_confirmation(teacher, request):
         'accounts/email/teacher_confirm_email.txt',
         {'url': request.build_absolute_uri(path)},
     )
+
+
+def get_unconfirmed_students():
+    """Cadastrados por conta própria que ainda não criaram a senha.
+
+    Quem se cadastrou pela página de um professor já nasce com vínculo.
+    """
+    return User.objects.filter(
+        is_active=False,
+        password__startswith=UNUSABLE_PASSWORD_PREFIX,
+        student_profile__isnull=False,
+        student_profile__teacher_links__isnull=True,
+        teacher_profile__isnull=True,
+    )
+
+
+def send_student_signup_link(user, request):
+    path = reverse(
+        'student_confirm',
+        kwargs={
+            'uidb64': urlsafe_base64_encode(force_bytes(user.pk)),
+            'token': student_signup_token.make_token(user),
+        },
+    )
+    _send_email(
+        user,
+        gettext('Confirme seu e-mail no Lia Movimento'),
+        'accounts/email/student_confirm_email.txt',
+        {'url': request.build_absolute_uri(path)},
+    )
+
+
+def confirm_student(user):
+    """Libera a conta. Não depende da aprovação de ninguém."""
+    _open_account(user)
+    user.groups.add(Group.objects.get(name=Role.STUDENT))
 
 
 def get_teacher_to_confirm(uidb64, token):
@@ -104,6 +150,8 @@ def delete_unconfirmed_signups():
     Sem tarefa agendada: roda nos cadastros e na lista da administração.
     """
     limit = timezone.now() - timedelta(days=UNCONFIRMED_SIGNUP_DAYS)
+    for user in get_unconfirmed_students().filter(date_joined__lt=limit):
+        user.delete()
     teachers = (
         TeacherProfile.objects.awaiting_email()
         .filter(user__date_joined__lt=limit)
