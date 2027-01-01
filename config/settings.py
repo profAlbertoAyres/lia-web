@@ -173,8 +173,24 @@ BOOTSTRAP5 = {'set_placeholder': False}
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+# No terminal durante os testes. Para enviar de verdade, muda só o .env.
 MAILERS = {
     'default': {
-        'BACKEND': 'core.mail.ReadableConsoleBackend',
+        'BACKEND': env(
+            'EMAIL_BACKEND',
+            default='core.utils.console_email.EmailBackend',
+        ),
+        'OPTIONS': {
+            'host': env('EMAIL_HOST', default='localhost'),
+            'port': env.int('EMAIL_PORT', default=587),
+            'username': env('EMAIL_HOST_USER', default=''),
+            'password': env('EMAIL_HOST_PASSWORD', default=''),
+            'use_tls': env.bool('EMAIL_USE_TLS', default=True),
+        },
     },
 }
+
+DEFAULT_FROM_EMAIL = env(
+    'DEFAULT_FROM_EMAIL', default='Lia Movimento <noreply@localhost>'
+)
+SERVER_EMAIL = env('SERVER_EMAIL', default='root@localhost')
