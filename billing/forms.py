@@ -37,11 +37,22 @@ class BillingSettingsForm(forms.ModelForm):
 
 
 class BillingPlanForm(LocalizedAmountMixin, forms.ModelForm):
+    # Em que formas de cobrança cada campo é usado.
+    kinds_by_field = {
+        'amount': [
+            BillingKind.MONTHLY,
+            BillingKind.SINGLE,
+            BillingKind.PER_LESSON,
+        ],
+        'first_due_date': [BillingKind.MONTHLY],
+        'due_rule': [BillingKind.MONTHLY],
+        'due_day': [BillingKind.MONTHLY, BillingKind.PER_LESSON],
+    }
+
     first_due_date = forms.DateField(
         label=_('Vencimento da primeira mensalidade'),
         required=False,
         widget=date_input(),
-        help_text=_('Só na mensalidade.'),
     )
 
     class Meta:
@@ -49,9 +60,7 @@ class BillingPlanForm(LocalizedAmountMixin, forms.ModelForm):
         fields = ['kind', 'amount', 'due_rule', 'due_day']
         help_texts = {
             'amount': _(
-                'Da mensalidade, da aula avulsa ou de cada aula atendida. '
-                'No pacote, o valor é informado em cada um. '
-                'Sem cobrança, deixe em branco.'
+                'Da mensalidade, da aula avulsa ou de cada aula atendida.'
             ),
             'due_day': _('Em branco, vale o dia padrão.'),
         }
@@ -67,16 +76,20 @@ class BillingPlanForm(LocalizedAmountMixin, forms.ModelForm):
         self.needs_due_date = not has_open_monthly_charge(self.instance.link)
         if not self.needs_due_date:
             del self.fields['first_due_date']
+        # Lido por static/js/billing-kind.js.
+        for name, kinds in self.kinds_by_field.items():
+            if name in self.fields:
+                self.fields[name].widget.attrs['data-kinds'] = ' '.join(kinds)
 
     def clean(self):
         data = super().clean()
         kind = data.get('kind')
-        if kind == BillingKind.FREE:
-            # O valor pode ter vindo do plano que o aluno escolheu.
+        if kind in (BillingKind.FREE, BillingKind.PACKAGE):
+            # O valor pode ter vindo do plano que o aluno escolheu ou da
+            # forma anterior; no pacote, ele é informado em cada um.
             return {**data, 'amount': None, 'due_rule': '', 'due_day': None}
         if (
             kind
-            and kind != BillingKind.PACKAGE
             and 'amount' not in self.errors
             and not data.get('amount')
         ):
