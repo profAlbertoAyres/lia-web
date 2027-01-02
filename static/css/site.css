@@ -2587,6 +2587,12 @@ altcha-widget {
 }
 
 @media (min-width: 992px) {
+  /* A logo ocupa quase toda a altura do menu, sem aumentar a barra. */
+  .public-navbar {
+    --bs-navbar-padding-y: 0.3125rem;
+    --bs-navbar-brand-padding-y: 0;
+  }
+
   .public-shell :is(.public-section, .public-services) {
     scroll-margin-top: 6rem;
   }
