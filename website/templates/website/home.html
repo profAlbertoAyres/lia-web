@@ -29,22 +29,27 @@
         {% if teachers %}<a class="btn btn-outline-primary" href="{% url 'teacher_choice' %}">{% translate "Ver todos" %}</a>{% endif %}
       </div>
       {% if teachers %}
-        <ul class="row g-4 list-unstyled mb-0">
-          {% for teacher in teachers %}
-            <li class="col-sm-6 col-lg-4">
-              <article class="teacher-tile position-relative">
-                {% if teacher.user.photo %}
-                  <img class="teacher-tile-photo w-100 object-fit-cover" src="{{ teacher.user.photo.url }}" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}">
-                {% else %}
-                  <div class="teacher-tile-photo d-flex align-items-center justify-content-center" aria-hidden="true"><i class="bi bi-person"></i></div>
-                {% endif %}
-                <h3 class="h5 fw-bold mt-3 mb-1"><a class="stretched-link" href="{{ teacher.page_url }}">{{ teacher.user.name }}</a></h3>
-                <p class="teacher-tile-modalities mb-2">{% for modality in teacher.modalities.all %}{{ modality.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
-                {% if teacher.bio %}<p class="mb-0">{{ teacher.bio|truncatewords:18 }}</p>{% endif %}
-              </article>
-            </li>
-          {% endfor %}
-        </ul>
+        {# Os botões só aparecem quando há mais professores do que cabem (teacher-carousel.js). #}
+        <div class="teacher-carousel" data-carousel>
+          <button class="btn btn-light teacher-carousel-button is-previous" type="button" data-carousel-move="-1" aria-label="{% translate 'Professores anteriores' %}" hidden><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+          <button class="btn btn-light teacher-carousel-button is-next" type="button" data-carousel-move="1" aria-label="{% translate 'Próximos professores' %}" hidden><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+          <ul class="list-unstyled mb-0">
+            {% for teacher in teachers %}
+              <li>
+                <article class="teacher-tile position-relative">
+                  {% if teacher.user.photo %}
+                    <img class="teacher-tile-photo w-100 object-fit-cover" src="{{ teacher.user.photo.url }}" loading="lazy" draggable="false" alt="{% blocktranslate with name=teacher.user.name %}Foto de {{ name }}{% endblocktranslate %}">
+                  {% else %}
+                    <div class="teacher-tile-photo d-flex align-items-center justify-content-center" aria-hidden="true"><i class="bi bi-person"></i></div>
+                  {% endif %}
+                  <h3 class="h5 fw-bold mt-3 mb-1"><a class="stretched-link" href="{{ teacher.page_url }}">{{ teacher.user.name }}</a></h3>
+                  <p class="teacher-tile-modalities mb-2">{% for modality in teacher.modalities.all %}{{ modality.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+                  {% if teacher.bio %}<p class="mb-0">{{ teacher.bio|truncatewords:18 }}</p>{% endif %}
+                </article>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
       {% else %}
         <p class="mb-0">{% translate "Nenhum professor disponível no momento." %}</p>
       {% endif %}
@@ -87,3 +92,5 @@
     </div>
   </section>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/teacher-carousel.js' %}"></script>{% endblock %}

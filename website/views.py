@@ -4,6 +4,9 @@ from django.views.generic import ListView
 from accounts.models import TeacherProfile
 from core.subdomains import build_tenant_url
 
+# Sorteados a cada visita. Todos aparecem em "Ver todos".
+MAX_TEACHERS = 20
+
 
 class HomeView(ListView):
     """Vitrine dos professores. Quem já entrou vai para a área interna."""
@@ -20,7 +23,7 @@ class HomeView(ListView):
         return (
             TeacherProfile.objects.open_to_students()
             .prefetch_related('modalities')
-            .order_by('user__name', 'pk')[:6]
+            .order_by('?')[:MAX_TEACHERS]
         )
 
     def get_context_data(self, **kwargs):
