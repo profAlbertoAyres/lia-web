@@ -21,6 +21,8 @@ from django.views.generic import TemplateView, View
 from joserfc.errors import JoseError
 from requests import RequestException
 
+from core.subdomains import build_site_url
+
 from .models import ApprovalStatus, LinkStatus, User
 from .services import (
     confirm_teacher_email,
@@ -161,6 +163,11 @@ class GoogleLoginView(GoogleMixin, View):
     outra pessoa."""
 
     def get(self, request):
+        # O Google só aceita o retorno no endereço principal do site.
+        if request.get_host().partition(':')[0] != settings.SITE_DOMAIN:
+            url = build_site_url(request, 'google_login')
+            query = request.GET.urlencode()
+            return redirect(f'{url}?{query}' if query else url)
         # Vazio, se o endereço pedido não for deste site.
         request.session[NEXT_KEY] = self.get_redirect_url()
         callback = request.build_absolute_uri(reverse('google_callback'))
