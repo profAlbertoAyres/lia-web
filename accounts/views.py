@@ -87,6 +87,7 @@ from .services import (
     count_wrong_password,
     delete_unconfirmed_signups,
     end_link,
+    get_requestable_teachers,
     get_teacher_to_confirm,
     get_unconfirmed_students,
     invite_student,
@@ -823,19 +824,7 @@ class TeacherLinkMixin(LoginRequiredMixin):
     """Professores que a pessoa logada ainda pode pedir."""
 
     def get_teachers(self):
-        links = TeacherStudent.objects.filter(
-            student__user=self.request.user
-        )
-        taken = [
-            link.teacher_id
-            for link in links
-            if not link.can_be_requested_again
-        ]
-        return (
-            TeacherProfile.objects.open_to_students()
-            .exclude(pk__in=taken)
-            .exclude(user=self.request.user)
-        )
+        return get_requestable_teachers(self.request.user)
 
 
 class TeacherCardsMixin:
@@ -876,10 +865,10 @@ class TeacherCardsMixin:
         )
 
     def get_context_data(self, **kwargs):
+        params = self.request.GET.copy()
+        params.pop('page', None)
         context = super().get_context_data(
-            query=self.query,
-            page_extra=urlencode({'q': self.query}) if self.query else '',
-            **kwargs,
+            query=self.query, page_extra=params.urlencode(), **kwargs
         )
         for teacher in context['teachers']:
             teacher.page_url = build_tenant_url(

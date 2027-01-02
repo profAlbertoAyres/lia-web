@@ -390,6 +390,19 @@ def end_link(link, ended_by):
         )
 
 
+def get_requestable_teachers(user):
+    """Professores que a pessoa logada ainda pode pedir."""
+    links = TeacherStudent.objects.filter(student__user=user)
+    taken = [
+        link.teacher_id for link in links if not link.can_be_requested_again
+    ]
+    return (
+        TeacherProfile.objects.open_to_students()
+        .exclude(pk__in=taken)
+        .exclude(user=user)
+    )
+
+
 def send_email_change_link(user, new_email, request):
     """A troca só vale depois do clique no link enviado ao novo e-mail."""
     token = signing.dumps(

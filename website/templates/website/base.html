@@ -4,6 +4,7 @@
 {# Celular e tablet: barra embaixo e painel "Menu". Computador: menu fixo no topo. #}
 {% block page %}
   {% url 'website:home' as home_url %}
+  {% url 'website:teachers' as teachers_url %}
   {% url 'website:about' as about_url %}
   {% url 'website:plans' as plans_url %}
   {% url 'website:contact' as contact_url %}
@@ -17,13 +18,13 @@
         </a>
         <nav class="d-none d-lg-flex align-items-center" aria-label="{% translate 'Principal' %}">
           <ul class="navbar-nav me-3">
-            <li class="nav-item"><a class="nav-link" href="{{ home_url }}#teachers"><i class="bi bi-people" aria-hidden="true"></i>{% translate "Professores" %}</a></li>
+            <li class="nav-item"><a class="nav-link{% if request.path == teachers_url %} active{% endif %}" href="{{ teachers_url }}"><i class="bi bi-people" aria-hidden="true"></i>{% translate "Professores" %}</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ home_url }}#services"><i class="bi bi-grid" aria-hidden="true"></i>{% translate "Serviços" %}</a></li>
             <li class="nav-item"><a class="nav-link{% if request.path == about_url %} active{% endif %}" href="{{ about_url }}"><i class="bi bi-info-circle" aria-hidden="true"></i>{% translate "Conheça o Lia" %}</a></li>
             <li class="nav-item"><a class="nav-link{% if request.path == plans_url %} active{% endif %}" href="{{ plans_url }}"><i class="bi bi-card-checklist" aria-hidden="true"></i>{% translate "Planos" %}</a></li>
             <li class="nav-item"><a class="nav-link{% if request.path == contact_url %} active{% endif %}" href="{{ contact_url }}"><i class="bi bi-chat-dots" aria-hidden="true"></i>{% translate "Contato" %}</a></li>
           </ul>
-          <a class="btn btn-primary px-4" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>{% translate "Entrar" %}</a>
+          {% if user.is_authenticated %}<a class="btn btn-primary px-4" href="{% url 'dashboard' %}"><i class="bi bi-person-circle me-2" aria-hidden="true"></i>{% translate "Minha área" %}</a>{% else %}<a class="btn btn-primary px-4" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>{% translate "Entrar" %}</a>{% endif %}
         </nav>
       </div>
     </header>
@@ -46,10 +47,10 @@
 
     <nav class="app-tabbar d-lg-none" aria-label="{% translate 'Principal' %}">
       <a class="app-tab{% if request.path == home_url %} active{% endif %}" href="{{ home_url }}"{% if request.path == home_url %} aria-current="page"{% endif %}><i class="bi bi-house" aria-hidden="true"></i>{% translate "Início" %}</a>
-      <a class="app-tab" href="{{ home_url }}#teachers"><i class="bi bi-people" aria-hidden="true"></i>{% translate "Professores" %}</a>
+      <a class="app-tab{% if request.path == teachers_url %} active{% endif %}" href="{{ teachers_url }}"{% if request.path == teachers_url %} aria-current="page"{% endif %}><i class="bi bi-people" aria-hidden="true"></i>{% translate "Professores" %}</a>
       <a class="app-tab" href="{{ home_url }}#services"><i class="bi bi-grid" aria-hidden="true"></i>{% translate "Serviços" %}</a>
-      <a class="app-tab" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>{% translate "Entrar" %}</a>
-      <button class="app-tab{% if request.path != home_url %} active{% endif %}" type="button" data-bs-toggle="offcanvas" data-bs-target="#public-menu" aria-controls="public-menu"><i class="bi bi-list" aria-hidden="true"></i>{% translate "Menu" %}</button>
+      {% if user.is_authenticated %}<a class="app-tab" href="{% url 'dashboard' %}"><i class="bi bi-person-circle" aria-hidden="true"></i>{% translate "Minha área" %}</a>{% else %}<a class="app-tab" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>{% translate "Entrar" %}</a>{% endif %}
+      <button class="app-tab{% if request.path != home_url and request.path != teachers_url %} active{% endif %}" type="button" data-bs-toggle="offcanvas" data-bs-target="#public-menu" aria-controls="public-menu"><i class="bi bi-list" aria-hidden="true"></i>{% translate "Menu" %}</button>
     </nav>
 
     <div class="offcanvas offcanvas-bottom app-more d-lg-none" id="public-menu" tabindex="-1" aria-labelledby="public-menu-title">

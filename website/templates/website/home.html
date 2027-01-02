@@ -26,7 +26,7 @@
     <section class="public-section" id="teachers">
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
         <h2 class="fw-bold mb-0">{% translate "Professores" %}</h2>
-        {% if teachers %}<a class="btn btn-outline-primary" href="{% url 'teacher_choice' %}">{% translate "Ver todos" %}</a>{% endif %}
+        {% if teachers %}<a class="btn btn-outline-primary" href="{% url 'website:teachers' %}">{% translate "Ver todos" %}</a>{% endif %}
       </div>
       {% if teachers %}
         {# Os botões só aparecem quando há mais professores do que cabem (teacher-carousel.js). #}

@@ -7,6 +7,7 @@ app_name = 'website'
 
 urlpatterns = [
     path('', views.HomeView.as_view(), name='home'),
+    path('teachers/', views.TeacherListView.as_view(), name='teachers'),
     path(
         'about/',
         TemplateView.as_view(template_name='website/about.html'),

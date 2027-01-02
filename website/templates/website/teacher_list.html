@@ -1,0 +1,86 @@
+{% extends 'website/base.html' %}
+{% load i18n static %}
+
+{% block title %}{% translate "Professores" %}{% endblock %}
+
+{% block content %}
+  {% url 'website:teachers' as clear_url %}
+  <div class="container">
+    {# O htmx troca só os resultados; sem ele, o botão "Pesquisar" envia tudo. #}
+    <form method="get" role="search" autocomplete="off" hx-get="{{ clear_url }}" hx-trigger="input delay:300ms, submit" hx-target="#teacher-results" hx-select="#teacher-results" hx-swap="outerHTML" hx-indicator="#teacher-results" hx-replace-url="true" hx-sync="this:replace">
+      <section class="public-hero teachers-hero mt-2 mb-4">
+        <svg class="public-hero-rings" viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="150" pathLength="100"/>
+          <circle cx="200" cy="200" r="182" pathLength="100"/>
+        </svg>
+        <h1 class="fw-bold">{% translate "Conheça os professores" %}</h1>
+        <p class="mb-4">{% translate "Veja o que cada um ensina, como atende e onde trabalha." %}</p>
+        <label class="visually-hidden" for="teacher-search">{% translate "Pesquisar professor" %}</label>
+        <div class="input-group input-group-lg">
+          <input class="form-control" type="search" name="q" id="teacher-search" placeholder="{% translate 'Nome, cidade ou modalidade' %}" value="{{ query }}" enterkeyhint="search">
+          <button class="btn btn-accent" type="submit" aria-label="{% translate 'Pesquisar' %}"><i class="bi bi-search" aria-hidden="true"></i></button>
+        </div>
+      </section>
+
+      <button class="btn btn-outline-primary w-100 mb-3 d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#teacher-filters" aria-controls="teacher-filters" aria-expanded="{% if has_filters %}true{% else %}false{% endif %}"><i class="bi bi-sliders me-2" aria-hidden="true"></i>{% translate "Filtros" %}</button>
+      <div class="teachers-filters collapse d-lg-block{% if has_filters %} show{% endif %}" id="teacher-filters">
+        <div class="row gx-lg-5">
+          <div class="col-lg-4">{% include 'includes/choice_grid.html' with field=form.service_modes %}</div>
+          <div class="col-lg-8">{% include 'includes/choice_grid.html' with field=form.modalities %}</div>
+        </div>
+      </div>
+    </form>
+
+    <section class="teachers-results mt-2 mb-5" id="teacher-results" aria-live="polite">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0">{% blocktranslate count counter=paginator.count %}{{ counter }} professor{% plural %}{{ counter }} professores{% endblocktranslate %}</h2>
+        {% if query or has_filters %}<a class="btn btn-sm btn-outline-primary" href="{{ clear_url }}">{% translate "Limpar filtros" %}</a>{% endif %}
+      </div>
+      {% if teachers %}
+        <ul class="row g-4 list-unstyled mb-4">
+          {% for teacher in teachers %}
+            <li class="col-md-6 col-lg-4">
+              <article class="teacher-card text-break">
+                {% if teacher.user.photo %}
+                  <img class="teacher-tile-photo w-100 object-fit-cover" src="{{ teacher.user.photo.url }}" loading="lazy" alt="">
+                {% else %}
+                  <div class="teacher-tile-photo d-flex align-items-center justify-content-center" aria-hidden="true"><i class="bi bi-person"></i></div>
+                {% endif %}
+                <div class="teacher-card-body">
+                  <div>
+                    <h2 class="h5 fw-bold mb-1">{{ teacher.user.name }}</h2>
+                    {% if teacher.headline %}<p class="mb-0">{{ teacher.headline }}</p>{% elif teacher.bio %}<p class="mb-0">{{ teacher.bio|truncatewords:18 }}</p>{% endif %}
+                  </div>
+                  <div>
+                    <h3>{% translate "Atendimento" %}</h3>
+                    <ul class="teacher-option-tags list-unstyled mb-0">{% for item in teacher.active_service_modes %}<li class="is-mode">{{ item }}</li>{% endfor %}</ul>
+                  </div>
+                  <div>
+                    <h3>{% translate "Modalidades" %}</h3>
+                    <ul class="teacher-option-tags list-unstyled mb-0">{% for item in teacher.active_modalities %}<li>{{ item }}</li>{% endfor %}</ul>
+                  </div>
+                  {% if teacher.city_display or teacher.approved_gyms or teacher.since_year %}
+                    <ul class="teacher-card-facts list-unstyled mb-0">
+                      {% if teacher.city_display %}<li><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ teacher.city_display }}</span></li>{% endif %}
+                      {% if teacher.approved_gyms %}<li><i class="bi bi-building" aria-hidden="true"></i><span>{{ teacher.approved_gyms|join:', ' }}</span></li>{% endif %}
+                      {% if teacher.since_year %}<li><i class="bi bi-calendar-check" aria-hidden="true"></i><span>{% blocktranslate with year=teacher.since_year|stringformat:'d' %}Atende desde {{ year }}{% endblocktranslate %}</span></li>{% endif %}
+                    </ul>
+                  {% endif %}
+                  <div class="teacher-card-buttons">
+                    <a class="btn btn-{% if teacher.choose_url %}outline-{% endif %}primary" href="{{ teacher.page_url }}" aria-label="{% blocktranslate with name=teacher.user.name %}Ver página de {{ name }}{% endblocktranslate %}">{% translate "Ver página" %}</a>
+                    {% if teacher.choose_url %}<a class="btn btn-primary" href="{{ teacher.choose_url }}" aria-label="{% blocktranslate with name=teacher.user.name %}Escolher {{ name }}{% endblocktranslate %}">{% translate "Escolher" %}</a>{% endif %}
+                  </div>
+                </div>
+              </article>
+            </li>
+          {% endfor %}
+        </ul>
+        {% include 'includes/list_foot.html' %}
+      {% else %}
+        <div class="app-panel"><div class="dash-empty"><i class="bi bi-person-badge" aria-hidden="true"></i><p>{% if query or has_filters %}{% translate "Nenhum professor atende a tudo o que você marcou. Tire um filtro ou mude a pesquisa." %}{% else %}{% translate "Nenhum professor disponível no momento." %}{% endif %}</p></div></div>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/htmx.min.js' %}"></script>{% endblock %}
